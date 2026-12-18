@@ -1,0 +1,97 @@
+# Matrice de droits des inscriptions vues par les
+# GESTIONNAIRES (Registration, chantier C3b ; INS-08, INS-12, PROG-11). Format : README.md.
+# Objets « @… » : ../matrix-drafts/WORLD-NEEDS-b.md.
+#
+# Audience « gestionnaire » : GE de l'évènement A, SA. Seule audience qui lit e-mail, contact saisi à
+# la main et accompagnants d'une inscription (annexe B). 404 pour tous les autres : GL / AD_GL du
+# lieu d'accueil (SEC-21), ORGANIZER, GE_OTHER (autre évènement du lieu A), GE_OTHER_VENUE
+# (association B), FORMER_MANAGER, RE*, AN / CO_HOST (ils ont attendee.yaml, sans coordonnées),
+# PA_OWNER (titulaire), SA sans TOTP.
+# Toutes ces lectures portent `X-Offline-Cache: deny` (SEC-15, test ciblé).
+#
+# États : `default` ; `event_archived` (lecture seule, EVT-11 — À TRANCHER Q-b02 : 404 en écriture).
+resource: registration-manager
+states: [default, event_archived]
+
+x-cells:
+    mgr: &mgr [GE, SA]
+    not_mgr: &not_mgr ['@members', -GE, SA_NO_TOTP]
+    anon: &anon ['@unauthenticated']
+    nobody: &nobody { 404: ['@authenticated'], 401: *anon }
+    read: &read
+        default: { 200: *mgr, 404: *not_mgr, 401: *anon }
+        event_archived: { 200: *mgr, 404: *not_mgr, 401: *anon }
+    write_200: &write_200
+        default: { 200: *mgr, 404: *not_mgr, 401: *anon }
+        event_archived: *nobody
+    write_201: &write_201
+        default: { 201: *mgr, 404: *not_mgr, 401: *anon }
+        event_archived: *nobody
+
+operations:
+    listEventRegistrations:
+        fs: INS-08, PROG-11
+        request: { params: { id: '@eventA' } }
+        cells: *read
+        # Tous les champs : le monde de référence contient une inscription de compte, une par lien,
+        # une à confirmer, une manuelle et une annulée par l'organisation.
+        fields: [member, 'member[].id', 'member[].sessionId', 'member[].sessionTitle', 'member[].sessionStartsAt', 'member[].name', 'member[].partySize', 'member[].companions', 'member[].status', 'member[].origin', 'member[].attended', 'member[].createdAt', 'member[].version', 'member[].userId', 'member[].email', 'member[].manualContact', 'member[].cancellationReason', 'member[].confirmBefore']
+
+    addRegistrationManually:
+        fs: INS-08, SEC-22
+        request: { params: { id: '@sessionA' }, body: { name: Ajout manuel, partySize: 2, contact: 'ajout@matrix.test', overrideCapacity: false } }
+        cells: *write_201
+        # Le contact saisi reste dans `manualContact` : ni `userId` ni `email` (rien n'est rattaché, SEC-22).
+        fields: [id, sessionId, sessionTitle, sessionStartsAt, name, partySize, companions, status, origin, attended, createdAt, version, manualContact]
+
+    cancelRegistration:
+        fs: INS-08, NOTIF-09
+        request: { params: { id: '@registrationA' }, body: { reason: Séance réorganisée. } }
+        cells: *write_200
+        fields: [id, sessionId, sessionTitle, sessionStartsAt, name, partySize, companions, status, origin, attended, createdAt, version, userId, email, cancellationReason]
+
+    checkInRegistration:
+        fs: INS-08
+        request: { params: { id: '@registrationA' }, body: { present: true } }
+        cells: *write_200
+        fields: [id, sessionId, sessionTitle, sessionStartsAt, name, partySize, companions, status, origin, attended, createdAt, version, userId, email]
+
+    exportEventRegistrations:
+        fs: INS-08, SEC-08, SEC-12
+        request: { params: { id: '@eventA' } }
+        # Flux text/csv (pas de corps JSON) ; export journalisé (SEC-12), jamais mis en cache (SEC-15).
+        cells: *read
+
+    listEventRegistrants:
+        fs: INS-12
+        request: { params: { id: '@eventA' } }
+        cells: *read
+        fields: [member, 'member[].name', 'member[].registrationCount', 'member[].seatCount', 'member[].blocked', 'member[].userId', 'member[].email']
+
+    cancelRegistrantRegistrations:
+        fs: INS-12, NOTIF-09
+        request: { params: { id: '@eventA' }, body: { userId: '@userPA_OWNER', reason: Inscriptions abusives. } }
+        cells: *write_200
+        fields: [cancelled]
+
+    listRegistrationBlocks:
+        fs: INS-12
+        request: { params: { id: '@eventA' } }
+        cells: *read
+        # Le monde de référence bloque une adresse (@registrationBlockA) et un compte (@registrationBlockUserA).
+        fields: [member, 'member[].id', 'member[].createdAt', 'member[].userId', 'member[].email', 'member[].displayName']
+
+    createRegistrationBlock:
+        fs: INS-12
+        request: { params: { id: '@eventA' }, body: { email: nuisible@matrix.test, reason: Réservations en masse. } }
+        cells: *write_201
+        # Blocage d'une adresse : ni `userId` ni `displayName` — la saisie d'un e-mail ne révèle pas
+        # l'existence d'un compte (SEC-22).
+        fields: [id, createdAt, email]
+
+    deleteRegistrationBlock:
+        fs: INS-12
+        request: { params: { id: '@registrationBlockA' } }
+        cells:
+            default: { 204: *mgr, 404: *not_mgr, 401: *anon }
+            event_archived: *nobody

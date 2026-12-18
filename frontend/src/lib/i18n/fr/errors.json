@@ -1,0 +1,35 @@
+{
+	"unknown": "Une erreur inattendue s’est produite. Réessayez ; si le problème persiste, rechargez la page.",
+	"network": "Le serveur n’a pas répondu. Vérifiez votre connexion ; votre modification n’a peut-être pas été enregistrée.",
+	"accountChanged": "Rien n’a été envoyé : le compte connecté a changé dans un autre onglet. Copiez votre saisie, puis rechargez la page.",
+	"offlineWrite": "Vous êtes hors ligne : cette action sera possible au retour de la connexion.",
+	"offlineUnavailable": "Ces informations ne sont pas disponibles hors ligne.",
+	"server": "Le serveur a rencontré une erreur. Réessayez dans quelques instants.",
+	"badRequest": "La demande n’a pas pu être traitée. Rechargez la page, puis réessayez.",
+	"unauthorized": "Votre session a pris fin. Reconnectez-vous pour continuer.",
+	"forbidden": "Vous n’avez pas le droit d’effectuer cette action.",
+	"reauthentication": "Cette action exige de confirmer votre mot de passe.",
+	"notFound": "Cet élément est introuvable : il a peut-être été supprimé.",
+	"validation": "Certaines informations sont à corriger.",
+	"staleObject": "Cet élément a été modifié par quelqu’un d’autre depuis son affichage. Rechargez-le avant de l’enregistrer.",
+	"rateLimited": "Trop de tentatives. Patientez quelques minutes, puis réessayez.",
+	"rateLimitedRetry": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+	"conflict": {
+		"generic": "Cette action est impossible dans l’état actuel. Rechargez la page pour voir la situation à jour.",
+		"conflict": "Cette action est impossible dans l’état actuel. Rechargez la page pour voir la situation à jour.",
+		"has_dependents": "Suppression impossible : d’autres éléments en dépendent encore."
+	},
+	"violation": {
+		"generic": "Cette valeur n’est pas valide.",
+		"is_blank": "Ce champ est obligatoire.",
+		"too_long": "Ce texte est trop long.",
+		"kit_capacity_min": "La capacité doit être d’au moins 1."
+	},
+	"page": {
+		"title": "Une erreur s’est produite",
+		"text": "La page n’a pas pu s’afficher. Rechargez-la ou revenez à l’accueil.",
+		"notFoundTitle": "Page introuvable",
+		"notFoundText": "Cette adresse ne correspond à aucune page. Elle a peut-être été déplacée ou supprimée.",
+		"home": "Revenir à l’accueil"
+	}
+}

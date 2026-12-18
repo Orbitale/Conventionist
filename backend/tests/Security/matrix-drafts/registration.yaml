@@ -1,0 +1,73 @@
+# BROUILLON (agent MX-b, auteur indépendant) — matrice de droits de « Mes inscriptions »
+# (Registration, chantier C3b ; INS-06, INS-07). Format : ../matrix/README.md. Objets : WORLD-NEEDS-b.md.
+#
+# Objet de référence : @registrationA = inscription confirmée du compte PA_OWNER à la séance A.
+# PA_OTHER est inscrit à la MÊME séance (@registrationOtherA) : participant sur l'inscription d'un autre.
+# REGISTRATION_OWN = le compte titulaire seulement. Tous les autres : 404 — y compris l'animateur de
+# la séance (AN : il passe par attendee.yaml), le GE (registration-manager.yaml) et le SA.
+# À TRANCHER (Q-b01) : SA sur une opération « soi » — 404 retenu (pas d'usurpation, ROL-06).
+#
+# États :
+#   default          inscription confirmée, séance à venir, évènement et programme publiés
+#   cancelled        @registrationA annulée par son titulaire
+#   session_started  la séance A a commencé
+#   event_draft      évènement A dépublié (inscription conservée, « évènement indisponible », EVT-06)
+#   event_archived   évènement A archivé
+resource: registration
+states: [default, cancelled, session_started, event_draft, event_archived]
+
+x-cells:
+    anon: &anon ['@unauthenticated']
+    not_own: &not_own ['@authenticated', -PA_OWNER]
+    own_ok: &own_ok { 200: [PA_OWNER], 404: *not_own, 401: *anon }
+    own_conflict: &own_conflict { 409: [PA_OWNER], 404: *not_own, 401: *anon }
+    list_ok: &list_ok { 200: ['@authenticated'], 401: *anon }
+
+operations:
+    listMyRegistrations:
+        fs: INS-06, CPT-07, EVT-11, SEC-03
+        # Collection filtrée sur le compte ; l'inscription d'un évènement dépublié ou archivé reste
+        # listée avec `eventAvailable: false`.
+        cells:
+            default: *list_ok
+            cancelled: *list_ok
+            session_started: *list_ok
+            event_draft: *list_ok
+            event_archived: *list_ok
+        # `cancellationReason` : fourni par @registrationCancelledByOrgA (PA_OWNER). Pas d'e-mail :
+        # le compte connaît le sien.
+        fields: [member, 'member[].id', 'member[].sessionId', 'member[].sessionTitle', 'member[].eventId', 'member[].eventName', 'member[].eventAvailable', 'member[].startsAt', 'member[].endsAt', 'member[].timezone', 'member[].locationFullName', 'member[].name', 'member[].partySize', 'member[].companions', 'member[].status', 'member[].editable', 'member[].version', 'member[].cancellationReason', 'member[].attendeeMessage']
+
+    getMyRegistration:
+        fs: INS-06, SEC-25
+        request: { params: { id: '@registrationA' } }
+        cells:
+            default: *own_ok
+            cancelled: *own_ok
+            session_started: *own_ok
+            event_draft: *own_ok          # SEC-25 : ses propres objets restent lisibles
+            event_archived: *own_ok
+        fields: [id, sessionId, sessionTitle, eventId, eventName, eventAvailable, startsAt, endsAt, timezone, locationFullName, name, partySize, companions, status, editable, version, attendeeMessage]
+
+    updateMyRegistration:
+        fs: INS-07, SEC-14
+        request: { params: { id: '@registrationA' }, body: { name: Inscription modifiée, partySize: 2, companions: [Camille], version: 1 } }
+        cells:
+            default: *own_ok
+            # À TRANCHER (Q-b09) : code pour une inscription déjà annulée (aucun code prévu au contrat).
+            cancelled: *own_conflict
+            session_started: *own_conflict    # session_started
+            event_draft: *own_conflict        # À TRANCHER (Q-b08)
+            event_archived: *own_conflict     # À TRANCHER (Q-b08)
+        fields: [id, sessionId, sessionTitle, eventId, eventName, eventAvailable, startsAt, endsAt, timezone, locationFullName, name, partySize, companions, status, editable, version, attendeeMessage]
+
+    cancelMyRegistration:
+        fs: INS-07
+        request: { params: { id: '@registrationA' }, body: { version: 1 } }
+        cells:
+            default: *own_ok
+            cancelled: *own_conflict          # À TRANCHER (Q-b09)
+            session_started: *own_conflict    # session_started
+            event_draft: *own_conflict        # À TRANCHER (Q-b08)
+            event_archived: *own_conflict     # À TRANCHER (Q-b08)
+        fields: [id, sessionId, sessionTitle, eventId, eventName, eventAvailable, startsAt, endsAt, timezone, locationFullName, name, partySize, companions, status, editable, version, attendeeMessage]

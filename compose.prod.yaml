@@ -1,0 +1,97 @@
+# Production : une instance complète (API + site, processus de fond, base) — docs/ARCHITECTURE.md §3.6.
+#
+#   cp .env.prod.example .env.prod      # puis remplacez CHAQUE valeur d'exemple
+#   docker compose --env-file .env.prod -f compose.prod.yaml up -d --build --wait
+#
+# Installation, mise à jour, sauvegarde et démonstration : README.md, « Installer une instance ».
+#
+# Le démarrage est bloqué par `bin/console app:check-deployment` tant que la configuration est
+# dangereuse (SEC-30). Le port de PostgreSQL n'est jamais publié (SEC-18).
+name: conventionist-prod
+
+x-app-environment: &app-environment
+    APP_ENV: prod
+    APP_DEBUG: "0"
+    APP_SECRET: ${APP_SECRET:?APP_SECRET est requis (32 octets au moins)}
+    APP_INSTANCE_NAME: ${APP_INSTANCE_NAME:-Conventionist}
+    APP_DEMO: ${APP_DEMO:-0}
+    APP_PUBLIC_URL: https://${SERVER_NAME:?SERVER_NAME est requis (nom de domaine public de l instance)}
+    APP_API_PUBLIC_URL: ""
+    APP_UNVERIFIED_EMAILS_PER_HOUR: ${APP_UNVERIFIED_EMAILS_PER_HOUR:-500}
+    DEFAULT_URI: https://${SERVER_NAME}
+    TRUSTED_HOSTS: ${TRUSTED_HOSTS:?TRUSTED_HOSTS est requis (expression régulière des hôtes acceptés)}
+    TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1}
+    CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN:-}
+    DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est requis}@database:5432/${POSTGRES_DB:-app}?serverVersion=17&charset=utf8
+    MAILER_DSN: ${MAILER_DSN:?MAILER_DSN est requis (null://null pour une démonstration)}
+    MESSENGER_TRANSPORT_DSN: ${MESSENGER_TRANSPORT_DSN:-doctrine://default?auto_setup=0}
+    LOCK_DSN: ${LOCK_DSN:-flock}
+
+services:
+    app:
+        image: ${CONVENTIONIST_IMAGE:-conventionist:local}
+        build:
+            context: .
+            dockerfile: docker/php/Dockerfile
+            target: production
+        restart: unless-stopped
+        depends_on:
+            database:
+                condition: service_healthy
+        environment:
+            <<: *app-environment
+            SERVER_NAME: ${SERVER_NAME}
+            SECURITY_CONTACT: ${SECURITY_CONTACT:?SECURITY_CONTACT est requis (mailto:… ou https://…)}
+        ports:
+            - "${HTTP_PORT:-80}:80"
+            - "${HTTPS_PORT:-443}:443"
+            - "${HTTPS_PORT:-443}:443/udp"
+        volumes:
+            - storage:/app/backend/var/storage
+            - share:/app/backend/var/share
+            - caddy_data:/data
+            - caddy_config:/config
+
+    worker:
+        image: ${CONVENTIONIST_IMAGE:-conventionist:local}
+        restart: unless-stopped
+        depends_on:
+            app:
+                condition: service_healthy
+        environment:
+            <<: *app-environment
+        # File d'attente (e-mails) et planificateur. `--all` : la file `async`, les purges quotidiennes
+        # (`scheduler_default`) et, en démonstration, la réinitialisation de 4 h UTC (`scheduler_demo`) ;
+        # la file des échecs n'est jamais rejouée automatiquement.
+        # Le processus s'arrête de lui-même chaque heure et Docker le relance : les échéances sont
+        # retenues dans le volume `share`, aucune n'est perdue pendant le redémarrage.
+        command: ["php", "bin/console", "messenger:consume", "--all", "--exclude-receivers=failed", "--time-limit=3600", "--memory-limit=128M", "--no-interaction"]
+        healthcheck:
+            disable: true
+        volumes:
+            - storage:/app/backend/var/storage
+            - share:/app/backend/var/share
+
+    database:
+        image: postgres:17-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: ${POSTGRES_DB:-app}
+            POSTGRES_USER: ${POSTGRES_USER:-app}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+        healthcheck:
+            test: ["CMD", "pg_isready", "-d", "${POSTGRES_DB:-app}", "-U", "${POSTGRES_USER:-app}"]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+        volumes:
+            - database_data:/var/lib/postgresql/data:rw
+
+volumes:
+    database_data:
+    # Fichiers envoyés (plans, couvertures, logos) : à sauvegarder avec la base.
+    storage:
+    # État commun à `app` et `worker` (limites de débit, échéances du planificateur) : jetable.
+    share:
+    caddy_data:
+    caddy_config:

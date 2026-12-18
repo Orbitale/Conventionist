@@ -1,0 +1,291 @@
+{
+	"title": "Instance",
+	"subtitle": "Réglages, comptes et journal de toute l’instance. Réservé aux super-administrateurs.",
+	"menu": {
+		"settings": "Réglages de l’instance",
+		"users": "Utilisateurs",
+		"audit": "Journal d’audit",
+		"venues": "Tous les lieux",
+		"events": "Tous les évènements"
+	},
+	"home": {
+		"summary": "Cette instance",
+		"name": "Nom",
+		"version": "Version de l’API",
+		"locales": "Langues (la première est la langue par défaut)",
+		"registration": "Création de comptes",
+		"registrationOpen": "ouverte à tous",
+		"registrationClosed": "fermée (invitation seulement)",
+		"contact": "E-mail de contact",
+		"none": "non renseigné",
+		"sections": "Que voulez-vous faire ?",
+		"settingsText": "Nom, logo, contact, langue par défaut, textes légaux, ouverture de la création de comptes.",
+		"usersText": "Rechercher un compte, inviter une personne, donner ou retirer un rôle, désactiver un compte.",
+		"auditText": "Qui a fait quoi, et quand : connexions, rôles, réglages, lieux et évènements.",
+		"venuesText": "Superviser les lieux et inviter un gestionnaire quand il n’y en a plus.",
+		"eventsText": "Superviser les évènements et inviter un gestionnaire quand il n’y en a plus."
+	},
+	"demo": {
+		"title": "Instance de démonstration.",
+		"text": "Les réglages et les textes légaux sont en lecture seule, la création de comptes est fermée et aucun e-mail réel n’est envoyé. Les données sont réinitialisées chaque jour.",
+		"reset": "Prochaine réinitialisation : {date}."
+	},
+	"settings": {
+		"title": "Réglages de l’instance",
+		"general": "Informations générales",
+		"name": "Nom de l’instance",
+		"nameHelp": "Affiché dans l’en-tête du site, les e-mails et l’application mobile.",
+		"contactEmail": "E-mail de contact",
+		"contactEmailHelp": "Affiché sur la page de contact du site.",
+		"defaultLocale": "Langue par défaut",
+		"defaultLocaleHelp": "Utilisée quand ni le compte ni le navigateur n’indiquent une langue proposée.",
+		"locales": {
+			"fr": "Français",
+			"en": "Anglais"
+		},
+		"registrationOpen": "Tout le monde peut créer un compte",
+		"registrationOpenHelp": "Si vous décochez cette case, seule une invitation permet de créer un compte. Les inscriptions et les candidatures sans compte restent possibles.",
+		"registrationClosedWarning": "Création de comptes fermée : proposer une activité exigera une invitation.",
+		"legal": "Textes légaux",
+		"legalNotice": "Mentions légales",
+		"privacyPolicy": "Politique de confidentialité",
+		"richTextHelp": "Paragraphes, gras, italique, listes et liens. Le collage ne garde que le texte.",
+		"advanced": "Fonctionnement hors ligne",
+		"serviceWorkerEnabled": "Garder l’interface disponible hors ligne",
+		"serviceWorkerHelp": "À décocher seulement en cas d’incident : les navigateurs cesseront de conserver l’interface, qui ne s’ouvrira plus sans connexion.",
+		"saved": "Les réglages de l’instance sont enregistrés.",
+		"readOnly": "Ces réglages sont en lecture seule sur une instance de démonstration.",
+		"yes": "oui",
+		"no": "non",
+		"empty": "non renseigné",
+		"validation": {
+			"nameRequired": "Saisissez le nom de l’instance.",
+			"emailInvalid": "Saisissez une adresse e-mail complète, par exemple contact@exemple.org.",
+			"tooLong": "Ce texte dépasse 10 000 caractères."
+		},
+		"logo": {
+			"title": "Logo",
+			"current": "Logo actuel de l’instance",
+			"none": "Aucun logo : le nom de l’instance est affiché seul.",
+			"upload": "Choisir un logo",
+			"remove": "Retirer le logo",
+			"removeTitle": "Retirer le logo de l’instance ?",
+			"removeMessage": "Le site et l’application afficheront le nom de l’instance sans logo.",
+			"removed": "Le logo de l’instance est retiré.",
+			"replace": "Remplacer le logo",
+			"help": "JPEG, PNG ou WebP. L’image choisie est mise en ligne aussitôt.",
+			"updated": "Le logo de l’instance est changé."
+		}
+	},
+	"users": {
+		"title": "Utilisateurs",
+		"invite": "Inviter une personne",
+		"search": "Rechercher par nom ou adresse e-mail",
+		"empty": "Aucun compte pour l’instant.",
+		"columns": {
+			"name": "Nom",
+			"email": "Adresse e-mail",
+			"roles": "Rôles globaux",
+			"status": "État",
+			"totp": "Vérification en deux étapes",
+			"lastLogin": "Dernière connexion"
+		},
+		"filters": {
+			"role": "Rôle global",
+			"verified": "Adresse e-mail",
+			"disabled": "Activation",
+			"roleNone": "Aucun rôle global",
+			"verifiedYes": "Vérifiée",
+			"verifiedNo": "Non vérifiée",
+			"disabledYes": "Comptes désactivés",
+			"disabledNo": "Comptes actifs"
+		},
+		"roles": {
+			"ROLE_ADMIN": "Administrateur",
+			"ROLE_SUPER_ADMIN": "Super-administrateur",
+			"none": "Aucun"
+		},
+		"status": {
+			"active": "Actif",
+			"unverified": "Adresse non vérifiée",
+			"disabled": "Désactivé"
+		},
+		"totp": {
+			"on": "Active",
+			"off": "Inactive"
+		},
+		"never": "Jamais",
+		"open": "Ouvrir la fiche de {name}"
+	},
+	"invite": {
+		"title": "Inviter une personne",
+		"intro": "La personne reçoit un lien à usage unique, valable 48 heures, pour choisir son mot de passe. Son compte n’existe qu’une fois l’invitation acceptée.",
+		"email": "Adresse e-mail",
+		"displayName": "Nom affiché",
+		"displayNameHelp": "La personne pourra le modifier ensuite.",
+		"role": "Rôle initial",
+		"roleHelp": "Un administrateur peut créer des lieux et des évènements. Le rôle de super-administrateur ne se donne qu’à un compte existant, depuis sa fiche.",
+		"roleNone": "Aucun rôle global",
+		"roleAdmin": "Administrateur",
+		"locale": "Langue de l’invitation",
+		"localeDefault": "Langue par défaut de l’instance",
+		"submit": "Envoyer l’invitation",
+		"sent": "Invitation envoyée à {email}, si cette adresse n’a pas encore de compte.",
+		"sentHelp": "Si l’adresse a déjà un compte, rien ne lui est envoyé et son rôle ne change pas.",
+		"back": "Revenir aux utilisateurs",
+		"validation": {
+			"emailRequired": "Saisissez l’adresse e-mail de la personne.",
+			"emailInvalid": "Saisissez une adresse e-mail complète, par exemple prenom@exemple.org.",
+			"nameRequired": "Saisissez le nom de la personne."
+		}
+	},
+	"user": {
+		"title": "Fiche de compte",
+		"identity": "Identité",
+		"name": "Nom affiché",
+		"email": "Adresse e-mail",
+		"locale": "Langue",
+		"createdAt": "Compte créé le",
+		"lastLogin": "Dernière connexion",
+		"status": "État",
+		"totp": "Vérification en deux étapes",
+		"sessions": "Sessions ouvertes",
+		"you": "C’est votre compte.",
+		"ownAccount": "Personne ne modifie ses propres rôles ni ne désactive son propre compte : demandez à un autre super-administrateur.",
+		"auditLink": "Voir ses actions dans le journal",
+		"roles": {
+			"title": "Rôles globaux",
+			"intro": "Donner ou retirer un rôle demande de confirmer votre mot de passe.",
+			"adminText": "Peut créer des lieux et des évènements.",
+			"superAdminText": "Gère toute l’instance : comptes, rôles, réglages, tous les lieux et évènements.",
+			"granted": "Attribué",
+			"notGranted": "Non attribué",
+			"grant": "Donner le rôle {role}",
+			"revoke": "Retirer le rôle {role}",
+			"grantTitle": "Donner le rôle {role} à {name} ?",
+			"grantSuperAdminMessage": "{name} pourra gérer toute l’instance, y compris les comptes et les rôles des autres super-administrateurs.",
+			"grantAdminMessage": "{name} pourra créer des lieux et des évènements.",
+			"revokeTitle": "Retirer le rôle {role} à {name} ?",
+			"revokeMessage": "{name} perdra aussitôt les droits de ce rôle. Les lieux et évènements déjà gérés ne changent pas.",
+			"grantedNotice": "{name} a maintenant le rôle {role}.",
+			"revokedNotice": "{name} n’a plus le rôle {role}.",
+			"blocked": "Impossible pour l’instant de donner ce rôle :",
+			"blockers": {
+				"unverified": "l’adresse e-mail du compte n’est pas vérifiée ;",
+				"disabled": "le compte est désactivé ;",
+				"totp": "la personne doit d’abord activer la vérification en deux étapes depuis son compte."
+			}
+		},
+		"relations": {
+			"title": "Lieux, évènements, équipes et activités",
+			"empty": "Ce compte ne gère aucun lieu ni évènement, ne dirige aucune équipe et n’anime aucune activité.",
+			"kinds": {
+				"venue_manager": "Gestionnaire du lieu",
+				"event_manager": "Gestionnaire de l’évènement",
+				"team_lead": "Responsable de l’équipe",
+				"activity_host": "Anime l’activité",
+				"authorized_organizer": "Organisateur autorisé sur le lieu"
+			}
+		},
+		"actions": {
+			"title": "Actions sur le compte",
+			"resendVerification": "Renvoyer le lien de vérification",
+			"resendVerificationText": "L’adresse e-mail n’est pas encore vérifiée : la personne ne peut pas se connecter.",
+			"verificationResent": "Un nouveau lien de vérification est envoyé à {name}.",
+			"forceReset": "Forcer la réinitialisation du mot de passe",
+			"forceResetText": "Le mot de passe actuel ne fonctionnera plus, les sessions sont fermées et la personne reçoit un lien pour en choisir un nouveau.",
+			"forceResetTitle": "Forcer la réinitialisation du mot de passe de {name} ?",
+			"forceResetDone": "Le mot de passe de {name} est invalidé ; un lien de réinitialisation lui est envoyé.",
+			"revokeSessions": "Fermer toutes ses sessions",
+			"revokeSessionsText": "La personne devra se reconnecter sur tous ses appareils.",
+			"revokeSessionsTitle": "Fermer toutes les sessions de {name} ?",
+			"sessionsRevoked": "Toutes les sessions de {name} sont fermées.",
+			"disable": "Désactiver le compte",
+			"disableText": "La personne ne pourra plus se connecter. Ses rôles et ses droits sont conservés, mais inopérants.",
+			"disableTitle": "Désactiver le compte de {name} ?",
+			"disableMessage": "{name} sera déconnecté de tous ses appareils et ne pourra plus se connecter tant que le compte n’est pas réactivé. Un e-mail l’en informe.",
+			"disabled": "Le compte de {name} est désactivé.",
+			"enable": "Réactiver le compte",
+			"enableText": "Ce compte est désactivé : la personne ne peut pas se connecter.",
+			"enabled": "Le compte de {name} est réactivé."
+		}
+	},
+	"audit": {
+		"title": "Journal d’audit",
+		"intro": "Les actions sensibles de l’instance, de la plus récente à la plus ancienne. Le journal ne peut être ni modifié ni effacé.",
+		"empty": "Aucune action enregistrée pour l’instant.",
+		"columns": {
+			"date": "Date",
+			"action": "Action",
+			"actor": "Auteur",
+			"object": "Objet",
+			"address": "Adresse",
+			"details": "Détails"
+		},
+		"filters": {
+			"from": "Du",
+			"to": "Au (inclus)",
+			"action": "Type d’action",
+			"actor": "Auteur :",
+			"actorRemove": "Ne plus filtrer par auteur",
+			"actorFilter": "Voir seulement les actions de {name}"
+		},
+		"anonymous": "Visiteur non connecté",
+		"unknownActor": "Compte {id}",
+		"occurrences": "× {count}",
+		"occurrencesHelp": "{count} occurrences regroupées",
+		"families": {
+			"auth": "Connexions",
+			"account": "Comptes et rôles",
+			"instance": "Réglages de l’instance",
+			"invitation": "Invitations",
+			"super_admin": "Interventions d’un super-administrateur",
+			"event": "Évènements",
+			"venue": "Lieux et plans",
+			"schedule": "Séances",
+			"proposal": "Propositions",
+			"activity": "Activités",
+			"registration": "Inscriptions",
+			"volunteer": "Bénévolat",
+			"badge": "Badges",
+			"mail": "E-mails",
+			"password": "Mots de passe",
+			"token": "Liens reçus par e-mail"
+		}
+	},
+	"errors": {
+		"own_account": "Personne ne modifie ses propres rôles ni ne désactive son propre compte. Demandez à un autre super-administrateur.",
+		"last_super_admin": "C’est le dernier super-administrateur actif de l’instance : il ne peut être ni rétrogradé ni désactivé. Donnez d’abord ce rôle à un autre compte.",
+		"super_admin_requirements": "Ce compte ne peut pas devenir super-administrateur : son adresse doit être vérifiée, il doit être actif et avoir activé la vérification en deux étapes.",
+		"already_verified": "L’adresse de ce compte est déjà vérifiée : aucun lien n’est envoyé.",
+		"account_inactive": "Ce compte doit être vérifié et actif pour recevoir un lien de réinitialisation.",
+		"totp_setup_required": "Activez la vérification en deux étapes depuis votre compte pour utiliser les fonctions d’instance.",
+		"demo_locked": "Cette action est désactivée sur une instance de démonstration."
+	},
+	"violation": {
+		"required": "Ce champ est obligatoire.",
+		"tooLong": "Ce texte est trop long.",
+		"choice": "Choisissez une des valeurs proposées.",
+		"email": "Cette adresse e-mail n’est pas valide.",
+		"nameTooLong": "Ce nom dépasse 120 caractères.",
+		"nameCharacter": "Ce nom contient un caractère interdit (saut de ligne ou caractère invisible).",
+		"nameUrl": "Un nom ne peut pas contenir d’adresse de site web.",
+		"locale": "Cette langue n’est pas proposée par l’instance.",
+		"fileTooLarge": "Ce fichier est trop lourd.",
+		"fileType": "Ce format n’est pas accepté : utilisez une image JPEG, PNG ou WebP.",
+		"fileDimensions": "Cette image est trop grande.",
+		"fileInvalid": "Ce fichier n’est pas une image lisible."
+	},
+	"supervision": {
+		"venuesIntro": "Tous les lieux de l’instance. Un lieu sans gestionnaire actif ne peut plus être administré que par vous.",
+		"eventsIntro": "Tous les évènements de l’instance. Un évènement sans gestionnaire actif ne peut plus être administré que par vous.",
+		"search": "Filtrer par nom",
+		"orphansOnly": "Seulement sans gestionnaire actif",
+		"managers": "{count, plural, one {# gestionnaire actif} other {# gestionnaires actifs}}",
+		"orphan": "Aucun gestionnaire actif",
+		"invite": "Inviter un gestionnaire",
+		"count": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
+		"emptyVenues": "Aucun lieu sur cette instance",
+		"emptyEvents": "Aucun évènement sur cette instance"
+	}
+}

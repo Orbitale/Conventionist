@@ -1,0 +1,114 @@
+# BROUILLON (agent MX-b, auteur indépendant) — matrice de droits des créneaux bénévoles, de la
+# couverture et de l'export du planning (Volunteer, chantier C4 ; BENO-02 à BENO-04, BENO-12).
+# Format : ../matrix/README.md. Objets « @… » : WORLD-NEEDS-b.md.
+#
+# Créneau de référence : @shiftA (poste A, équipe A). Écriture : GE, SA, RE de l'équipe du poste
+# (RE, RE_VOLUNTEER). RE_OTHER (équipe A2 du même évènement) : 404 sur tout créneau de l'équipe A.
+# Lecture : tout RE de l'évènement, restreinte à son équipe (test ciblé du contenu).
+#
+# États : `default` ; `event_archived` (Q-b02 : 404 en écriture ; Q-b06 : lecture des RE à 404).
+resource: volunteer-shift
+states: [default, event_archived]
+
+x-cells:
+    lead: &lead [GE, RE, RE_VOLUNTEER, SA]
+    not_lead: &not_lead ['@members', -GE, -RE, -RE_VOLUNTEER, SA_NO_TOTP]
+    mgr: &mgr [GE, SA]
+    not_mgr: &not_mgr ['@members', -GE, SA_NO_TOTP]
+    readers: &readers [GE, RE, RE_OTHER, RE_VOLUNTEER, SA]
+    not_readers: &not_readers ['@members', -GE, -RE, -RE_OTHER, -RE_VOLUNTEER, SA_NO_TOTP]
+    anon: &anon ['@unauthenticated']
+    nobody: &nobody { 404: ['@authenticated'], 401: *anon }
+    lead_read: &lead_read
+        default: { 200: *readers, 404: *not_readers, 401: *anon }
+        event_archived: { 200: *mgr, 404: *not_mgr, 401: *anon }
+    lead_201: &lead_201
+        default: { 201: *lead, 404: *not_lead, 401: *anon }
+        event_archived: *nobody
+
+operations:
+    listVolunteerShifts:
+        fs: BENO-02, BENO-10
+        request: { params: { id: '@eventA' } }
+        cells: *lead_read
+        fields: [member, 'member[].id', 'member[].postId', 'member[].postName', 'member[].startsAt', 'member[].endsAt', 'member[].minVolunteers', 'member[].selfService', 'member[].filled', 'member[].missing', 'member[].coverage', 'member[].version', 'member[].teamId', 'member[].maxVolunteers', 'member[].sessionId', 'member[].sessionTitle']
+
+    getVolunteerShift:
+        fs: BENO-02, BENO-07
+        request: { params: { id: '@shiftA' } }
+        # Lecture sous la règle d'écriture : gestionnaire et responsable de l'équipe du poste ; RE_OTHER → 404.
+        cells:
+            default: { 200: *lead, 404: *not_lead, 401: *anon }
+            event_archived: { 200: *mgr, 404: *not_mgr, 401: *anon }
+        fields: [id, postId, postName, startsAt, endsAt, minVolunteers, selfService, filled, missing, coverage, version, teamId, maxVolunteers, sessionId, sessionTitle]
+
+    listVolunteerSessions:
+        fs: BENO-03, BENO-R2
+        request: { params: { id: '@eventA' } }
+        # Titre, horaire et emplacement : ni animateurs, ni jauge, ni inscrits. Un RE ne reçoit pas les
+        # séances masquées (test ciblé du contenu).
+        cells: *lead_read
+        fields: [member, 'member[].id', 'member[].title', 'member[].startsAt', 'member[].endsAt', 'member[].locationFullName']
+
+    createVolunteerShift:
+        fs: BENO-02, BENO-R2, BENO-R3
+        request: { params: { id: '@postA' }, body: { startsAt: '@freeStartsAt', endsAt: '@freeEndsAt', minVolunteers: 1, maxVolunteers: 3, selfService: false } }
+        cells: *lead_201
+        fields: [id, postId, postName, startsAt, endsAt, minVolunteers, selfService, filled, missing, coverage, version, teamId, maxVolunteers]
+
+    createVolunteerShiftFromSession:
+        fs: BENO-03, SEC-07
+        request: { params: { id: '@postA' }, body: { sessionId: '@sessionA', minutesBefore: 15, minutesAfter: 15, minVolunteers: 1, maxVolunteers: 2, selfService: false } }
+        # Référence croisée (SEC-07) : une séance de l'évènement B doit être refusée (test ciblé).
+        cells: *lead_201
+        fields: [id, postId, postName, startsAt, endsAt, minVolunteers, selfService, filled, missing, coverage, version, teamId, maxVolunteers, sessionId, sessionTitle]
+
+    updateVolunteerShift:
+        fs: BENO-02, BENO-06, NOTIF-05
+        request: { params: { id: '@shiftA' }, body: { postId: '@postA', startsAt: '@shiftAStartsAt', endsAt: '@shiftAEndsAt', version: 1, minVolunteers: 1, maxVolunteers: 4, selfService: false, sessionId: '@sessionA' } }
+        cells:
+            default: { 200: *lead, 404: *not_lead, 401: *anon }
+            event_archived: *nobody
+        fields: [id, postId, postName, startsAt, endsAt, minVolunteers, selfService, filled, missing, coverage, version, teamId, maxVolunteers, sessionId, sessionTitle]
+
+    duplicateVolunteerShift:
+        fs: BENO-02
+        request: { params: { id: '@shiftA' }, body: { startsAt: '@freeStartsAt', endsAt: '@freeEndsAt' } }
+        cells: *lead_201
+        fields: [id, postId, postName, startsAt, endsAt, minVolunteers, selfService, filled, missing, coverage, version, teamId, maxVolunteers, sessionId, sessionTitle]
+
+    deleteVolunteerShift:
+        fs: BENO-02, BENO-R5, RT-03
+        # Créneau du poste A sans affectation ni souhait.
+        request: { params: { id: '@shiftFreeA' } }
+        cells:
+            default: { 204: *lead, 404: *not_lead, 401: *anon }
+            event_archived: *nobody
+
+    createVolunteerShiftBatch:
+        fs: BENO-02
+        request:
+            params: { id: '@postA' }
+            query: { dryRun: 'true' }
+            body: { days: ['@eventADay1'], dayStart: '18:00', dayEnd: '20:00', durationMinutes: 60, breakMinutes: 0, minVolunteers: 1, maxVolunteers: 2, selfService: false }
+        cells:
+            default: { 200: *lead, 404: *not_lead, 401: *anon }
+            event_archived: *nobody
+        fields: [applied, created, 'created[].startsAt', 'created[].endsAt']
+
+    getVolunteerCoverage:
+        fs: BENO-04, EVT-03
+        request: { params: { id: '@eventA' } }
+        # Un RE ne reçoit que la couverture de son équipe (test ciblé du contenu).
+        cells: *lead_read
+        fields: [hoursToFill, understaffedShifts, 'understaffedShifts[].shiftId', 'understaffedShifts[].postId', 'understaffedShifts[].postName', 'understaffedShifts[].startsAt', 'understaffedShifts[].endsAt', 'understaffedShifts[].minVolunteers', 'understaffedShifts[].filled', 'understaffedShifts[].missing', slices, 'slices[].postId', 'slices[].startsAt', 'slices[].needed', 'slices[].filled']
+
+    exportVolunteerPlanning:
+        fs: BENO-12, SEC-08, SEC-12
+        request: { params: { id: '@eventA' }, query: { groupBy: post } }
+        # Flux text/csv. GE et SA seulement (BENO-12) : aucun RE.
+        cells:
+            default: { 200: *mgr, 404: *not_mgr, 401: *anon }
+            # INCOHÉRENCE (I-b03) : lecture déclarée sous EVENT_MANAGE, qui refuse un évènement archivé ;
+            # l'export des inscriptions, lui, est sous EVENT_READ. Valeur du contrat appliquée : 404.
+            event_archived: *nobody

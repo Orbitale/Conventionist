@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Fichier partagé (ARCHITECTURE §6.2) : une suite par dossier tests/<Domaine>.
+    `make test-backend SUITE=account,security` lance les suites nommées (minuscules).
+    Le groupe `concurrency` est exclu ici : il tourne hors transaction de test, par
+    phpunit.concurrency.xml.dist (`make test-concurrency`).
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         colors="true"
+         failOnDeprecation="true"
+         failOnNotice="true"
+         failOnWarning="true"
+         failOnRisky="true"
+         bootstrap="tests/bootstrap.php"
+         cacheDirectory=".phpunit.cache"
+>
+    <php>
+        <ini name="display_errors" value="1" />
+        <ini name="error_reporting" value="-1" />
+        <server name="APP_ENV" value="test" force="true" />
+        <server name="SHELL_VERBOSITY" value="-1" />
+    </php>
+
+    <testsuites>
+        <testsuite name="account"><directory>tests/Account</directory></testsuite>
+        <testsuite name="security"><directory>tests/Security</directory></testsuite>
+        <testsuite name="instance"><directory>tests/Instance</directory></testsuite>
+        <testsuite name="venue"><directory>tests/Venue</directory></testsuite>
+        <testsuite name="event"><directory>tests/Event</directory></testsuite>
+        <testsuite name="schedule"><directory>tests/Schedule</directory></testsuite>
+        <testsuite name="activity"><directory>tests/Activity</directory></testsuite>
+        <testsuite name="proposal"><directory>tests/Proposal</directory></testsuite>
+        <testsuite name="registration"><directory>tests/Registration</directory></testsuite>
+        <testsuite name="volunteer"><directory>tests/Volunteer</directory></testsuite>
+        <testsuite name="badge"><directory>tests/Badge</directory></testsuite>
+        <testsuite name="demo"><directory>tests/Demo</directory></testsuite>
+        <testsuite name="contract"><directory>tests/Contract</directory></testsuite>
+    </testsuites>
+
+    <groups>
+        <exclude>
+            <group>concurrency</group>
+        </exclude>
+    </groups>
+
+    <source ignoreSuppressionOfDeprecations="true"
+            ignoreIndirectDeprecations="true"
+            restrictNotices="true"
+            restrictWarnings="true"
+    >
+        <include>
+            <directory>src</directory>
+        </include>
+
+        <deprecationTrigger>
+            <method>Doctrine\Deprecations\Deprecation::trigger</method>
+            <method>Doctrine\Deprecations\Deprecation::delegateTriggerToBackend</method>
+            <function>trigger_deprecation</function>
+        </deprecationTrigger>
+    </source>
+
+    <extensions>
+        <!-- Chaque test tourne dans une transaction annulée à la fin. -->
+        <bootstrap class="DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension" />
+        <bootstrap class="Zenstruck\Foundry\PHPUnit\FoundryExtension" />
+    </extensions>
+</phpunit>

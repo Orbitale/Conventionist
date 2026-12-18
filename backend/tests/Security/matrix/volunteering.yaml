@@ -1,0 +1,179 @@
+# BROUILLON (agent MX-b, auteur indépendant) — matrice de droits de « Mon bénévolat » (compte
+# connecté) (Volunteer, chantier C4 ; BEN-04 à BEN-08, BENO-08, SEC-22). Format : ../matrix/README.md.
+# Objets « @… » : WORLD-NEEDS-b.md.
+#
+# Fiche de référence : @volunteerA = candidature du compte BE_ASSIGNED. VOLUNTEER_OWN,
+# SHIFT_WISH_OWN, SHIFT_ASSIGNMENT_OWN = le titulaire seul. 404 pour tous les autres : BE_UNASSIGNED,
+# BE_PENDING, BE_DECLINED (bénévole sur la fiche d'un autre), BE_OTHER_EVENT, RE / RE_VOLUNTEER
+# (responsables de son équipe), GE (il a volunteer.yaml), SA (À TRANCHER Q-b01 : pas d'usurpation).
+# Annexe B : « Mon bénévolat » ne contient JAMAIS les notes internes ; les consignes d'un poste n'y
+# figurent que pour les postes où le bénévole est affecté.
+#
+# États (appliqués à @volunteerA) :
+#   default         acceptée ; @assignmentA affectée, non pointée ; souhait @wishMineA à traiter
+#   pending         en attente (affectations retirées, souhait conservé)
+#   declined        refusée
+#   withdrawn       retirée par le bénévole (affectations désistées, souhaits retirés)
+#   checked_in      acceptée ; @assignmentA pointée « présent »
+#   event_draft     évènement A dépublié
+#   event_archived  évènement A archivé
+resource: volunteering
+states: [default, pending, declined, withdrawn, checked_in, event_draft, event_archived]
+
+x-cells:
+    anon: &anon ['@unauthenticated']
+    not_own: &not_own ['@authenticated', -BE_ASSIGNED]
+    ok: &ok { 200: [BE_ASSIGNED], 404: *not_own, 401: *anon }
+    ko: &ko { 409: [BE_ASSIGNED], 404: *not_own, 401: *anon }
+    nobody: &nobody { 404: ['@authenticated'], 401: *anon }
+    list_ok: &list_ok { 200: ['@authenticated'], 401: *anon }
+    mine: &mine [id, eventId, eventName, eventSlug, eventAvailable, timezone, status, name, availabilities, 'availabilities[].startsAt', 'availabilities[].endsAt', anywhere, wishes, 'wishes[].id', 'wishes[].postId', 'wishes[].postName', 'wishes[].startsAt', 'wishes[].endsAt', 'wishes[].status', 'wishes[].shiftId', 'wishes[].comment', assignments, 'assignments[].id', 'assignments[].shiftId', 'assignments[].postName', 'assignments[].startsAt', 'assignments[].endsAt', 'assignments[].status', 'assignments[].instructions', 'assignments[].locationId', 'assignments[].locationFullName', 'assignments[].arrivedAt', 'assignments[].leftAt', plannedHours, doneHours, version, ownEmail, ownPhone, skills, message, availabilityComment]
+
+operations:
+    listMyVolunteering:
+        fs: BEN-04, CPT-07, EVT-11, SEC-03
+        cells:
+            default: *list_ok
+            pending: *list_ok
+            declined: *list_ok
+            withdrawn: *list_ok
+            checked_in: *list_ok
+            event_draft: *list_ok        # `eventAvailable: false`
+            event_archived: *list_ok
+        fields: [member, 'member[].id', 'member[].eventId', 'member[].eventName', 'member[].eventSlug', 'member[].eventAvailable', 'member[].timezone', 'member[].status', 'member[].name', 'member[].availabilities', 'member[].availabilities[].startsAt', 'member[].availabilities[].endsAt', 'member[].anywhere', 'member[].wishes', 'member[].wishes[].id', 'member[].wishes[].postId', 'member[].wishes[].postName', 'member[].wishes[].startsAt', 'member[].wishes[].endsAt', 'member[].wishes[].status', 'member[].wishes[].shiftId', 'member[].wishes[].comment', 'member[].assignments', 'member[].assignments[].id', 'member[].assignments[].shiftId', 'member[].assignments[].postName', 'member[].assignments[].startsAt', 'member[].assignments[].endsAt', 'member[].assignments[].status', 'member[].assignments[].instructions', 'member[].assignments[].locationId', 'member[].assignments[].locationFullName', 'member[].assignments[].arrivedAt', 'member[].assignments[].leftAt', 'member[].plannedHours', 'member[].doneHours', 'member[].version', 'member[].ownEmail', 'member[].ownPhone', 'member[].skills', 'member[].message', 'member[].availabilityComment']
+
+    getMyVolunteering:
+        fs: BEN-04, SEC-25
+        request: { params: { id: '@volunteerA' } }
+        cells:
+            default: *ok
+            pending: *ok
+            declined: *ok
+            withdrawn: *ok
+            checked_in: *ok
+            event_draft: *ok             # SEC-25 : sa propre candidature reste lisible
+            event_archived: *ok
+        # `assignments[].arrivedAt` / `leftAt` : fournis dans tous les états par @assignmentPastA.
+        fields: *mine
+
+    updateMyVolunteering:
+        fs: BEN-05, BADGE-02
+        request:
+            params: { id: '@volunteerA' }
+            body: { name: Acteur BE_ASSIGNED, version: 1, phone: '+33 6 00 00 00 02', skills: Accueil et caisse, availabilities: [{ startsAt: '@availStartsAt', endsAt: '@availEndsAt' }], availabilityComment: Plutôt le matin., anywhere: false }
+        cells:
+            default: *ok
+            pending: *ok
+            # À TRANCHER (Q-b15) : modifier une candidature refusée ou retirée (elle « peut être
+            # renvoyée », BENO-05, par le formulaire). Refus retenu.
+            declined: *ko
+            withdrawn: *ko
+            checked_in: *ok
+            event_draft: *ko             # À TRANCHER (Q-b08)
+            event_archived: *ko          # À TRANCHER (Q-b08)
+        fields: *mine
+
+    addMyShiftWish:
+        fs: BEN-05, BEN-07, BEN-09
+        request: { params: { id: '@volunteerA' }, body: { postId: '@postA', startsAt: '@freeStartsAt', endsAt: '@freeEndsAt', comment: Je peux rester plus longtemps. } }
+        # Référence croisée (SEC-07) : poste interne ou poste d'un autre évènement refusé (test ciblé).
+        cells:
+            default: *ok
+            pending: *ok
+            declined: *ko                # À TRANCHER (Q-b15)
+            withdrawn: *ko
+            checked_in: *ok
+            event_draft: *ko             # À TRANCHER (Q-b08)
+            event_archived: *ko
+        fields: *mine
+
+    withdrawMyShiftWish:
+        fs: BEN-05
+        request: { params: { id: '@wishMineA' } }
+        cells:
+            default: *ok
+            pending: *ok
+            declined: *ko                # À TRANCHER (Q-b15)
+            withdrawn: *ko               # déjà retiré : invalid_state
+            checked_in: *ok
+            event_draft: *ko             # À TRANCHER (Q-b08)
+            event_archived: *ko
+        fields: *mine
+
+    selfAssignToShift:
+        fs: BEN-06, SEC-14
+        request: { params: { id: '@volunteerA' }, body: { shiftId: '@shiftSelfA' } }
+        cells:
+            default: *ok
+            pending: *ko                 # volunteer_not_accepted
+            declined: *ko
+            withdrawn: *ko
+            checked_in: *ok
+            event_draft: *ko             # À TRANCHER (Q-b08)
+            event_archived: *ko
+        fields: *mine
+
+    withdrawMyVolunteering:
+        fs: BEN-08, NOTIF-06
+        request: { params: { id: '@volunteerA' }, body: { version: 1 } }
+        cells:
+            default: *ok
+            pending: *ok
+            declined: *ko                # invalid_state
+            withdrawn: *ko
+            checked_in: *ok              # seules les affectations non pointées passent à « désistée »
+            event_draft: *ko             # À TRANCHER (Q-b08)
+            event_archived: *ko
+        fields: *mine
+
+    listSelfServiceShifts:
+        fs: BEN-06
+        request: { params: { id: '@volunteerA' } }
+        cells:
+            default: *ok
+            # À TRANCHER (Q-b16) : un candidat non accepté ne doit pas découvrir les créneaux en
+            # libre-service (postes internes compris, DEC-26). 404 retenu hors de l'état « acceptée ».
+            pending: *nobody
+            declined: *nobody
+            withdrawn: *nobody
+            checked_in: *ok
+            # SEC-25 : sur un évènement indisponible, le bénévole ne lit que sa candidature.
+            event_draft: *nobody
+            event_archived: *nobody
+        # Jamais minimum, maximum ni effectif affecté : seulement `full` (BEN-06) et `assigned` (moi).
+        fields: [member, 'member[].id', 'member[].postId', 'member[].postName', 'member[].startsAt', 'member[].endsAt', 'member[].full', 'member[].assigned', 'member[].locationFullName']
+
+    resignMyShiftAssignment:
+        fs: BEN-08, NOTIF-06
+        request: { params: { id: '@assignmentA' } }
+        cells:
+            default: *ok
+            pending: *ko                 # affectation retirée : invalid_state
+            declined: *ko
+            withdrawn: *ko
+            checked_in: *ko              # impossible une fois pointé
+            event_draft: *ko             # À TRANCHER (Q-b08)
+            event_archived: *ko
+        # Après désistement le bénévole n'est plus affecté au poste : plus de consignes (BENO-R4,
+        # À TRANCHER Q-b17), aucun pointage.
+        fields: [id, shiftId, postName, startsAt, endsAt, status, locationId, locationFullName]
+
+    attachVolunteeringByLink:
+        fs: BENO-08, SEC-22, CPT-08
+        # Fiche créée à la main avec l'adresse de USER (@volunteerManualA) ; le lien reçu par e-mail
+        # permet de la rattacher à son compte, connecté. Sans session : 401 (LINK_* compris).
+        request: { body: { token: '@volunteerManualToken' } }
+        cells:
+            # À TRANCHER (Q-b18) : SEC-22 exige que « le titulaire » suive le lien « envoyé à son
+            # adresse » ; rien ne dit si un AUTRE compte porteur du lien peut rattacher la fiche.
+            # Retenu : seul le compte vérifié de l'adresse de la fiche ; les autres 403, comme
+            # acceptInvitation (invitation.yaml).
+            default: &attach_ok { 200: [USER], 403: ['@authenticated', -USER], 401: *anon }
+            pending: *attach_ok
+            declined: *attach_ok
+            withdrawn: *attach_ok
+            checked_in: *attach_ok
+            event_draft: { 409: [USER], 403: ['@authenticated', -USER], 401: *anon }      # À TRANCHER (Q-b08)
+            event_archived: { 409: [USER], 403: ['@authenticated', -USER], 401: *anon }
+        # Fiche manuelle : ni message, ni commentaire, ni souhait, ni affectation.
+        fields: [id, eventId, eventName, eventSlug, eventAvailable, timezone, status, name, availabilities, 'availabilities[].startsAt', 'availabilities[].endsAt', anywhere, wishes, 'wishes[].id', 'wishes[].postId', 'wishes[].postName', 'wishes[].startsAt', 'wishes[].endsAt', 'wishes[].status', 'wishes[].shiftId', 'wishes[].comment', assignments, 'assignments[].id', 'assignments[].shiftId', 'assignments[].postName', 'assignments[].startsAt', 'assignments[].endsAt', 'assignments[].status', 'assignments[].instructions', 'assignments[].locationId', 'assignments[].locationFullName', 'assignments[].arrivedAt', 'assignments[].leftAt', plannedHours, doneHours, version, ownEmail, ownPhone, skills]

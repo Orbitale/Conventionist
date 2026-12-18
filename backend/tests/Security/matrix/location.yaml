@@ -1,0 +1,64 @@
+# Matrice de droits des emplacements (Venue, chantier C2).
+# Format : README.md. Objets « @… » : tests/Venue/World/VenueWorldContributor.php. Chaîne de propriété : emplacement → lieu (SEC-02).
+# Toutes les versions de référence valent 1.
+resource: location
+states: [default]
+
+x-cells:
+    manage_200: &manage_200 { default: { 200: [GL, AD_GL, SA], 404: ['@members', -GL, -AD_GL, SA_NO_TOTP], 401: ['@unauthenticated'] } }
+    manage_201: &manage_201 { default: { 201: [GL, AD_GL, SA], 404: ['@members', -GL, -AD_GL, SA_NO_TOTP], 401: ['@unauthenticated'] } }
+    manage_204: &manage_204 { default: { 204: [GL, AD_GL, SA], 404: ['@members', -GL, -AD_GL, SA_NO_TOTP], 401: ['@unauthenticated'] } }
+
+operations:
+    listVenueLocations:
+        fs: LIEU-04, LIEU-05, SEC-21
+        request: { params: { id: '@venueA' } }
+        cells:
+            default:
+                # Arbre lisible en lecture bornée : GL, organisateur autorisé, GE d'un évènement du lieu, SA.
+                200: [GL, AD_GL, ORGANIZER, GE, GE_OTHER, SA]
+                # GL_OTHER, GE_OTHER_VENUE (association B) et tout autre compte : 404.
+                404: ['@members', -GL, -AD_GL, -ORGANIZER, -GE, -GE_OTHER, SA_NO_TOTP]
+                401: ['@unauthenticated']
+        # SEC-21 : nom, type, capacité, matériel, accessibilité (mêmes champs pour GL et lecture bornée).
+        fields: &location_list ['member', 'member[].id', 'member[].type', 'member[].name', 'member[].position', 'member[].active', 'member[].parentId', 'member[].capacity', 'member[].accessibilityNotes', 'member[].equipment', 'member[].equipment[].name', 'member[].equipment[].quantity', 'member[].version']
+
+    createLocation:
+        fs: LIEU-04
+        request: { params: { id: '@venueA' }, body: { type: room, name: Salle neuve, parentId: '@locationFloorA' } }
+        # ORGANIZER et GE lisent l'arbre mais ne le modifient jamais : 404.
+        cells: *manage_201
+        fields: [id, type, name, position, active, parentId, equipment, version]
+
+    updateLocation:
+        fs: LIEU-04, LIEU-05, PLAN-13
+        request:
+            params: { id: '@locationRoomA' }
+            body: { name: Grande salle, capacity: 40, accessibilityNotes: 'Accès de plain-pied', equipment: [{ name: Tables, quantity: 6 }], version: 1 }
+        cells: *manage_200
+        fields: &location [id, type, name, position, active, parentId, capacity, accessibilityNotes, equipment, 'equipment[].name', 'equipment[].quantity', version]
+
+    moveLocation:
+        fs: LIEU-04, PROG-R2, SEC-21
+        # Réordonner un stand parmi ses frères (aucun changement de parent : pas de chevauchement possible).
+        request: { params: { id: '@locationBoothA' }, body: { position: 0, version: 1 } }
+        cells: *manage_200
+        fields: *location
+
+    deactivateLocation:
+        fs: LIEU-10
+        request: { params: { id: '@locationBoothA' }, body: { version: 1 } }
+        cells: *manage_200
+        fields: *location
+
+    activateLocation:
+        fs: LIEU-10
+        request: { params: { id: '@locationInactiveA' }, body: { version: 1 } }
+        cells: *manage_200
+        fields: *location
+
+    deleteLocation:
+        fs: LIEU-06, RT-03, PLAN-13
+        # Emplacement sans enfant, sans créneau, sans poste, sur aucun plan.
+        request: { params: { id: '@locationUnusedA' } }
+        cells: *manage_204

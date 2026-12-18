@@ -1,0 +1,35 @@
+# matrice de droits des activités de l'organisation
+# (Schedule, chantier C3a ; PROG-05). Format : ../matrix/README.md. Objets « @… » : WORLD-NEEDS.md.
+# Chaîne de propriété : activité de l'organisation → évènement. Les gestionnaires la gèrent sans en
+# être animateurs ; un animateur (AN, AN_OTHER, animateur invité) ne la modifie jamais par ces opérations.
+resource: organization-activity
+states:
+    - default
+    - event_archived   # évènement A archivé — À TRANCHER (Q-1) : écritures en 404
+
+x-cells:
+    ok_200: &ok_200 { 200: [GE, SA], 404: ['@members', -GE, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    ok_204: &ok_204 { 204: [GE, SA], 404: ['@members', -GE, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    nobody: &nobody { 404: ['@authenticated'], 401: ['@unauthenticated'] }
+
+operations:
+    listOrganizationActivities:
+        fs: PROG-05
+        request: { params: { id: '@eventA' } }
+        cells: { default: *ok_200, event_archived: *ok_200 }
+        # `hostDisplayName` : nom d'animateur en texte libre (annexe B : GE ; public sur une séance visible).
+        fields: ['member', 'member[].id', 'member[].eventId', 'member[].name', 'member[].type', 'member[].description', 'member[].audience', 'member[].hostDisplayName', 'member[].sessionCount', 'member[].version']
+
+    updateOrganizationActivity:
+        fs: PROG-05, RT-02
+        request:
+            params: { id: '@organizationActivityA' }
+            body: { name: Tournoi de l'organisation, type: board_game, description: '<p>Ouvert à tous</p>', audience: Tout public, hostDisplayName: L'équipe du festival, version: 1 }
+        cells: { default: *ok_200, event_archived: *nobody }
+        fields: [id, eventId, name, type, description, audience, hostDisplayName, sessionCount, version]
+
+    deleteOrganizationActivity:
+        fs: PROG-05, RT-03
+        # Activité de l'organisation sans séance.
+        request: { params: { id: '@organizationActivityUnusedA' } }
+        cells: { default: *ok_204, event_archived: *nobody }

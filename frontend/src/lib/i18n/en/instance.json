@@ -1,0 +1,291 @@
+{
+	"title": "Instance",
+	"subtitle": "Settings, accounts and audit log for the whole instance. Super administrators only.",
+	"menu": {
+		"settings": "Instance settings",
+		"users": "Users",
+		"audit": "Audit log",
+		"venues": "All venues",
+		"events": "All events"
+	},
+	"home": {
+		"summary": "This instance",
+		"name": "Name",
+		"version": "API version",
+		"locales": "Languages (the first one is the default)",
+		"registration": "Account creation",
+		"registrationOpen": "open to everyone",
+		"registrationClosed": "closed (invitation only)",
+		"contact": "Contact email",
+		"none": "not provided",
+		"sections": "What would you like to do?",
+		"settingsText": "Name, logo, contact, default language, legal texts, whether anyone can create an account.",
+		"usersText": "Find an account, invite someone, grant or remove a role, disable an account.",
+		"auditText": "Who did what, and when: sign-ins, roles, settings, venues and events.",
+		"venuesText": "Supervise venues and invite a manager when there is none left.",
+		"eventsText": "Supervise events and invite a manager when there is none left."
+	},
+	"demo": {
+		"title": "Demo instance.",
+		"text": "Settings and legal texts are read-only, account creation is closed and no real email is sent. Data is reset every day.",
+		"reset": "Next reset: {date}."
+	},
+	"settings": {
+		"title": "Instance settings",
+		"general": "General information",
+		"name": "Instance name",
+		"nameHelp": "Shown in the site header, in emails and in the mobile app.",
+		"contactEmail": "Contact email",
+		"contactEmailHelp": "Shown on the contact page of the site.",
+		"defaultLocale": "Default language",
+		"defaultLocaleHelp": "Used when neither the account nor the browser asks for an available language.",
+		"locales": {
+			"fr": "French",
+			"en": "English"
+		},
+		"registrationOpen": "Anyone can create an account",
+		"registrationOpenHelp": "If you untick this box, an account can only be created from an invitation. Registrations and applications without an account remain possible.",
+		"registrationClosedWarning": "Account creation is closed: submitting an activity will require an invitation.",
+		"legal": "Legal texts",
+		"legalNotice": "Legal notice",
+		"privacyPolicy": "Privacy policy",
+		"richTextHelp": "Paragraphs, bold, italic, lists and links. Pasting keeps the text only.",
+		"advanced": "Offline behaviour",
+		"serviceWorkerEnabled": "Keep the interface available offline",
+		"serviceWorkerHelp": "Untick only during an incident: browsers will stop keeping the interface, which will no longer open without a connection.",
+		"saved": "Instance settings saved.",
+		"readOnly": "These settings are read-only on a demo instance.",
+		"yes": "yes",
+		"no": "no",
+		"empty": "not provided",
+		"validation": {
+			"nameRequired": "Enter the instance name.",
+			"emailInvalid": "Enter a full email address, for example contact@example.org.",
+			"tooLong": "This text is longer than 10,000 characters."
+		},
+		"logo": {
+			"title": "Logo",
+			"current": "Current instance logo",
+			"none": "No logo: the instance name is shown on its own.",
+			"upload": "Choose a logo",
+			"remove": "Remove the logo",
+			"removeTitle": "Remove the instance logo?",
+			"removeMessage": "The site and the app will show the instance name without a logo.",
+			"removed": "The instance logo has been removed.",
+			"replace": "Replace the logo",
+			"help": "JPEG, PNG or WebP. The chosen image goes online straight away.",
+			"updated": "The logo of the instance is changed."
+		}
+	},
+	"users": {
+		"title": "Users",
+		"invite": "Invite someone",
+		"search": "Search by name or email address",
+		"empty": "No account yet.",
+		"columns": {
+			"name": "Name",
+			"email": "Email address",
+			"roles": "Global roles",
+			"status": "Status",
+			"totp": "Two-step verification",
+			"lastLogin": "Last sign-in"
+		},
+		"filters": {
+			"role": "Global role",
+			"verified": "Email address",
+			"disabled": "Activation",
+			"roleNone": "No global role",
+			"verifiedYes": "Verified",
+			"verifiedNo": "Not verified",
+			"disabledYes": "Disabled accounts",
+			"disabledNo": "Active accounts"
+		},
+		"roles": {
+			"ROLE_ADMIN": "Administrator",
+			"ROLE_SUPER_ADMIN": "Super administrator",
+			"none": "None"
+		},
+		"status": {
+			"active": "Active",
+			"unverified": "Email not verified",
+			"disabled": "Disabled"
+		},
+		"totp": {
+			"on": "On",
+			"off": "Off"
+		},
+		"never": "Never",
+		"open": "Open the record of {name}"
+	},
+	"invite": {
+		"title": "Invite someone",
+		"intro": "The person receives a single-use link, valid for 48 hours, to choose a password. Their account only exists once the invitation is accepted.",
+		"email": "Email address",
+		"displayName": "Display name",
+		"displayNameHelp": "The person can change it later.",
+		"role": "Initial role",
+		"roleHelp": "An administrator can create venues and events. The super administrator role can only be granted to an existing account, from its record.",
+		"roleNone": "No global role",
+		"roleAdmin": "Administrator",
+		"locale": "Language of the invitation",
+		"localeDefault": "Default language of the instance",
+		"submit": "Send the invitation",
+		"sent": "Invitation sent to {email}, if this address has no account yet.",
+		"sentHelp": "If the address already has an account, nothing is sent and its role does not change.",
+		"back": "Back to users",
+		"validation": {
+			"emailRequired": "Enter the person’s email address.",
+			"emailInvalid": "Enter a full email address, for example name@example.org.",
+			"nameRequired": "Enter the person’s name."
+		}
+	},
+	"user": {
+		"title": "Account record",
+		"identity": "Identity",
+		"name": "Display name",
+		"email": "Email address",
+		"locale": "Language",
+		"createdAt": "Account created on",
+		"lastLogin": "Last sign-in",
+		"status": "Status",
+		"totp": "Two-step verification",
+		"sessions": "Open sessions",
+		"you": "This is your account.",
+		"ownAccount": "Nobody changes their own roles or disables their own account: ask another super administrator.",
+		"auditLink": "See their actions in the audit log",
+		"roles": {
+			"title": "Global roles",
+			"intro": "Granting or removing a role requires confirming your password.",
+			"adminText": "Can create venues and events.",
+			"superAdminText": "Manages the whole instance: accounts, roles, settings, all venues and events.",
+			"granted": "Granted",
+			"notGranted": "Not granted",
+			"grant": "Grant the {role} role",
+			"revoke": "Remove the {role} role",
+			"grantTitle": "Grant the {role} role to {name}?",
+			"grantSuperAdminMessage": "{name} will be able to manage the whole instance, including the accounts and roles of other super administrators.",
+			"grantAdminMessage": "{name} will be able to create venues and events.",
+			"revokeTitle": "Remove the {role} role from {name}?",
+			"revokeMessage": "{name} will lose the rights of this role at once. Venues and events already managed do not change.",
+			"grantedNotice": "{name} now has the {role} role.",
+			"revokedNotice": "{name} no longer has the {role} role.",
+			"blocked": "This role cannot be granted for now:",
+			"blockers": {
+				"unverified": "the account’s email address is not verified;",
+				"disabled": "the account is disabled;",
+				"totp": "the person must first turn on two-step verification from their account."
+			}
+		},
+		"relations": {
+			"title": "Venues, events, teams and activities",
+			"empty": "This account manages no venue or event, leads no team and hosts no activity.",
+			"kinds": {
+				"venue_manager": "Manager of the venue",
+				"event_manager": "Manager of the event",
+				"team_lead": "Lead of the team",
+				"activity_host": "Hosts the activity",
+				"authorized_organizer": "Authorised organiser at the venue"
+			}
+		},
+		"actions": {
+			"title": "Actions on the account",
+			"resendVerification": "Resend the verification link",
+			"resendVerificationText": "The email address is not verified yet: the person cannot sign in.",
+			"verificationResent": "A new verification link has been sent to {name}.",
+			"forceReset": "Force a password reset",
+			"forceResetText": "The current password will stop working, sessions are closed and the person receives a link to choose a new one.",
+			"forceResetTitle": "Force a password reset for {name}?",
+			"forceResetDone": "The password of {name} is invalidated; a reset link has been sent.",
+			"revokeSessions": "Close all their sessions",
+			"revokeSessionsText": "The person will have to sign in again on every device.",
+			"revokeSessionsTitle": "Close all sessions of {name}?",
+			"sessionsRevoked": "All sessions of {name} are closed.",
+			"disable": "Disable the account",
+			"disableText": "The person will no longer be able to sign in. Their roles and rights are kept, but have no effect.",
+			"disableTitle": "Disable the account of {name}?",
+			"disableMessage": "{name} will be signed out of every device and will not be able to sign in until the account is enabled again. An email tells them so.",
+			"disabled": "The account of {name} is disabled.",
+			"enable": "Enable the account again",
+			"enableText": "This account is disabled: the person cannot sign in.",
+			"enabled": "The account of {name} is enabled again."
+		}
+	},
+	"audit": {
+		"title": "Audit log",
+		"intro": "Sensitive actions on the instance, most recent first. The log can be neither edited nor erased.",
+		"empty": "No action recorded yet.",
+		"columns": {
+			"date": "Date",
+			"action": "Action",
+			"actor": "Author",
+			"object": "Object",
+			"address": "Address",
+			"details": "Details"
+		},
+		"filters": {
+			"from": "From",
+			"to": "To (included)",
+			"action": "Type of action",
+			"actor": "Author:",
+			"actorRemove": "Stop filtering by author",
+			"actorFilter": "Show only the actions of {name}"
+		},
+		"anonymous": "Visitor not signed in",
+		"unknownActor": "Account {id}",
+		"occurrences": "× {count}",
+		"occurrencesHelp": "{count} occurrences grouped",
+		"families": {
+			"auth": "Sign-ins",
+			"account": "Accounts and roles",
+			"instance": "Instance settings",
+			"invitation": "Invitations",
+			"super_admin": "Super administrator interventions",
+			"event": "Events",
+			"venue": "Venues and maps",
+			"schedule": "Sessions",
+			"proposal": "Proposals",
+			"activity": "Activities",
+			"registration": "Registrations",
+			"volunteer": "Volunteering",
+			"badge": "Badges",
+			"mail": "Emails",
+			"password": "Passwords",
+			"token": "Links received by email"
+		}
+	},
+	"errors": {
+		"own_account": "Nobody changes their own roles or disables their own account. Ask another super administrator.",
+		"last_super_admin": "This is the last active super administrator of the instance: it can be neither demoted nor disabled. Grant this role to another account first.",
+		"super_admin_requirements": "This account cannot become a super administrator: its address must be verified, it must be active and have two-step verification turned on.",
+		"already_verified": "The address of this account is already verified: no link is sent.",
+		"account_inactive": "This account must be verified and active to receive a reset link.",
+		"totp_setup_required": "Turn on two-step verification from your account to use instance features.",
+		"demo_locked": "This action is disabled on a demo instance."
+	},
+	"violation": {
+		"required": "This field is required.",
+		"tooLong": "This text is too long.",
+		"choice": "Choose one of the offered values.",
+		"email": "This email address is not valid.",
+		"nameTooLong": "This name is longer than 120 characters.",
+		"nameCharacter": "This name contains a forbidden character (line break or invisible character).",
+		"nameUrl": "A name cannot contain a website address.",
+		"locale": "This language is not offered by the instance.",
+		"fileTooLarge": "This file is too large.",
+		"fileType": "This format is not accepted: use a JPEG, PNG or WebP image.",
+		"fileDimensions": "This image is too large.",
+		"fileInvalid": "This file is not a readable image."
+	},
+	"supervision": {
+		"venuesIntro": "Every venue of the instance. A venue without an active manager can only be administered by you.",
+		"eventsIntro": "Every event of the instance. An event without an active manager can only be administered by you.",
+		"search": "Filter by name",
+		"orphansOnly": "Only without an active manager",
+		"managers": "{count, plural, one {# active manager} other {# active managers}}",
+		"orphan": "No active manager",
+		"invite": "Invite a manager",
+		"count": "{count, plural, =0 {No result} one {# result} other {# results}}",
+		"emptyVenues": "No venue on this instance",
+		"emptyEvents": "No event on this instance"
+	}
+}

@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../schema.json
+# Fichier partagé (ARCHITECTURE §6.2) : écrit par C0 puis C1, ensuite modifié par le coordinateur.
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    # ROL-05 : seuls ROLE_ADMIN et ROLE_SUPER_ADMIN sont stockés. Un super-administrateur n'est
+    # habilité aux opérations d'instance qu'avec un second facteur actif : ces opérations déclarent
+    # `is_granted('INSTANCE_ADMIN')` (SEC-26), jamais `ROLE_SUPER_ADMIN` seul.
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_USER]
+        ROLE_SUPER_ADMIN: [ROLE_ADMIN]
+
+    providers:
+        app_users:
+            id: App\Security\Session\UserProvider
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler|_wdt|_error)(/|$)
+            security: false
+        api:
+            pattern: ^/api(/|$)
+            stateless: true
+            # Pas de mode paresseux : un jeton présenté mais inconnu, expiré ou révoqué répond
+            # toujours 401, même sur une lecture publique (SEC-11, purge du cache client SEC-15).
+            lazy: false
+            provider: app_users
+            custom_authenticators:
+                - App\Security\Session\SessionTokenAuthenticator
+            entry_point: App\Security\Session\SessionTokenAuthenticator
+
+    # Aucune règle par chemin : chaque opération d'API porte sa propre règle `security`, et une
+    # opération sans règle fait échouer la compilation (SEC-01, App\Security\Metadata).
+    access_control: []
+
+when@test:
+    security:
+        password_hashers:
+            # Hachage rapide en test seulement.
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4
+                time_cost: 3
+                memory_cost: 10

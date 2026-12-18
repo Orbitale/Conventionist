@@ -1,0 +1,87 @@
+# BROUILLON (agent MX-b, auteur indépendant) — matrice de droits des activités de l'animateur
+# (Activity, chantier C3b). Écrit à partir de FS §3.2, PROP-01/02/03/12/14, SECURITY annexe B et
+# API-CONTRACT §2.2, avant le code. Format : ../matrix/README.md. Objets « @… » : WORLD-NEEDS-b.md.
+#
+# Acteurs (monde de référence) : AN a créé l'activité A (séance placée à l'évènement A) ; CO_HOST en
+# est co-animateur validé ; CO_HOST_PENDING a accepté l'invitation APRÈS le placement : il est
+# `ActivityHost` (droits sur l'activité) mais pas encore `SessionHost` (PROP-14) ; AN_OTHER anime
+# une autre activité ; AN_PENDING a ses propres activités (propositions en attente / refusée).
+# Refus : 404 partout (l'activité d'autrui est confidentielle, SEC-03).
+#
+# À TRANCHER (Q-b01) : FS §3.2 donne « ✔ » au SA sur « Activités et propositions : créer, modifier,
+# retirer » ; API-CONTRACT §2.2 n'accorde ACTIVITY_HOST / ACTIVITY_HOST_REMOVE qu'aux animateurs.
+# Valeur la plus restrictive retenue : SA = 404 sur l'activité d'autrui (pas d'usurpation, ROL-06).
+# Le GE ne lit une activité que par la proposition reçue (ProposalForManager) : 404 ici.
+#
+# États : `default` ; `no_dependents` = la proposition A est retirée et la séance A n'existe plus
+# (l'activité A n'a plus ni proposition non retirée ni séance : PROP-12).
+resource: activity
+states: [default, no_dependents]
+
+x-cells:
+    hosts: &hosts [AN, CO_HOST, CO_HOST_PENDING]
+    not_hosts: &not_hosts ['@authenticated', -AN, -CO_HOST, -CO_HOST_PENDING]
+    anon: &anon ['@unauthenticated']
+    own_list: &own_list
+        default: { 200: ['@authenticated'], 401: *anon }
+        no_dependents: { 200: ['@authenticated'], 401: *anon }
+    host_200: &host_200
+        default: { 200: *hosts, 404: *not_hosts, 401: *anon }
+        no_dependents: { 200: *hosts, 404: *not_hosts, 401: *anon }
+
+operations:
+    listMyActivities:
+        fs: PROP-01, SEC-03
+        # Collection filtrée sur le compte : liste vide pour qui n'anime rien (jamais l'activité d'autrui).
+        cells: *own_list
+        fields: [member, 'member[].id', 'member[].name', 'member[].type', 'member[].proposable', 'member[].hosts', 'member[].hosts[].id', 'member[].hosts[].displayName', 'member[].hosts[].self', 'member[].proposalCount', 'member[].sessionCount', 'member[].pendingUpdateCount', 'member[].version', 'member[].description', 'member[].usualDurationMinutes', 'member[].minParticipants', 'member[].maxParticipants', 'member[].audience', 'member[].requiredEquipment', 'member[].specialNeeds']
+
+    createActivity:
+        fs: PROP-02, RT-02
+        request: { body: { name: Initiation au jeu de rôle, type: role_playing_game, description: '<p>Une table pour débuter.</p>', usualDurationMinutes: 120, minParticipants: 3, maxParticipants: 5, audience: Tout public, requiredEquipment: Une table et six chaises, specialNeeds: Salle calme } }
+        # Tout compte vérifié (devient AN). Un SA sans TOTP reste un compte ordinaire pour ses propres objets.
+        cells:
+            default: { 201: ['@authenticated'], 401: *anon }
+            no_dependents: { 201: ['@authenticated'], 401: *anon }
+        fields: [id, name, type, proposable, hosts, 'hosts[].id', 'hosts[].displayName', 'hosts[].self', proposalCount, sessionCount, pendingUpdateCount, version, description, usualDurationMinutes, minParticipants, maxParticipants, audience, requiredEquipment, specialNeeds]
+
+    getActivity:
+        fs: PROP-01, PROP-02
+        request: { params: { id: '@activityA' } }
+        # Cas croisés : AN_OTHER, AN_PENDING (autres activités), GE (activité reçue en proposition), SA : 404.
+        cells: *host_200
+        fields: [id, name, type, proposable, hosts, 'hosts[].id', 'hosts[].displayName', 'hosts[].self', proposalCount, sessionCount, pendingUpdateCount, version, description, usualDurationMinutes, minParticipants, maxParticipants, audience, requiredEquipment, specialNeeds]
+
+    updateActivity:
+        fs: PROP-02, PROP-14
+        request:
+            params: { id: '@activityA' }
+            body: { name: Atelier A modifié, type: workshop, description: '<p>Nouvelle description.</p>', usualDurationMinutes: 90, minParticipants: 2, maxParticipants: 6, audience: Adultes, requiredEquipment: Un vidéoprojecteur, specialNeeds: Aucun, version: 1 }
+        # La modification des champs publics crée une demande de mise à jour (PROP-14) : le contenu public
+        # de la séance ne change pas sans validation d'un GE (test fonctionnel).
+        cells: *host_200
+        fields: [id, name, type, proposable, hosts, 'hosts[].id', 'hosts[].displayName', 'hosts[].self', proposalCount, sessionCount, pendingUpdateCount, version, description, usualDurationMinutes, minParticipants, maxParticipants, audience, requiredEquipment, specialNeeds]
+
+    deleteActivity:
+        fs: PROP-12, RT-03
+        request: { params: { id: '@activityA' } }
+        cells:
+            # Proposition non retirée et séance : 409 has_dependents pour un animateur, 404 pour tout autre.
+            default: { 409: *hosts, 404: *not_hosts, 401: *anon }
+            no_dependents: { 204: *hosts, 404: *not_hosts, 401: *anon }
+
+    removeActivityHost:
+        fs: PROP-03, SEC-14
+        # Ligne `ActivityHost` de CO_HOST sur l'activité A. Tout animateur de la même activité peut la
+        # retirer, y compris l'intéressé (API-CONTRACT §2.2). Le dernier animateur : 409 last_host (test ciblé).
+        request: { params: { id: '@activityHostCoA' } }
+        cells:
+            default: { 204: *hosts, 404: *not_hosts, 401: *anon }
+            no_dependents: { 204: *hosts, 404: *not_hosts, 401: *anon }
+
+    listMyActivityUpdateRequests:
+        fs: PROP-14
+        request: { params: { id: '@activityA' } }
+        cells: *host_200
+        # `decidedAt` : présent grâce à la demande déjà décidée du monde de référence (@activityUpdateRequestDecidedA).
+        fields: [member, 'member[].id', 'member[].activityId', 'member[].eventId', 'member[].eventName', 'member[].kind', 'member[].status', 'member[].createdAt', 'member[].decidedAt']

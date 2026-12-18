@@ -1,0 +1,14 @@
+{
+	"banner": {
+		"title": "Vous êtes hors ligne.",
+		"text": "Cet appareil n’est pas connecté à Internet : les informations affichées peuvent être incomplètes ou anciennes.",
+		"readOnly": "Les modifications sont désactivées jusqu’au retour de la connexion.",
+		"dataFrom": "Données enregistrées le {date}."
+	},
+	"unavailable": {
+		"title": "Non disponible hors ligne",
+		"text": "Ces informations n’ont pas été consultées avec une connexion sur cet appareil. Elles s’afficheront au retour de la connexion."
+	},
+	"writeDisabled": "Indisponible hors ligne : les modifications sont désactivées jusqu’au retour de la connexion.",
+	"formDisabled": "Vous êtes hors ligne : l’envoi est désactivé. Votre saisie est conservée ; vous pourrez l’envoyer au retour de la connexion."
+}

@@ -1,0 +1,26 @@
+# BROUILLON (agent MX-b, auteur indépendant) — matrice de droits de la CONSULTATION DES COORDONNÉES
+# d'un bénévole (Volunteer, chantier C4 ; BENO-09, annexe B, SEC-12, EVT-15).
+# Format : ../matrix/README.md. Objets « @… » : WORLD-NEEDS-b.md.
+#
+# Seule opération hors audience gestionnaire qui renvoie `email` et `phone` (API-CONTRACT §2.1).
+# Un RE ne lit les coordonnées que d'un bénévole ayant, SUR UN POSTE DE SON ÉQUIPE, un souhait, une
+# affectation prise en libre-service ou une affectation pointée. Chaque consultation par un RE est
+# journalisée (test ciblé : une entrée dans le journal de l'évènement).
+#
+# Fiche visée : @volunteerA (BE_ASSIGNED).
+#   default       souhait en attente sur @postA (équipe A) + affectation posée par un gestionnaire, non pointée
+#   no_team_link  le souhait n'existe plus : il ne reste, sur l'équipe A, que l'affectation posée par un
+#                 gestionnaire et non pointée → ne suffit PAS pour un RE
+# Cas croisés : RE_OTHER (équipe A2, où @volunteerA n'a rien) = 404 dans les deux états ;
+# BE_ASSIGNED (sa propre fiche) = 404 ici ; BE_UNASSIGNED (fiche d'un autre) = 404.
+resource: volunteer-contact
+states: [default, no_team_link]
+
+operations:
+    getVolunteerContact:
+        fs: BENO-09, EVT-15, SEC-12
+        request: { params: { id: '@volunteerA' } }
+        cells:
+            default: { 200: [GE, RE, RE_VOLUNTEER, SA], 404: ['@members', -GE, -RE, -RE_VOLUNTEER, SA_NO_TOTP], 401: ['@unauthenticated'] }
+            no_team_link: { 200: [GE, SA], 404: ['@members', -GE, SA_NO_TOTP], 401: ['@unauthenticated'] }
+        fields: [id, email, phone]

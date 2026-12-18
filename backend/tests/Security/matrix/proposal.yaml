@@ -1,0 +1,243 @@
+# Matrice de droits des propositions (Proposal,
+# chantier C3b ; PROP-04 à PROP-08). Format : README.md. Objets « @… » : ../matrix-drafts/WORLD-NEEDS-b.md.
+#
+# Objet de référence : @proposalA = proposition de l'activité A (animateurs AN et
+# CO_HOST ; CO_HOST_PENDING, qui n'a pas accepté, n'a aucun droit) à l'évènement A. « Soi » (PROPOSAL_OWN) = tout animateur de l'activité proposée.
+# Gestionnaire (PROPOSAL_DECIDE, EVENT_READ) = GE, SA. Tout autre : 404.
+# À TRANCHER (Q-b01) : SA sur les opérations « soi » de l'animateur — 404 retenu.
+#
+# États (machine à états de PROP, appliquée à @proposalA) :
+#   default           placée (séance A planifiée), propositions ouvertes, évènement publié
+#   submitted         envoyée (la séance A n'existe pas)
+#   shortlisted       retenue, sans séance
+#   declined          refusée
+#   withdrawn         retirée par l'animateur
+#   proposals_closed  ouverture fermée (date limite passée, EVT-05) ET @proposalA envoyée
+#   event_draft       évènement A dépublié (brouillon), @proposalA placée
+#   event_archived    évènement A archivé, @proposalA placée
+resource: proposal
+states: [default, submitted, shortlisted, declined, withdrawn, proposals_closed, event_draft, event_archived]
+
+x-cells:
+    own: &own [AN, CO_HOST]
+    not_own: &not_own ['@authenticated', -AN, -CO_HOST]
+    mgr: &mgr [GE, SA]
+    not_mgr: &not_mgr ['@members', -GE, SA_NO_TOTP]
+    anon: &anon ['@unauthenticated']
+    all: &all ['@authenticated']
+    own_ok: &own_ok { 200: *own, 404: *not_own, 401: *anon }
+    own_conflict: &own_conflict { 409: *own, 404: *not_own, 401: *anon }
+    mgr_ok: &mgr_ok { 200: *mgr, 404: *not_mgr, 401: *anon }
+    mgr_conflict: &mgr_conflict { 409: *mgr, 404: *not_mgr, 401: *anon }
+    nobody: &nobody { 404: *all, 401: *anon }
+    list_ok: &list_ok { 200: *all, 401: *anon }
+    mgr_read: &mgr_read
+        default: *mgr_ok
+        submitted: *mgr_ok
+        shortlisted: *mgr_ok
+        declined: *mgr_ok
+        withdrawn: *mgr_ok
+        proposals_closed: *mgr_ok
+        event_draft: *mgr_ok
+        event_archived: *mgr_ok      # EVENT_READ : lecture, y compris archivé
+
+operations:
+    listMyProposals:
+        fs: PROP-01, PROP-05, CPT-07
+        # Collection filtrée sur le compte. Sur un évènement dépublié ou archivé, la proposition reste
+        # listée avec `eventAvailable: false` (CPT-07, EVT-11, SEC-25).
+        cells:
+            default: *list_ok
+            submitted: *list_ok
+            shortlisted: *list_ok
+            declined: *list_ok
+            withdrawn: *list_ok
+            proposals_closed: *list_ok
+            event_draft: *list_ok
+            event_archived: *list_ok
+        # `suggestions[].conflict` est une indication de planning pour gestionnaire : jamais pour l'animateur.
+        # `sessions[]` : vide hors de l'état placé (sous-champs non exigés).
+        fields: [member, 'member[].id', 'member[].activityId', 'member[].activityName', 'member[].eventId', 'member[].eventName', 'member[].eventSlug', 'member[].eventAvailable', 'member[].timezone', 'member[].status', 'member[].desiredSessionCount', 'member[].suggestions', 'member[].suggestions[].startsAt', 'member[].suggestions[].endsAt', 'member[].suggestions[].timeSlotId', 'member[].suggestions[].locationId', 'member[].suggestions[].locationFullName', 'member[].sessions', 'member[].sessions[].id', 'member[].sessions[].startsAt', 'member[].sessions[].endsAt', 'member[].sessions[].locationFullName', 'member[].sessions[].status', 'member[].createdAt', 'member[].version', 'member[].message', 'member[].organizerMessage']
+
+    getMyProposal:
+        fs: PROP-05, SEC-25
+        request: { params: { id: '@proposalA' } }
+        # Cas croisés : AN_OTHER, AN_PENDING, GE, SA = 404. Lisible par ses animateurs quel que soit
+        # l'état de l'évènement (SEC-25 : « ne lisent que leurs propres objets »).
+        cells:
+            default: *own_ok
+            submitted: *own_ok
+            shortlisted: *own_ok
+            declined: *own_ok
+            withdrawn: *own_ok
+            proposals_closed: *own_ok
+            event_draft: *own_ok
+            event_archived: *own_ok
+        fields: [id, activityId, activityName, eventId, eventName, eventSlug, eventAvailable, timezone, status, desiredSessionCount, suggestions, 'suggestions[].startsAt', 'suggestions[].endsAt', 'suggestions[].timeSlotId', 'suggestions[].locationId', 'suggestions[].locationFullName', sessions, 'sessions[].id', 'sessions[].startsAt', 'sessions[].endsAt', 'sessions[].locationFullName', 'sessions[].status', createdAt, version, message, organizerMessage]
+
+    submitProposal:
+        fs: PROP-04, PROP-08, SEC-25, SEC-07
+        request:
+            params: { id: '@eventA' }
+            # L'activité est créée dans le même envoi : chaque acteur propose la sienne.
+            body: &new_proposal
+                newActivity: { name: Partie découverte, type: board_game, description: '<p>Une partie pour découvrir.</p>', usualDurationMinutes: 60, minParticipants: 2, maxParticipants: 6, audience: Tout public, requiredEquipment: Une table, specialNeeds: Aucun }
+                desiredSessionCount: 1
+                suggestions: [{ timeSlotId: '@timeSlotEmptyA' }, { startsAt: '@freeStartsAt', endsAt: '@freeEndsAt', locationId: '@locationRoomA' }]
+                message: Disponible tout le week-end.
+            actors:
+                # Référence croisée (SEC-07) : AN_OTHER propose l'activité A, qui n'est pas la sienne.
+                AN_OTHER: { body: { activityId: '@activityA', desiredSessionCount: 1, suggestions: [], message: Tentative sur l'activité d'autrui. } }
+        cells:
+            default: &submit_ok { 201: ['@authenticated', -AN_OTHER], 404: [AN_OTHER], 401: *anon }
+            submitted: *submit_ok
+            shortlisted: *submit_ok
+            declined: *submit_ok
+            withdrawn: *submit_ok
+            # 409 proposals_closed. À TRANCHER (Q-b03) : ordre entre la référence croisée refusée et
+            # l'ouverture fermée — 404 conservé pour AN_OTHER (aucune révélation).
+            proposals_closed: { 409: ['@authenticated', -AN_OTHER], 404: [AN_OTHER], 401: *anon }
+            # EVENT_PROPOSE : évènement publié, sinon 404 — même pour son GE (SEC-25).
+            event_draft: *nobody
+            event_archived: *nobody
+        # Proposition tout juste envoyée : `sessions` vide, pas de message de l'organisation.
+        fields: [id, activityId, activityName, eventId, eventName, eventSlug, eventAvailable, timezone, status, desiredSessionCount, suggestions, 'suggestions[].startsAt', 'suggestions[].endsAt', 'suggestions[].timeSlotId', 'suggestions[].locationId', 'suggestions[].locationFullName', sessions, 'sessions[].id', 'sessions[].startsAt', 'sessions[].endsAt', 'sessions[].locationFullName', 'sessions[].status', createdAt, version, message]
+
+    updateMyProposal:
+        fs: PROP-06
+        request:
+            params: { id: '@proposalA' }
+            body: { version: 1, desiredSessionCount: 2, suggestions: [{ timeSlotId: '@timeSlotEmptyA' }], message: Deux séances si possible. }
+        cells:
+            default: *own_conflict           # placée : invalid_state (modifiable tant qu'« envoyée »)
+            submitted: *own_ok
+            shortlisted: *own_conflict
+            declined: *own_conflict
+            withdrawn: *own_conflict
+            proposals_closed: *own_ok        # « après la date limite, les existantes restent modifiables »
+            event_draft: *own_conflict       # placée
+            event_archived: *own_conflict    # placée
+        fields: [id, activityId, activityName, eventId, eventName, eventSlug, eventAvailable, timezone, status, desiredSessionCount, suggestions, 'suggestions[].startsAt', 'suggestions[].endsAt', 'suggestions[].timeSlotId', 'suggestions[].locationId', 'suggestions[].locationFullName', sessions, 'sessions[].id', 'sessions[].startsAt', 'sessions[].endsAt', 'sessions[].locationFullName', 'sessions[].status', createdAt, version, message]
+
+    withdrawMyProposal:
+        fs: PROP-06, NOTIF-06
+        request: { params: { id: '@proposalA' }, body: { version: 1 } }
+        cells:
+            default: *own_conflict           # placée : passer par une demande d'annulation (PROP-13)
+            submitted: *own_ok
+            shortlisted: *own_ok
+            declined: *own_conflict
+            withdrawn: *own_conflict
+            proposals_closed: *own_ok
+            event_draft: *own_conflict
+            event_archived: *own_conflict
+        fields: [id, activityId, activityName, eventId, eventName, eventSlug, eventAvailable, timezone, status, desiredSessionCount, suggestions, 'suggestions[].startsAt', 'suggestions[].endsAt', 'suggestions[].timeSlotId', 'suggestions[].locationId', 'suggestions[].locationFullName', sessions, 'sessions[].id', 'sessions[].startsAt', 'sessions[].endsAt', 'sessions[].locationFullName', 'sessions[].status', createdAt, version, message, organizerMessage]
+
+    listProposableSlots:
+        fs: PROP-04, PROG-02, SEC-25
+        request: { params: { id: '@eventA' } }
+        cells:
+            default: *list_ok
+            submitted: *list_ok
+            shortlisted: *list_ok
+            declined: *list_ok
+            withdrawn: *list_ok
+            # À TRANCHER (Q-b04) : créneaux proposables quand les propositions sont fermées. 404 retenu
+            # (ne pas exposer de créneau d'un programme non publié à tout compte, SEC-25), alors que
+            # PROP dit les propositions existantes « modifiables » après la date limite.
+            proposals_closed: *nobody
+            event_draft: *nobody
+            event_archived: *nobody
+        # Jamais l'état « pourvu », la séance ni la proposition d'autrui : seulement les créneaux vides « proposables ».
+        fields: [member, 'member[].id', 'member[].startsAt', 'member[].endsAt', 'member[].locationId', 'member[].locationFullName', 'member[].equipment']
+
+    listProposableLocations:
+        fs: PROP-04, SEC-25
+        # Mêmes conditions que listProposableSlots : compte, évènement publié, propositions ouvertes.
+        request: { params: { id: '@eventA' } }
+        cells:
+            default: *list_ok
+            submitted: *list_ok
+            shortlisted: *list_ok
+            declined: *list_ok
+            withdrawn: *list_ok
+            proposals_closed: *nobody
+            event_draft: *nobody
+            event_archived: *nobody
+        # Ni capacité, ni matériel, ni état actif, ni programme.
+        fields: [member, 'member[].id', 'member[].fullName']
+
+    listEventProposals:
+        fs: PROP-07
+        request: { params: { id: '@eventA' } }
+        cells: *mgr_read
+        # Audience gestionnaire. `hosts` = noms affichés des animateurs (annexe B) ; aucun e-mail.
+        fields: [member, 'member[].id', 'member[].eventId', 'member[].status', 'member[].desiredSessionCount', 'member[].activityId', 'member[].activityName', 'member[].activityType', 'member[].hosts', 'member[].suggestions', 'member[].suggestions[].startsAt', 'member[].suggestions[].endsAt', 'member[].suggestions[].timeSlotId', 'member[].suggestions[].locationId', 'member[].suggestions[].locationFullName', 'member[].suggestions[].conflict', 'member[].sessions', 'member[].sessions[].id', 'member[].sessions[].startsAt', 'member[].sessions[].endsAt', 'member[].sessions[].locationFullName', 'member[].sessions[].status', 'member[].createdAt', 'member[].version', 'member[].message', 'member[].organizerMessage', 'member[].activityDescription', 'member[].usualDurationMinutes', 'member[].minParticipants', 'member[].maxParticipants', 'member[].audience', 'member[].requiredEquipment', 'member[].specialNeeds']
+
+    getProposal:
+        fs: PROP-07
+        request: { params: { id: '@proposalA' } }
+        # L'animateur lui-même passe par getMyProposal : 404 ici (une opération = une audience, SEC-05).
+        cells: *mgr_read
+        fields: [id, eventId, status, desiredSessionCount, activityId, activityName, activityType, hosts, suggestions, 'suggestions[].startsAt', 'suggestions[].endsAt', 'suggestions[].timeSlotId', 'suggestions[].locationId', 'suggestions[].locationFullName', 'suggestions[].conflict', sessions, 'sessions[].id', 'sessions[].startsAt', 'sessions[].endsAt', 'sessions[].locationFullName', 'sessions[].status', createdAt, version, message, organizerMessage, activityDescription, usualDurationMinutes, minParticipants, maxParticipants, audience, requiredEquipment, specialNeeds]
+
+    shortlistProposal:
+        fs: PROP-07, NOTIF-03
+        request: { params: { id: '@proposalA' }, body: { version: 1, message: 'Vous êtes retenu, horaire à venir.' } }
+        cells:
+            default: *mgr_conflict           # placée
+            submitted: *mgr_ok
+            shortlisted: *mgr_conflict
+            declined: *mgr_conflict          # passer par « remettre en attente »
+            withdrawn: *mgr_conflict
+            proposals_closed: *mgr_ok        # la date limite ne concerne que les nouvelles propositions
+            event_draft: *mgr_conflict       # placée
+            event_archived: *nobody          # À TRANCHER (Q-b02)
+        fields: [id, eventId, status, desiredSessionCount, activityId, activityName, activityType, hosts, suggestions, 'suggestions[].startsAt', 'suggestions[].endsAt', 'suggestions[].timeSlotId', 'suggestions[].locationId', 'suggestions[].locationFullName', 'suggestions[].conflict', sessions, 'sessions[].id', 'sessions[].startsAt', 'sessions[].endsAt', 'sessions[].locationFullName', 'sessions[].status', createdAt, version, message, organizerMessage, activityDescription, usualDurationMinutes, minParticipants, maxParticipants, audience, requiredEquipment, specialNeeds]
+
+    declineProposal:
+        fs: PROP-07, NOTIF-03
+        request: { params: { id: '@proposalA' }, body: { version: 1, message: Le programme est complet. } }
+        cells:
+            default: *mgr_conflict           # placée : annuler d'abord ses séances
+            submitted: *mgr_ok
+            shortlisted: *mgr_ok
+            declined: *mgr_conflict
+            withdrawn: *mgr_conflict
+            proposals_closed: *mgr_ok
+            event_draft: *mgr_conflict
+            event_archived: *nobody          # À TRANCHER (Q-b02)
+        fields: [id, eventId, status, desiredSessionCount, activityId, activityName, activityType, hosts, suggestions, 'suggestions[].startsAt', 'suggestions[].endsAt', 'suggestions[].timeSlotId', 'suggestions[].locationId', 'suggestions[].locationFullName', 'suggestions[].conflict', sessions, 'sessions[].id', 'sessions[].startsAt', 'sessions[].endsAt', 'sessions[].locationFullName', 'sessions[].status', createdAt, version, message, organizerMessage, activityDescription, usualDurationMinutes, minParticipants, maxParticipants, audience, requiredEquipment, specialNeeds]
+
+    reopenProposal:
+        fs: PROP-07
+        request: { params: { id: '@proposalA' }, body: { version: 1 } }
+        cells:
+            default: *mgr_conflict
+            submitted: *mgr_conflict
+            shortlisted: *mgr_conflict
+            declined: *mgr_ok                # refusée → envoyée
+            withdrawn: *mgr_conflict
+            proposals_closed: *mgr_conflict  # envoyée
+            event_draft: *mgr_conflict
+            event_archived: *nobody          # À TRANCHER (Q-b02)
+        fields: [id, eventId, status, desiredSessionCount, activityId, activityName, activityType, hosts, suggestions, 'suggestions[].startsAt', 'suggestions[].endsAt', 'suggestions[].timeSlotId', 'suggestions[].locationId', 'suggestions[].locationFullName', 'suggestions[].conflict', sessions, 'sessions[].id', 'sessions[].startsAt', 'sessions[].endsAt', 'sessions[].locationFullName', 'sessions[].status', createdAt, version, message, organizerMessage, activityDescription, usualDurationMinutes, minParticipants, maxParticipants, audience, requiredEquipment, specialNeeds]
+
+    placeProposal:
+        fs: PROP-07, PROG-05, PROG-R6, PROP-14, SEC-07
+        request: { params: { id: '@proposalA' }, body: { version: 1, timeSlotId: '@timeSlotEmptyA' } }
+        cells:
+            default: &place_ok { 201: *mgr, 404: *not_mgr, 401: *anon }   # déjà placée : « placer plusieurs fois »
+            # À TRANCHER (Q-b05) : placer directement une proposition « envoyée ». Le cycle écrit
+            # « envoyée → retenue » puis « retenue → placée » ; PROP-07 liste « placer » dans la file des
+            # propositions envoyées et retenues. 409 invalid_state retenu.
+            submitted: *mgr_conflict
+            shortlisted: *place_ok
+            declined: *mgr_conflict
+            withdrawn: *mgr_conflict
+            proposals_closed: *mgr_conflict  # envoyée (Q-b05)
+            event_draft: *place_ok           # le programme se prépare en brouillon
+            event_archived: *nobody          # À TRANCHER (Q-b02)
+        # Séance créée (audience gestionnaire) : visible, sur inscription, inscriptions fermées (PROG-06) ;
+        # pas de motif d'annulation, pas de message aux inscrits.
+        fields: [id, eventId, activityId, title, activityType, hosts, startsAt, endsAt, locationId, locationFullName, access, registrationsOpen, maxGroupSize, visible, status, seatsTaken, registrationCount, version, timeSlotId, proposalId, description, audience, capacity]

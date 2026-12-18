@@ -1,0 +1,70 @@
+# BROUILLON (agent MX-b, auteur indépendant) — matrice de droits des demandes de bénévoles des
+# animateurs (Volunteer, chantier C4 ; PROP-11, BENO-11). Format : ../matrix/README.md.
+# Objets « @… » : WORLD-NEEDS-b.md.
+#
+# Séance de référence : @sessionA ; demande ouverte @volunteerRequestA (par AN).
+# Demander / lire ses demandes (SESSION_HOST) : AN, CO_HOST, GE, SA. Décider : GE, SA.
+# L'animateur ne crée jamais de créneau et n'affecte jamais. Cas croisés à 404 : AN_OTHER,
+# CO_HOST_PENDING, AN_PENDING, RE (un responsable ne traite pas les demandes, BENO-11).
+#
+# États : `default` ; `decided` (@volunteerRequestA déclinée) ; `event_archived`.
+resource: volunteer-request
+states: [default, decided, event_archived]
+
+x-cells:
+    hosts: &hosts [AN, CO_HOST, GE, SA]
+    not_hosts: &not_hosts ['@members', -AN, -CO_HOST, -GE, SA_NO_TOTP]
+    mgr: &mgr [GE, SA]
+    not_mgr: &not_mgr ['@members', -GE, SA_NO_TOTP]
+    anon: &anon ['@unauthenticated']
+    mgr_ok: &mgr_ok { 200: *mgr, 404: *not_mgr, 401: *anon }
+    mgr_conflict: &mgr_conflict { 409: *mgr, 404: *not_mgr, 401: *anon }
+    nobody: &nobody { 404: ['@authenticated'], 401: *anon }
+
+operations:
+    listMyVolunteerRequests:
+        fs: PROP-11
+        request: { params: { id: '@sessionA' } }
+        cells:
+            default: { 200: *hosts, 404: *not_hosts, 401: *anon }
+            decided: { 200: *hosts, 404: *not_hosts, 401: *anon }
+            event_archived: *mgr_ok      # À TRANCHER (Q-b06)
+        # `decisionMessage` : fourni par la demande déjà déclinée @volunteerRequestOldA.
+        fields: [member, 'member[].id', 'member[].sessionId', 'member[].count', 'member[].status', 'member[].createdAt', 'member[].instructions', 'member[].decisionMessage']
+
+    requestVolunteers:
+        fs: PROP-11, NOTIF-06
+        request: { params: { id: '@sessionA' }, body: { count: 2, instructions: Aider à installer les tables. } }
+        cells:
+            default: { 201: *hosts, 404: *not_hosts, 401: *anon }
+            decided: { 201: *hosts, 404: *not_hosts, 401: *anon }
+            event_archived: *nobody      # À TRANCHER (Q-b02)
+        fields: [id, sessionId, count, status, createdAt, instructions]
+
+    listVolunteerRequests:
+        fs: BENO-11, EVT-03
+        request: { params: { id: '@eventA' } }
+        cells:
+            default: *mgr_ok
+            decided: *mgr_ok
+            event_archived: *mgr_ok
+        # `shiftId` : fourni par la demande déjà transformée en créneau @volunteerRequestDoneA.
+        fields: [member, 'member[].id', 'member[].sessionId', 'member[].sessionTitle', 'member[].startsAt', 'member[].endsAt', 'member[].count', 'member[].requestedByName', 'member[].status', 'member[].createdAt', 'member[].instructions', 'member[].shiftId']
+
+    fulfilVolunteerRequest:
+        fs: BENO-11, NOTIF-09
+        request: { params: { id: '@volunteerRequestA' }, body: { postId: '@postA', startsAt: '@freeStartsAt', endsAt: '@freeEndsAt', minVolunteers: 2, maxVolunteers: 2, selfService: false } }
+        cells:
+            default: *mgr_ok
+            decided: *mgr_conflict       # invalid_state
+            event_archived: *nobody
+        fields: [id, sessionId, sessionTitle, startsAt, endsAt, count, requestedByName, status, createdAt, instructions, shiftId]
+
+    declineVolunteerRequest:
+        fs: BENO-11, NOTIF-09
+        request: { params: { id: '@volunteerRequestA' }, body: { message: Pas de bénévole disponible. } }
+        cells:
+            default: *mgr_ok
+            decided: *mgr_conflict
+            event_archived: *nobody
+        fields: [id, sessionId, sessionTitle, startsAt, endsAt, count, requestedByName, status, createdAt, instructions]

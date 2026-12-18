@@ -1,0 +1,85 @@
+# matrice de droits du programme public
+# (Schedule, chantier C3a ; PUB-03 à PUB-07). Format : ../matrix/README.md. Objets « @… » : WORLD-NEEDS.md.
+#
+# Règle (SEC-25, EVT-14) : toute lecture publique de séance exige évènement publié ET programme publié
+# ET séance visible ; sinon 404 — pour TOUT LE MONDE, gestionnaires, animateurs, inscrits et SA compris
+# (une audience par opération, SEC-05 ; ils lisent par getSession, getSessionForHost, getMyRegistration).
+# Annexe B : le public ne reçoit aucune identité autre que le nom affiché des animateurs validés.
+resource: schedule-public
+states:
+    - default               # évènement A publié, programme publié, @sessionA visible
+    - schedule_unpublished  # programme de l'évènement A non publié
+    - event_draft           # évènement A dépublié
+    - event_archived        # évènement A archivé
+    - session_hidden        # @sessionA masquée du public (PROG-06) ; elle garde ses inscrits
+
+x-cells:
+    public_ok: &public_ok { 200: ['@public'], 401: ['@invalid_session'] }
+    public_hidden: &public_hidden { 404: ['@public'], 401: ['@invalid_session'] }
+    session_list_fields: &session_list ['member', 'member[].id', 'member[].eventSlug', 'member[].title', 'member[].activityType', 'member[].description', 'member[].audience', 'member[].hosts', 'member[].startsAt', 'member[].endsAt', 'member[].locationId', 'member[].locationFullName', 'member[].locationType', 'member[].access', 'member[].registrationsOpen', 'member[].full', 'member[].capacity', 'member[].seatsLeft', 'member[].maxGroupSize', 'member[].status', 'member[].cancellationReason']
+
+operations:
+    listPublicEventSessions:
+        fs: PUB-03, PUB-04, PUB-07, EVT-14, SEC-25
+        request: { params: { slug: festival-a }, query: { day: '@eventADay1' } }
+        cells:
+            default: *public_ok
+            schedule_unpublished: *public_hidden   # « aucune séance et aucun créneau n'est exposé par l'API publique » (EVT-14)
+            event_draft: *public_hidden
+            event_archived: *public_hidden
+            session_hidden: *public_ok             # 200 ; la séance masquée est absente de la liste (test ciblé de contenu)
+        # Le jour 1 contient @sessionA et la séance annulée @sessionCancelledA (visible « annulée », PROG-09).
+        fields: *session_list
+
+    listPublicLocationSessions:
+        fs: PUB-05, PLAN-12, PROG-R2, SEC-25
+        # Salle de @sessionA et de @sessionCancelledA. Emplacement d'un autre lieu sous ce slug : test ciblé (404).
+        request: { params: { slug: festival-a, locationId: '@locationRoomA' } }
+        cells:
+            default: *public_ok
+            schedule_unpublished: *public_hidden
+            event_draft: *public_hidden
+            event_archived: *public_hidden
+            session_hidden: *public_ok
+        fields: *session_list
+
+    getPublicSession:
+        fs: PUB-06, INS-01, INS-02, SEC-25
+        request: { params: { id: '@sessionA' } }
+        cells:
+            default: *public_ok
+            schedule_unpublished: *public_hidden
+            event_draft: *public_hidden
+            event_archived: *public_hidden
+            # Masquée : 404 pour tous, y compris PA_OWNER (qui la lit par son inscription), AN et GE.
+            session_hidden: *public_hidden
+        # Séance planifiée à jauge définie : ni `cancellationReason`. Jamais : seatsTaken, registrationCount,
+        # attendeeMessage, visible, version, activityId, proposalId.
+        fields: [id, eventSlug, title, activityType, description, audience, hosts, startsAt, endsAt, locationId, locationFullName, locationType, access, registrationsOpen, full, capacity, seatsLeft, maxGroupSize, status]
+
+    listPublicEventLocations:
+        fs: PUB-04, PUB-05, SEC-25
+        request: { params: { slug: festival-a } }
+        cells:
+            default: *public_ok
+            # À TRANCHER (Q-7) : arbre des emplacements d'un évènement publié dont le programme ne l'est pas — 404 retenu.
+            schedule_unpublished: *public_hidden
+            event_draft: *public_hidden
+            event_archived: *public_hidden
+            session_hidden: *public_ok
+        # Ni capacité, ni matériel, ni état actif : nom, type, rang et notes d'accessibilité seulement.
+        fields: ['member', 'member[].id', 'member[].type', 'member[].name', 'member[].fullName', 'member[].position', 'member[].parentId', 'member[].accessibilityNotes']
+
+    listPublicProposableSlots:
+        fs: PROP-04, EVT-14, SEC-25
+        request: { params: { slug: festival-a } }
+        # Le formulaire se consulte sans compte, mais aucun créneau n'est public avant la publication du
+        # programme (EVT-14). Propositions fermées : 404 aussi (test ciblé).
+        cells:
+            default: *public_ok
+            schedule_unpublished: *public_hidden
+            event_draft: *public_hidden
+            event_archived: *public_hidden
+            session_hidden: *public_ok
+        # Seulement les créneaux vides « proposables » à venir : jamais une séance ni une proposition.
+        fields: ['member', 'member[].id', 'member[].startsAt', 'member[].endsAt', 'member[].locationId', 'member[].locationFullName', 'member[].equipment']

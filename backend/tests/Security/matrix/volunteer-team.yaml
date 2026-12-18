@@ -1,0 +1,81 @@
+# BROUILLON (agent MX-b, auteur indépendant) — matrice de droits des équipes bénévoles et de leurs
+# responsables (Volunteer, chantier C4 ; BENO-01, ROL-04). Format : ../matrix/README.md.
+# Objets « @… » : WORLD-NEEDS-b.md.
+#
+# Monde : équipes A et A2 de l'évènement A ; RE et RE_VOLUNTEER mènent A, RE_OTHER mène A2.
+# Les équipes se gèrent par le GE (et le SA) seulement : un RE ne modifie ni ne supprime son équipe,
+# et ne retire aucun responsable. Lecture (EVENT_VOLUNTEERS_READ) : GE, SA, et tout RE d'une équipe
+# de l'évènement — la collection est alors restreinte à SON équipe (test ciblé : RE ne reçoit pas A2,
+# RE_OTHER ne reçoit pas A).
+#
+# États : `default` ; `event_archived` (À TRANCHER Q-b02 : 404 en écriture ; Q-b06 : la lecture d'un
+# RE sur un évènement archivé n'est prévue nulle part — 404 retenu, seuls GE et SA lisent).
+resource: volunteer-team
+states: [default, event_archived]
+
+x-cells:
+    mgr: &mgr [GE, SA]
+    not_mgr: &not_mgr ['@members', -GE, SA_NO_TOTP]
+    readers: &readers [GE, RE, RE_OTHER, RE_VOLUNTEER, SA]
+    not_readers: &not_readers ['@members', -GE, -RE, -RE_OTHER, -RE_VOLUNTEER, SA_NO_TOTP]
+    anon: &anon ['@unauthenticated']
+    nobody: &nobody { 404: ['@authenticated'], 401: *anon }
+    team: &team [id, eventId, name, color, leads, 'leads[].id', 'leads[].displayName', postCount, version, description]
+
+operations:
+    listMyVolunteerTeams:
+        fs: CPT-07, BENO-02, SEC-03
+        # Filtrée à la source : les équipes que le compte dirige, liste vide sinon ; aucune sur un évènement
+        # archivé (Q-b06, test ciblé). Aucune donnée personnelle.
+        cells:
+            default: { 200: ['@authenticated'], 401: *anon }
+            event_archived: { 200: ['@authenticated'], 401: *anon }
+        fields: [member, 'member[].id', 'member[].name', 'member[].color', 'member[].eventId', 'member[].eventName', 'member[].eventStatus', 'member[].finished', 'member[].startsAt', 'member[].endsAt', 'member[].timezone', 'member[].understaffedShifts', 'member[].pendingWishes']
+
+    listVolunteerTeams:
+        fs: BENO-01
+        request: { params: { id: '@eventA' } }
+        cells:
+            default: { 200: *readers, 404: *not_readers, 401: *anon }
+            event_archived: { 200: *mgr, 404: *not_mgr, 401: *anon }
+        fields:
+            GE: &team_list [member, 'member[].id', 'member[].eventId', 'member[].name', 'member[].color', 'member[].leads', 'member[].leads[].id', 'member[].leads[].displayName', 'member[].postCount', 'member[].version', 'member[].description']
+            SA: *team_list
+            # À TRANCHER (Q-b10) : l'annexe B ne donne pas au RE le nom affiché des responsables
+            # (seulement celui des bénévoles acceptés). Valeur restrictive : `leads` vide pour un RE.
+            RE: &team_list_lead [member, 'member[].id', 'member[].eventId', 'member[].name', 'member[].color', 'member[].leads', 'member[].postCount', 'member[].version', 'member[].description']
+            RE_OTHER: *team_list_lead
+            RE_VOLUNTEER: *team_list_lead
+
+    createVolunteerTeam:
+        fs: BENO-01
+        request: { params: { id: '@eventA' }, body: { name: Buvette, color: '#aa3377', description: Service au bar. } }
+        cells:
+            default: { 201: *mgr, 404: *not_mgr, 401: *anon }
+            event_archived: *nobody
+        fields: *team
+
+    updateVolunteerTeam:
+        fs: BENO-01
+        request: { params: { id: '@teamA' }, body: { name: Accueil A, color: '#1f77b4', description: Accueil du public., version: 1 } }
+        # RE et RE_VOLUNTEER mènent cette équipe et ne peuvent pourtant pas la modifier : 404.
+        cells:
+            default: { 200: *mgr, 404: *not_mgr, 401: *anon }
+            event_archived: *nobody
+        fields: *team
+
+    deleteVolunteerTeam:
+        fs: BENO-01, RT-03
+        # Équipe sans poste ni responsable (l'équipe A a des postes : 409 has_dependents, test fonctionnel).
+        request: { params: { id: '@teamEmptyA' } }
+        cells:
+            default: { 204: *mgr, 404: *not_mgr, 401: *anon }
+            event_archived: *nobody
+
+    removeTeamLead:
+        fs: BENO-01, ROL-04
+        # Ligne `TeamLead` de RE sur l'équipe A. Ni RE lui-même, ni son co-responsable RE_VOLUNTEER.
+        request: { params: { id: '@teamLeadA' } }
+        cells:
+            default: { 204: *mgr, 404: *not_mgr, 401: *anon }
+            event_archived: *nobody

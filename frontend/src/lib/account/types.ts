@@ -1,0 +1,22 @@
+/** Raccourcis vers les types du client généré utilisés par « Mon espace ». */
+export type { AttendeeForHostJsonld as Attendee } from '#lib/api/generated/model/attendeeForHostJsonld.ts';
+export type { MyActivityJsonld as MyActivity } from '#lib/api/generated/model/myActivityJsonld.ts';
+export type { MyActivityUpdateRequestJsonld as MyUpdateRequest } from '#lib/api/generated/model/myActivityUpdateRequestJsonld.ts';
+export type { MyAssignmentJsonld as MyAssignment } from '#lib/api/generated/model/myAssignmentJsonld.ts';
+export type { MyAuthSessionJsonld as MyAuthSession } from '#lib/api/generated/model/myAuthSessionJsonld.ts';
+export type { MeJsonld as Me } from '#lib/api/generated/model/meJsonld.ts';
+export type { MyInvitationJsonld as MyInvitation } from '#lib/api/generated/model/myInvitationJsonld.ts';
+export type { MyProposalJsonld as MyProposal } from '#lib/api/generated/model/myProposalJsonld.ts';
+export type { MyRegistrationJsonld as MyRegistration } from '#lib/api/generated/model/myRegistrationJsonld.ts';
+export type { MyScheduleItemJsonld as ScheduleItem } from '#lib/api/generated/model/myScheduleItemJsonld.ts';
+export type { MySessionCancellationRequestJsonld as MyCancellationRequest } from '#lib/api/generated/model/mySessionCancellationRequestJsonld.ts';
+export type { MyVolunteeringJsonld as MyVolunteering } from '#lib/api/generated/model/myVolunteeringJsonld.ts';
+export type { MyVolunteerRequestJsonld as MyVolunteerRequest } from '#lib/api/generated/model/myVolunteerRequestJsonld.ts';
+export type { PendingInvitationJsonld as PendingInvitation } from '#lib/api/generated/model/pendingInvitationJsonld.ts';
+export type { ProposableSlotJsonld as ProposableSlot } from '#lib/api/generated/model/proposableSlotJsonld.ts';
+export type { PublicEventJsonld as PublicEvent } from '#lib/api/generated/model/publicEventJsonld.ts';
+export type { PublicEventSummaryJsonld as PublicEventSummary } from '#lib/api/generated/model/publicEventSummaryJsonld.ts';
+export type { PublicLocationJsonld as PublicLocation } from '#lib/api/generated/model/publicLocationJsonld.ts';
+export type { SelfServiceShiftJsonld as SelfServiceShift } from '#lib/api/generated/model/selfServiceShiftJsonld.ts';
+export type { SessionForHostJsonld as HostedSession } from '#lib/api/generated/model/sessionForHostJsonld.ts';
+export type { SessionVolunteerForHostJsonld as SessionVolunteer } from '#lib/api/generated/model/sessionVolunteerForHostJsonld.ts';

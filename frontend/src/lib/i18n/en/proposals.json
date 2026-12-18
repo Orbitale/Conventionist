@@ -1,0 +1,114 @@
+{
+	"title": "Activity proposals",
+	"search": "Search for an activity or a host",
+	"empty": "No proposal received.",
+	"emptyOpen": "Proposals are open: they will arrive here as soon as the event is published.",
+	"emptyClosed": "Proposals are closed. Open them in Settings, Openings.",
+	"allStatuses": "Every status",
+	"nav": {
+		"queue": "Proposal queue",
+		"requests": "Requests from hosts"
+	},
+	"columns": {
+		"activity": "Activity",
+		"hosts": "Hosts",
+		"status": "Status",
+		"sessions": "Sessions scheduled",
+		"date": "Received on"
+	},
+	"status": {
+		"submitted": "To review",
+		"shortlisted": "Shortlisted",
+		"placed": "Scheduled",
+		"declined": "Declined",
+		"withdrawn": "Withdrawn"
+	},
+	"detail": {
+		"title": "Proposal",
+		"content": "The proposed activity",
+		"received": "Received on {date}",
+		"hosts": "Hosts",
+		"duration": "Usual duration",
+		"minutes": "{count, plural, one {# minute} other {# minutes}}",
+		"participants": "Number of participants",
+		"audience": "Audience",
+		"equipment": "Equipment required",
+		"needs": "Special needs",
+		"message": "Message to the organisers",
+		"answer": "Your answer",
+		"sessions": "Sessions",
+		"wanted": "{count, plural, one {# session wanted} other {# sessions wanted}}, {remaining, plural, =0 {all scheduled} other {# left to schedule}}."
+	},
+	"decision": {
+		"message": "Message (optional)",
+		"messageHelp": "Quoted in the email sent to the hosts.",
+		"shortlist": {
+			"action": "Shortlist",
+			"title": "Shortlist “{name}”?",
+			"text": "The hosts learn that their activity is shortlisted, and that the time will follow.",
+			"done": "“{name}” is shortlisted: you can schedule it."
+		},
+		"decline": {
+			"action": "Decline",
+			"title": "Decline “{name}”?",
+			"text": "The hosts receive your answer. You can reopen the proposal later.",
+			"done": "“{name}” has been declined."
+		},
+		"reopen": {
+			"action": "Reopen",
+			"done": "“{name}” is to be reviewed again."
+		}
+	},
+	"place": {
+		"title": "Add to the schedule",
+		"suggestions": "Suggestions from the hosts",
+		"suggestionsHelp": "Mere indications: they reserve nothing and the choice remains yours.",
+		"noSuggestion": "No suggestion: the activity can be scheduled wherever you like.",
+		"noLocation": "No specific location",
+		"free": "Free for now",
+		"conflict": "Already in use at these times",
+		"toLocate": "Location to be chosen",
+		"use": "Start from this suggestion",
+		"choice": "Your choice",
+		"where": "Where should the session go?",
+		"modeSlot": "In an empty slot",
+		"modeNew": "In a new slot",
+		"noEmptySlot": "No empty slot on this day.",
+		"noEmptySlotText": "Choose another day, or “new slot”.",
+		"shortlistFirst": "Shortlist the proposal first: scheduling is then available.",
+		"duration": "Duration: {minutes} minutes.",
+		"submit": "Schedule the session",
+		"done": "“{name}” is on the schedule. Its registrations are closed for now.",
+		"gridHelp": "Dashed: the hosts’ suggestions. Click an empty slot or drag over a range to choose.",
+		"chosen": "Chosen slot",
+		"suggested": "Suggestion",
+		"suggestedConflict": "Suggestion (already in use)"
+	},
+	"requests": {
+		"title": "Requests from hosts",
+		"history": "Also show processed requests",
+		"accepted": "Accepted",
+		"cancellations": "Session cancellations",
+		"noCancellation": "No cancellation request.",
+		"askedBy": "Requested by {name} on {date}",
+		"acceptCancellation": "Accept and cancel the session",
+		"acceptText": "The request is accepted and the session cancelled; registered people are notified.",
+		"decline": "Decline",
+		"declineTitle": "Decline this request?",
+		"declineText": "Nothing changes in the schedule; your message is sent to the hosts.",
+		"declined": "Declined",
+		"updates": "Activity changes",
+		"updatesHelp": "Sessions already scheduled keep their original text until you accept the change.",
+		"noUpdate": "No change to approve.",
+		"updateMeta": "{count, plural, =0 {no session affected} one {# session affected} other {# sessions affected}}, requested on {date}",
+		"hostAdded": "{name} added as a host.",
+		"newDescription": "New description",
+		"fields": {
+			"name": "Name",
+			"type": "Type",
+			"audience": "Audience"
+		},
+		"acceptUpdate": "Accept the change",
+		"updateAccepted": "The change to “{name}” has been applied."
+	}
+}

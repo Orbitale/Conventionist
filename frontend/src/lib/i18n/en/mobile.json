@@ -1,0 +1,84 @@
+{
+	"nav": {
+		"instances": "Switch instance"
+	},
+	"instances": {
+		"title": "Instances",
+		"firstTitle": "Welcome to Conventionist",
+		"intro": "Each association installs Conventionist on its own site, called an “instance”. Enter the address of the one used by your event: you will find it on its website or in its emails.",
+		"listTitle": "Saved instances",
+		"addTitle": "Add an instance",
+		"url": "Instance address",
+		"urlHelp": "For example: https://asso.example",
+		"urlRequired": "Enter the address of the instance.",
+		"check": "Continue",
+		"checking": "Checking the address…",
+		"found": "Instance found",
+		"confirm": "Check that this is the one used by your event.",
+		"use": "Use this instance",
+		"openExisting": "Open this instance",
+		"already": "This instance is already saved.",
+		"edit": "Change the address",
+		"current": "Open",
+		"loggedIn": "Logged in",
+		"demo": "Demo",
+		"open": "Open",
+		"openNamed": "Open {name}",
+		"backTo": "Back to {name}",
+		"rename": "Rename",
+		"renameNamed": "Rename {name}",
+		"renameTitle": "Rename the instance",
+		"name": "Name shown on this device",
+		"nameHelp": "Leave empty to use “{name}”.",
+		"renamed": "Instance renamed.",
+		"remove": "Remove",
+		"removeNamed": "Remove {name}",
+		"removeTitle": "Remove “{name}”?",
+		"removeText": "You will be logged out of {host} and its information saved on this device will be erased. Your account and registrations stay on the instance.",
+		"removed": "Instance removed.",
+		"change": "Switch instance",
+		"site": "Instance website"
+	},
+	"compatibility": {
+		"client_too_old": {
+			"title": "Please update the app.",
+			"text": "This instance requires version {required} of the app; you have version {client}. You can browse but not make changes. Update the app."
+		},
+		"instance_too_old": {
+			"title": "Outdated instance.",
+			"text": "This instance runs version {api} of Conventionist, which is too old for this app (version {client}). You can browse but not make changes. Tell the association that runs it."
+		}
+	},
+	"session": {
+		"volatile": "This computer has no password keychain: you will have to log in again each time you open the app.",
+		"unprotectedTitle": "Your sign-in is less protected on this device",
+		"unprotected": "This device’s secure storage is not responding. Your sign-in is kept in the app’s private storage, without extra encryption. If the device is shared or could be lost, sign out after each use."
+	},
+	"file": {
+		"title": "Your file is ready",
+		"share": "Share",
+		"save": "Save",
+		"saved": "File saved: {name}"
+	},
+	"errors": {
+		"invalid_params": "The app could not send this request. Try again.",
+		"invalid_url": "This address is not valid. Enter a website address, for example https://asso.example.",
+		"insecure_url": "This address is not secure. The app only accepts addresses starting with https://.",
+		"network": "No answer at this address. Check it, and your Internet connection, then try again.",
+		"timeout": "This address is taking too long to answer. Try again in a moment.",
+		"not_an_instance": "There is no Conventionist instance at this address. Check the address with the association.",
+		"client_too_old": "This instance requires a newer version of the app. Update the app, then try again.",
+		"instance_too_old": "This instance runs a version of Conventionist that is too old for this app. Tell the association that runs it.",
+		"duplicate_instance": "This instance is already saved.",
+		"not_found": "This instance is no longer saved on this device.",
+		"no_active_instance": "Choose an instance first.",
+		"instance_changed": "You switched instance in the meantime. Try again.",
+		"foreign_origin": "The app refused a request to another site.",
+		"foreign_redirect": "The instance redirects to another site: the app did not follow it. Tell the association that runs it.",
+		"reserved_path": "The app could not send this request. Try again.",
+		"incompatible_instance": "Changes are not possible: the app and the instance do not have compatible versions.",
+		"too_large": "This file is too large for the app. Use the instance website.",
+		"storage": "Saving on this device failed. Check the available space, then try again.",
+		"internal": "The app ran into a problem. Try again."
+	}
+}

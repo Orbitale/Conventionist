@@ -1,0 +1,47 @@
+{
+	"email": "Email address",
+	"password": "Password",
+	"totp": "Verification code",
+	"totpHelp": "6-digit code from your authenticator app, or a backup code.",
+	"signedInAs": "Signed in as {name}",
+	"loggedOut": "You are signed out.",
+	"expired": "Your session has ended. Sign in again to continue.",
+	"cache": {
+		"enabled": "Personal device: your spaces stay available offline.",
+		"disabled": "Your spaces are not kept on this device for offline use."
+	},
+	"login": {
+		"title": "Sign in",
+		"submit": "Sign in",
+		"failed": "Unable to sign in: check your email address and password, then try again.",
+		"emailRequired": "Enter your email address.",
+		"passwordRequired": "Enter your password.",
+		"totpRequired": "Enter the verification code.",
+		"personalDevice": "This is my personal device",
+		"personalDeviceHelp": "Keeps my information on this device so I can read it without a connection. Do not tick this box on a shared computer."
+	},
+	"reauth": {
+		"title": "Confirm your identity",
+		"text": "This action is sensitive: enter your password again to continue.",
+		"submit": "Confirm",
+		"failed": "Password or code refused. Try again."
+	},
+	"denied": {
+		"title": "Access denied",
+		"text": "Your account cannot access this page. If you think this is a mistake, contact the person who manages the event or venue.",
+		"totpRequired": "This page requires two-step verification. Turn it on from your account, then come back.",
+		"toAccount": "Go to my space"
+	},
+	"logoutPending": {
+		"title": "Sign-out not finished: the server has not closed your session yet.",
+		"text": "Your information has been removed from this device and closing the session will be retried automatically. On a shared device, wait until this message disappears before you leave.",
+		"retry": "Try again now"
+	},
+	"changed": {
+		"other-account": "Another account is now signed in to this browser.",
+		"signed-out": "You were signed out in another tab.",
+		"expired": "Your session has ended.",
+		"text": "What you typed is still shown but can no longer be saved from here: copy what you want to keep, then reload the page.",
+		"reload": "Reload the page"
+	}
+}

@@ -1,0 +1,54 @@
+# E-mails transactionnels du chantier C3b (activités, propositions, demandes). Texte brut.
+# Paramètres : %instance% (toujours), %event%, %object% (activité), %message% (« — » si aucun),
+# %session%, %when% (heure du fuseau de l'évènement), %location%.
+proposal_shortlisted:
+    subject: 'Proposition retenue : %object% — %event%'
+    body: 'Bonjour, votre activité « %object% » est retenue pour %event%. Son horaire et son emplacement vous seront communiqués quand elle sera placée au programme. Message de l''organisation : %message%'
+
+proposal_declined:
+    subject: 'Proposition non retenue : %object% — %event%'
+    body: 'Bonjour, votre activité « %object% » n''a pas été retenue pour %event%. Message de l''organisation : %message%'
+
+proposal_placed:
+    subject: 'Activité placée au programme : %object% — %event%'
+    body: 'Bonjour, votre activité « %object% » est placée au programme de %event%. Horaire : %when% (heure de l''évènement). Emplacement : %location%.'
+
+activity_update_accepted:
+    subject: 'Mise à jour acceptée : %object% — %event%'
+    body: 'Bonjour, vos modifications de l''activité « %object% » sont acceptées et apparaissent au programme de %event%.'
+
+activity_update_declined:
+    subject: 'Mise à jour refusée : %object% — %event%'
+    body: 'Bonjour, vos modifications de l''activité « %object% » n''ont pas été acceptées pour %event%. Le programme garde le contenu précédent. Message de l''organisation : %message%'
+
+activity_host_accepted:
+    subject: 'Co-animateur accepté : %object% — %event%'
+    body: 'Bonjour, le nouveau co-animateur de l''activité « %object% » est accepté : il apparaît au programme de %event%.'
+
+activity_host_declined:
+    subject: 'Co-animateur refusé : %object% — %event%'
+    body: 'Bonjour, le nouveau co-animateur de l''activité « %object% » n''a pas été accepté pour %event%. Le programme garde les animateurs précédents. Message de l''organisation : %message%'
+
+cancellation_accepted:
+    subject: 'Demande d''annulation acceptée : %session% — %event%'
+    body: 'Bonjour, votre demande d''annulation de la séance « %session% » à %event%, prévue le %when% (heure de l''évènement), est acceptée : la séance est annulée. Message de l''organisation : %message%'
+
+cancellation_declined:
+    subject: 'Demande d''annulation refusée : %session% — %event%'
+    body: 'Bonjour, votre demande d''annulation de la séance « %session% » à %event%, prévue le %when% (heure de l''évènement), est refusée : la séance est maintenue. Message de l''organisation : %message%'
+
+# Résumé aux gestionnaires (NOTIF-06) : des nombres, jamais de nom.
+digest:
+    subject: 'À traiter : %event%'
+    body: |-
+        Bonjour, voici ce qui est arrivé depuis le dernier résumé pour %event% :
+
+        - Nouvelles propositions d'activité : %new_proposal%
+        - Propositions retirées : %proposal_withdrawn%
+        - Modifications d'activité à valider : %activity_update%
+        - Demandes d'annulation de séance : %cancellation_request%
+        - Nouvelles candidatures bénévoles : %new_volunteer%
+        - Désistements de bénévoles : %volunteer_resignation%
+        - Demandes de bénévoles : %volunteer_request%
+
+        Connectez-vous pour les traiter.

@@ -1,0 +1,84 @@
+[package]
+name = "conventionist"
+version = "0.1.0"
+description = "Conventionist : coquille Tauri 2 (registre des instances, jeton de session, requêtes HTTP, fichiers)"
+authors = ["Alex \"Pierstoval\" Rock <pierstoval@gmail.com>"]
+license = "AGPL-3.0-or-later"
+edition = "2021"
+# Imposé par la pile Tauri 2.13 / wry / tao verrouillée.
+rust-version = "1.92"
+
+[lib]
+# Le suffixe `_lib` évite la collision avec le nom du binaire (Windows, cargo#8519).
+name = "conventionist_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "conventionist"
+path = "src/main.rs"
+required-features = ["app"]
+
+[features]
+# La coquille Tauri (vue web, commandes `#[tauri::command]`, trousseau du système, boîte de dialogue)
+# est derrière `app`, activée par `tauri.conf.json` (`build.features`). Sans elle, le crate est le
+# cœur testable (URL, registre, jeton, HTTP) : `cargo test` et `cargo clippy` tournent sans WebKitGTK.
+default = []
+app = [
+    "dep:tauri",
+    "dep:tauri-build",
+    "dep:tauri-plugin-dialog",
+    "dep:tauri-plugin-fs",
+    "dep:tauri-plugin-opener",
+    "dep:keyring-core",
+    "dep:zbus-secret-service-keyring-store",
+    "dep:apple-native-keyring-store",
+    "dep:windows-native-keyring-store",
+    "dep:android-native-keyring-store",
+]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [], optional = true }
+serde_json = "1"
+
+[dependencies]
+# Pas de fonctionnalité « devtools » : elle ouvrirait l'inspecteur dans les constructions de production.
+tauri = { version = "2", features = [], optional = true }
+# Modules officiels utilisés uniquement depuis Rust par `save_file` (aucune permission accordée à la vue).
+tauri-plugin-dialog = { version = "2", optional = true }
+tauri-plugin-fs = { version = "2", optional = true }
+# Module officiel, utilisé uniquement depuis Rust : liens externes confiés au navigateur du système.
+tauri-plugin-opener = { version = "2", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+# Analyse WHATWG des URL d'instance (mêmes règles que `new URL()` côté JS), IDN → punycode.
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+base64 = "0.22"
+percent-encoding = "2"
+# Client HTTP d'`api_request`. rustls + racines embarquées : pas d'OpenSSL sur Android / iOS.
+# Pas de `cookies` (aucun cookie conservé), pas de `tauri-plugin-http` (ARCHITECTURE §4.5).
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "multipart"] }
+tokio = { version = "1", features = ["time", "sync"] }
+# Trousseau du système (ordinateur et Android) : interface commune + un magasin par plateforme.
+keyring-core = { version = "1", optional = true }
+
+[target.'cfg(all(unix, not(any(target_os = "macos", target_os = "ios", target_os = "android"))))'.dependencies]
+# Secret Service par D-Bus en Rust pur (zbus) : pas de libdbus ni d'OpenSSL à l'édition de liens.
+zbus-secret-service-keyring-store = { version = "2", features = ["crypto-rust"], optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+apple-native-keyring-store = { version = "1", optional = true }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-native-keyring-store = { version = "1", optional = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+# Android Keystore : jetons chiffrés par une clé que le système ne laisse pas sortir (SEC-11).
+android-native-keyring-store = { version = "2", optional = true }
+
+[dev-dependencies]
+static_assertions = "1"
+tokio = { version = "1", features = ["time", "rt-multi-thread", "macros"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(desktop)', 'cfg(mobile)'] }

@@ -1,0 +1,139 @@
+# BROUILLON (agent MX-b, auteur indépendant) — matrice de droits des FICHES BÉNÉVOLES vues par
+# l'organisation (Volunteer, chantier C4 ; BENO-05, BENO-08, BENO-09, BENO-12, annexe B).
+# Format : ../matrix/README.md. Objets « @… » : WORLD-NEEDS-b.md.
+#
+# Fiche de référence : @volunteerA = candidature du compte BE_ASSIGNED à l'évènement A.
+# Deux audiences, deux classes de sortie :
+#   gestionnaire (GE, SA)  VolunteerForManager : coordonnées, message, notes internes ;
+#   responsable (tout RE)  VolunteerForLead (listAcceptedVolunteers) : nom, compétences,
+#                          disponibilités, affectations, souhaits des postes de SON équipe — jamais
+#                          e-mail, téléphone, message ni notes internes. Les coordonnées passent
+#                          par getVolunteerContact (volunteer-contact.yaml).
+# Cas croisés à 404 : RE / RE_OTHER / RE_VOLUNTEER sur getVolunteer ; BE_ASSIGNED sur sa propre fiche
+# par la route gestionnaire (il a volunteering.yaml, sans les notes) ; BE_UNASSIGNED (bénévole sur la
+# fiche d'un autre) ; BE_OTHER_EVENT ; GE_OTHER ; GE_OTHER_VENUE ; SA sans TOTP.
+# Hors matrice (acteur absent de la liste fermée) : un GE lui-même bénévole ne lit pas les notes
+# internes de SA fiche (annexe B) — test ciblé, voir QUESTIONS-b.md Q-b12.
+#
+# États (appliqués à @volunteerA) :
+#   default         acceptée, avec une affectation non pointée
+#   pending         en attente (ses affectations sont retirées)
+#   declined        refusée
+#   event_archived  évènement A archivé
+resource: volunteer
+states: [default, pending, declined, event_archived]
+
+x-cells:
+    mgr: &mgr [GE, SA]
+    not_mgr: &not_mgr ['@members', -GE, SA_NO_TOTP]
+    readers: &readers [GE, RE, RE_OTHER, RE_VOLUNTEER, SA]
+    not_readers: &not_readers ['@members', -GE, -RE, -RE_OTHER, -RE_VOLUNTEER, SA_NO_TOTP]
+    anon: &anon ['@unauthenticated']
+    mgr_ok: &mgr_ok { 200: *mgr, 404: *not_mgr, 401: *anon }
+    mgr_conflict: &mgr_conflict { 409: *mgr, 404: *not_mgr, 401: *anon }
+    nobody: &nobody { 404: ['@authenticated'], 401: *anon }
+    read: &read
+        default: *mgr_ok
+        pending: *mgr_ok
+        declined: *mgr_ok
+        event_archived: *mgr_ok
+    # `deletionRequested` est toujours présent ; les fiches du monde de référence remplissent tous les champs facultatifs.
+    volunteer: &volunteer [id, eventId, name, availabilities, 'availabilities[].startsAt', 'availabilities[].endsAt', anywhere, status, origin, deletionRequested, wishes, 'wishes[].id', 'wishes[].postId', 'wishes[].postName', 'wishes[].startsAt', 'wishes[].endsAt', 'wishes[].status', 'wishes[].shiftId', 'wishes[].comment', assignments, 'assignments[].id', 'assignments[].shiftId', 'assignments[].postId', 'assignments[].postName', 'assignments[].startsAt', 'assignments[].endsAt', 'assignments[].status', 'assignments[].origin', 'assignments[].arrivedAt', 'assignments[].leftAt', plannedHours, doneHours, createdAt, version, userId, email, phone, skills, message, availabilityComment, internalNotes]
+
+operations:
+    listEventVolunteers:
+        fs: BENO-05, BENO-09
+        request: { params: { id: '@eventA' } }
+        cells: *read
+        fields: [member, 'member[].id', 'member[].eventId', 'member[].name', 'member[].availabilities', 'member[].availabilities[].startsAt', 'member[].availabilities[].endsAt', 'member[].anywhere', 'member[].status', 'member[].origin', 'member[].deletionRequested', 'member[].wishes', 'member[].wishes[].id', 'member[].wishes[].postId', 'member[].wishes[].postName', 'member[].wishes[].startsAt', 'member[].wishes[].endsAt', 'member[].wishes[].status', 'member[].wishes[].shiftId', 'member[].wishes[].comment', 'member[].assignments', 'member[].assignments[].id', 'member[].assignments[].shiftId', 'member[].assignments[].postId', 'member[].assignments[].postName', 'member[].assignments[].startsAt', 'member[].assignments[].endsAt', 'member[].assignments[].status', 'member[].assignments[].origin', 'member[].assignments[].arrivedAt', 'member[].assignments[].leftAt', 'member[].plannedHours', 'member[].doneHours', 'member[].createdAt', 'member[].version', 'member[].userId', 'member[].email', 'member[].phone', 'member[].skills', 'member[].message', 'member[].availabilityComment', 'member[].internalNotes']
+
+    getVolunteer:
+        fs: BENO-09
+        request: { params: { id: '@volunteerA' } }
+        cells: *read
+        fields: *volunteer
+
+    addVolunteerManually:
+        fs: BENO-08, SEC-22, NOTIF-09
+        request: { params: { id: '@eventA' }, body: { name: Bénévole Manuel, email: manuel@matrix.test, phone: '+33 6 00 00 00 01', skills: Premiers secours } }
+        cells:
+            default: &add_ok { 201: *mgr, 404: *not_mgr, 401: *anon }
+            pending: *add_ok
+            declined: *add_ok
+            event_archived: *nobody      # À TRANCHER (Q-b02)
+        # Fiche manuelle : pas de `userId` (rien n'est rattaché, la saisie d'un e-mail ne révèle pas
+        # l'existence d'un compte, SEC-22), ni message, ni commentaire, ni notes.
+        fields: [id, eventId, name, availabilities, 'availabilities[].startsAt', 'availabilities[].endsAt', anywhere, status, origin, deletionRequested, wishes, 'wishes[].id', 'wishes[].postId', 'wishes[].postName', 'wishes[].startsAt', 'wishes[].endsAt', 'wishes[].status', 'wishes[].shiftId', 'wishes[].comment', assignments, 'assignments[].id', 'assignments[].shiftId', 'assignments[].postId', 'assignments[].postName', 'assignments[].startsAt', 'assignments[].endsAt', 'assignments[].status', 'assignments[].origin', 'assignments[].arrivedAt', 'assignments[].leftAt', plannedHours, doneHours, createdAt, version, email, phone, skills]
+
+    updateVolunteer:
+        fs: BENO-09
+        request: { params: { id: '@volunteerA' }, body: { name: Acteur BE_ASSIGNED, version: 1, email: be-assigned@matrix.test, phone: '+33 6 00 00 00 02', skills: Accueil, internalNotes: À placer avec un bénévole expérimenté. } }
+        cells:
+            default: *mgr_ok
+            pending: *mgr_ok
+            declined: *mgr_ok
+            event_archived: *nobody      # À TRANCHER (Q-b02)
+        fields: *volunteer
+
+    acceptVolunteer:
+        fs: BENO-05, NOTIF-05
+        request: { params: { id: '@volunteerA' }, body: { version: 1, message: Rendez-vous samedi à 9 h. } }
+        cells:
+            default: *mgr_conflict       # déjà acceptée : invalid_state
+            pending: *mgr_ok
+            declined: *mgr_conflict      # BENO-R5 : en attente → acceptée ; une refusée se remet d'abord en attente
+            event_archived: *nobody
+        fields: *volunteer
+
+    declineVolunteer:
+        fs: BENO-05, NOTIF-05
+        request: { params: { id: '@volunteerA' }, body: { version: 1, message: Effectif complet cette année., confirm: true } }
+        cells:
+            default: *mgr_ok             # acceptée → refusée : affectations non pointées retirées (confirm)
+            pending: *mgr_ok
+            declined: *mgr_conflict
+            event_archived: *nobody
+        fields: *volunteer
+
+    resetVolunteer:
+        fs: BENO-05, NOTIF-05
+        request: { params: { id: '@volunteerA' }, body: { version: 1, message: Nous revenons vers vous., confirm: true } }
+        cells:
+            default: *mgr_ok
+            pending: *mgr_conflict
+            declined: *mgr_ok
+            event_archived: *nobody
+        fields: *volunteer
+
+    deleteVolunteer:
+        fs: BENO-08, RT-03
+        # Fiche manuelle sans affectation (@volunteerA en a : 409 has_dependents, test fonctionnel).
+        request: { params: { id: '@volunteerManualA' } }
+        cells:
+            default: &del_ok { 204: *mgr, 404: *not_mgr, 401: *anon }
+            pending: *del_ok
+            declined: *del_ok
+            event_archived: *nobody
+
+    exportEventVolunteers:
+        fs: BENO-12, SEC-08, SEC-12
+        request: { params: { id: '@eventA' } }
+        # Flux text/csv avec coordonnées : gestionnaires seulement, journalisé, jamais en cache.
+        cells:
+            default: *mgr_ok
+            pending: *mgr_ok
+            declined: *mgr_ok
+            event_archived: *nobody      # INCOHÉRENCE (I-b03) : lecture sous EVENT_MANAGE
+
+    listAcceptedVolunteers:
+        fs: BENO-09, BENO-07
+        request: { params: { id: '@eventA' } }
+        cells:
+            default: &lead_ok { 200: *readers, 404: *not_readers, 401: *anon }
+            pending: *lead_ok
+            declined: *lead_ok
+            event_archived: *mgr_ok      # À TRANCHER (Q-b06)
+        # Audience « responsable » : la même classe pour GE et SA. Aucun champ `email`, `phone`,
+        # `message`, `internalNotes`, `userId`. `wishes[]` : seulement les postes de l'équipe du
+        # demandeur (test ciblé du contenu) ; seuls les bénévoles ACCEPTÉS sont listés.
+        fields: [member, 'member[].id', 'member[].name', 'member[].availabilities', 'member[].availabilities[].startsAt', 'member[].availabilities[].endsAt', 'member[].assignments', 'member[].assignments[].id', 'member[].assignments[].shiftId', 'member[].assignments[].postId', 'member[].assignments[].postName', 'member[].assignments[].startsAt', 'member[].assignments[].endsAt', 'member[].assignments[].status', 'member[].assignments[].origin', 'member[].assignments[].arrivedAt', 'member[].assignments[].leftAt', 'member[].wishes', 'member[].wishes[].id', 'member[].wishes[].postId', 'member[].wishes[].postName', 'member[].wishes[].startsAt', 'member[].wishes[].endsAt', 'member[].wishes[].status', 'member[].wishes[].shiftId', 'member[].wishes[].comment', 'member[].contactReadable', 'member[].skills', 'member[].availabilityComment']

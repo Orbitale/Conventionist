@@ -1,0 +1,63 @@
+{
+	"close": "Fermer",
+	"confirm": {
+		"confirm": "Confirmer",
+		"cancel": "Annuler",
+		"delete": "Supprimer",
+		"deleteTitle": "Supprimer « {name} » ?",
+		"deleteMessage": "« {name} » sera supprimé définitivement. Cette action ne peut pas être annulée."
+	},
+	"unsaved": {
+		"title": "Quitter sans enregistrer ?",
+		"message": "Vos modifications ne sont pas enregistrées. Si vous quittez cette page, elles seront perdues.",
+		"leave": "Quitter sans enregistrer",
+		"stay": "Rester sur la page"
+	},
+	"states": {
+		"loading": "Chargement…",
+		"errorTitle": "Impossible d’afficher ces informations.",
+		"retry": "Réessayer"
+	},
+	"image": {
+		"unavailable": "Image indisponible"
+	},
+	"form": {
+		"save": "Enregistrer",
+		"optional": "(facultatif)",
+		"reload": "Recharger",
+		"summaryTitle": "{count, plural, one {Une erreur est à corriger} other {# erreurs sont à corriger}}",
+		"staleTitle": "Cet élément a changé.",
+		"staleText": "Quelqu’un d’autre l’a modifié depuis son affichage. Rechargez-le : votre saisie devra être refaite sur la version à jour.",
+		"showPassword": "Afficher le mot de passe",
+		"hidePassword": "Masquer le mot de passe"
+	},
+	"list": {
+		"search": "Rechercher",
+		"clearSearch": "Effacer la recherche",
+		"reset": "Réinitialiser les filtres",
+		"allValues": "Tous",
+		"total": "{count, plural, =0 {Aucun résultat} one {1 résultat} other {# résultats}}",
+		"empty": "Rien à afficher pour l’instant.",
+		"noMatch": "Aucun résultat",
+		"noMatchText": "Modifiez la recherche ou les filtres.",
+		"actions": "Actions",
+		"sortNone": "non trié, activer pour trier par ordre croissant",
+		"sortAsc": "trié par ordre croissant, activer pour inverser",
+		"sortDesc": "trié par ordre décroissant, activer pour inverser",
+		"nextPage": "Page suivante",
+		"previousPage": "Page précédente",
+		"perPage": "Résultats par page :",
+		"range": "{min}–{max} sur {total}",
+		"pageRange": "sur {total, plural, one {# page} other {# pages}}",
+		"pageSelect": "Page, sur {total}"
+	},
+	"datetime": {
+		"zone": "Heure de l’évènement ({timeZone}).",
+		"deviceDiffers": "Votre appareil est réglé sur un autre fuseau ({deviceTimeZone}).",
+		"invalid": "Saisissez une date et une heure complètes.",
+		"nonexistent": "Cette heure n’existe pas ce jour-là ({timeZone}) : le changement d’heure la fait disparaître. Choisissez une autre heure.",
+		"ambiguous": "Cette heure existe deux fois ce jour-là (changement d’heure). Laquelle voulez-vous ?",
+		"firstOccurrence": "La première ({offset}, avant le changement d’heure)",
+		"secondOccurrence": "La seconde ({offset}, après le changement d’heure)"
+	}
+}

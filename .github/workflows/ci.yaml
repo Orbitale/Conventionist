@@ -1,0 +1,201 @@
+name: CI
+
+on:
+    push:
+        branches: ['**']
+    pull_request:
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+env:
+    AGENT: ci
+    # Valeurs d'EXEMPLE publiques de compose.yaml : ce ne sont pas des secrets (SEC-18).
+    CONVENTIONIST_DB_PORT: 5432
+
+jobs:
+    backend:
+        name: Backend (PHPStan, php-cs-fixer, migrations, concurrence, contrat)
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.5'
+                  extensions: intl, pdo_pgsql, gd, zip, apcu
+                  coverage: none
+                  # Limites d'envoi de la production (docker/php/php.ini) : 2 Mo par défaut.
+                  ini-values: upload_max_filesize=9M, post_max_size=10M
+                  tools: composer:v2
+            - name: PostgreSQL
+              run: docker compose up -d --wait database
+            - run: make vendor
+            - name: Vulnérabilités connues (composer audit)
+              run: cd backend && composer audit --abandoned=report
+            - run: make php-cs-check
+            - run: make phpstan
+            - run: make test-migrations
+            - run: make test-concurrency
+            - name: Dérive du contrat d'API
+              run: |
+                  cd backend && php bin/console api:openapi:export --output=var/openapi-check.json
+                  diff -u ../frontend/openapi.json var/openapi-check.json
+
+    backend-tests:
+        name: Backend (PHPUnit, ${{ matrix.part.name }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                part:
+                    - { name: matrice de droits, target: test-matrix }
+                    - { name: sécurité, target: test-backend SUITE=security EXCLUDE_GROUP=matrix }
+                    # Tout le reste, par exclusion : une nouvelle suite n'est pas oubliée.
+                    - { name: domaines, target: test-backend EXCLUDE_SUITE=security }
+        steps:
+            - uses: actions/checkout@v4
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.5'
+                  extensions: intl, pdo_pgsql, gd, zip, apcu
+                  coverage: none
+                  # Limites d'envoi de la production (docker/php/php.ini) : 2 Mo par défaut.
+                  ini-values: upload_max_filesize=9M, post_max_size=10M
+                  tools: composer:v2
+            - name: Outils de vérification des PDF
+              run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+            - name: PostgreSQL
+              run: docker compose up -d --wait database
+            - run: make vendor
+            - run: make test-db
+            - run: make ${{ matrix.part.target }}
+
+    frontend:
+        name: Frontend (svelte-check, eslint, Vitest, construction)
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+              with:
+                  version: 12
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: pnpm
+                  cache-dependency-path: frontend/pnpm-lock.yaml
+            - run: make node_modules
+            - name: Vulnérabilités connues (pnpm audit)
+              run: cd frontend && pnpm audit --audit-level=high
+            - run: make lint-frontend
+            - name: Navigateur des tests de composants
+              run: cd frontend && pnpm exec playwright install --with-deps chromium
+            - run: make test-frontend-unit
+            - run: make build
+
+    tauri:
+        name: Coquille Tauri (cargo fmt, clippy, tests)
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: frontend/src-tauri
+        steps:
+            - uses: actions/checkout@v4
+            - name: Bibliothèques système de Tauri
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+            - run: rustup component add rustfmt clippy
+            # Échoue sur une faille connue ; une crate seulement non maintenue est signalée.
+            - name: Vulnérabilités connues (cargo audit)
+              run: |
+                  cargo install cargo-audit --version 0.23.0 --locked
+                  cargo audit
+            - run: cargo fmt --check
+            - run: cargo clippy --all-targets -- -D warnings
+            - run: cargo test
+            # Fichiers embarqués minimaux : la construction du site a sa propre tâche.
+            - run: mkdir -p dist && touch dist/index.html
+            - run: cargo clippy --all-targets --features app -- -D warnings
+
+    e2e:
+        name: Bout en bout (${{ matrix.target.project }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                target:
+                    - { project: chromium-desktop, browser: chromium }
+                    - { project: firefox-desktop, browser: firefox }
+                    - { project: chromium-mobile, browser: chromium }
+                    - { project: webkit-mobile, browser: webkit }
+        needs: [backend, backend-tests, frontend]
+        steps:
+            - uses: actions/checkout@v4
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.5'
+                  extensions: intl, pdo_pgsql, gd, zip, apcu
+                  coverage: none
+                  # Limites d'envoi de la production (docker/php/php.ini) : 2 Mo par défaut.
+                  ini-values: upload_max_filesize=9M, post_max_size=10M
+                  tools: composer:v2
+            - uses: pnpm/action-setup@v4
+              with:
+                  version: 12
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: pnpm
+                  cache-dependency-path: frontend/pnpm-lock.yaml
+            - name: PostgreSQL et Mailpit
+              run: docker compose up -d --wait database mailer
+            - run: make vendor node_modules
+            - name: Navigateurs Playwright
+              run: cd frontend && pnpm exec playwright install --with-deps ${{ matrix.target.browser }}
+            - run: make e2e PROJECT=${{ matrix.target.project }}
+            - uses: actions/upload-artifact@v4
+              if: failure()
+              with:
+                  name: playwright-report-${{ matrix.target.project }}
+                  path: |
+                      frontend/playwright-report
+                      frontend/.agents/ci/test-results
+                  retention-days: 7
+
+    image:
+        name: Image de production
+        runs-on: ubuntu-latest
+        needs: [backend, backend-tests, frontend]
+        steps:
+            - uses: actions/checkout@v4
+            - run: make build-image
+            - name: L'image refuse de démarrer avec les valeurs d'exemple (SEC-30)
+              run: |
+                  sed -e 's/^SERVER_NAME=.*/SERVER_NAME=localhost/' -e 's/^TRUSTED_HOSTS=.*/TRUSTED_HOSTS=^localhost$/' .env.prod.example > .env.prod
+                  docker compose --env-file .env.prod -f compose.prod.yaml up -d database
+                  if docker compose --env-file .env.prod -f compose.prod.yaml run --rm --no-deps app php bin/console app:check-deployment; then
+                      echo "La configuration d'exemple aurait dû être refusée." >&2
+                      exit 1
+                  fi
+                  docker compose --env-file .env.prod -f compose.prod.yaml down -v
+            - name: L'image démarre et sert le site et l'API
+              run: |
+                  cat > .env.prod <<ENV
+                  SERVER_NAME=localhost
+                  TRUSTED_HOSTS=^localhost\$
+                  APP_SECRET=$(openssl rand -hex 32)
+                  POSTGRES_PASSWORD=$(openssl rand -hex 24)
+                  MAILER_DSN=null://null
+                  SECURITY_CONTACT=mailto:securite@asso.test
+                  ENV
+                  docker compose --env-file .env.prod -f compose.prod.yaml up -d --wait
+                  curl --fail --silent --show-error --insecure https://localhost/api/instance
+                  curl --fail --silent --show-error --insecure --output /dev/null https://localhost/fr
+                  CURL_OPTS=--insecure make check-headers URL=https://localhost
+            - name: Journaux en cas d'échec
+              if: failure()
+              run: docker compose --env-file .env.prod -f compose.prod.yaml logs

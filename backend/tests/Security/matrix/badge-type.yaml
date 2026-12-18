@@ -1,0 +1,74 @@
+# Matrice de droits des types de badge et de la
+# génération des PDF (Badge, chantier C5 ; BADGE-01, BADGE-04 à BADGE-06, SEC-16).
+# Format : README.md. Objets « @… » : ../../Badge/World/BadgeWorldContributor.php.
+#
+# FS §3.2 : badges = GE et SA, personne d'autre. 404 pour tout autre compte — RE (même de l'équipe
+# dont les bénévoles figurent sur les badges), AN, BE (même pour son propre badge), GL / AD_GL du
+# lieu, GE_OTHER, GE_OTHER_VENUE, FORMER_MANAGER, SA sans TOTP.
+# Type de référence : @badgeTypeA (liste libre « STAFF », sans logo) de l'évènement A.
+#
+# États : `default` ; `event_archived` (À TRANCHER Q-b02 : 404 en écriture ; Q-b22 : générer un PDF,
+# qui n'écrit que le journal, sur un évènement archivé — 404 retenu).
+resource: badge-type
+states: [default, event_archived]
+
+x-cells:
+    mgr: &mgr [GE, SA]
+    not_mgr: &not_mgr ['@members', -GE, SA_NO_TOTP]
+    anon: &anon ['@unauthenticated']
+    nobody: &nobody { 404: ['@authenticated'], 401: *anon }
+    write_200: &write_200
+        default: { 200: *mgr, 404: *not_mgr, 401: *anon }
+        event_archived: *nobody
+    write_201: &write_201
+        default: { 201: *mgr, 404: *not_mgr, 401: *anon }
+        event_archived: *nobody
+    type: &type [id, eventId, name, printedLabel, color, kind, format, entryCount, toRemoveCount, toVerifyCount, version]
+
+operations:
+    listBadgeTypes:
+        fs: BADGE-01, BADGE-02
+        request: { params: { id: '@eventA' } }
+        cells:
+            default: { 200: *mgr, 404: *not_mgr, 401: *anon }
+            event_archived: { 200: *mgr, 404: *not_mgr, 401: *anon }
+        fields: [member, 'member[].id', 'member[].eventId', 'member[].name', 'member[].printedLabel', 'member[].color', 'member[].kind', 'member[].format', 'member[].entryCount', 'member[].toRemoveCount', 'member[].toVerifyCount', 'member[].version']
+
+    createBadgeType:
+        fs: BADGE-01, BADGE-04, SEC-07
+        request: { params: { id: '@eventA' }, body: { name: Presse, printedLabel: PRESSE, color: '#aa3377', format: card_86x54 } }
+        # `logoId` d'un autre évènement ou d'un lieu : refusé (SEC-07, test ciblé).
+        cells: *write_201
+        fields: *type
+
+    updateBadgeType:
+        fs: BADGE-01, BADGE-04
+        request: { params: { id: '@badgeTypeA' }, body: { name: Staff, printedLabel: STAFF, color: '#004488', version: 1, format: a6 } }
+        cells: *write_200
+        fields: *type
+
+    duplicateBadgeType:
+        fs: BADGE-01
+        request: { params: { id: '@badgeTypeA' }, body: { name: Staff (copie) } }
+        cells: *write_201
+        fields: *type
+
+    deleteBadgeType:
+        fs: BADGE-01
+        # Type libre ; un type fourni (Bénévole, Animateur) : 409 provided_type (test fonctionnel).
+        request: { params: { id: '@badgeTypeA' } }
+        cells:
+            default: { 204: *mgr, 404: *not_mgr, 401: *anon }
+            event_archived: *nobody
+
+    generateBadgesPdf:
+        fs: BADGE-05, SEC-16, SEC-12
+        request: { params: { id: '@badgeTypeA' }, body: { entryIds: ['@badgeEntryA'] } }
+        # Flux application/pdf (pas de corps JSON). Entrée d'un autre type ou d'un autre évènement dans
+        # `entryIds` : refusée (SEC-07, test ciblé). Génération journalisée (SEC-12).
+        cells: *write_200
+
+    generateBlankBadgesPdf:
+        fs: BADGE-06, SEC-16
+        request: { params: { id: '@badgeTypeA' }, body: { count: 3 } }
+        cells: *write_200

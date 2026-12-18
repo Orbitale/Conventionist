@@ -1,0 +1,15 @@
+{
+	"email": "Email address",
+	"emailInvalid": "Enter a valid email address.",
+	"invite": "Send the invitation",
+	"invited": "If the address {email} is valid, an invitation has just been sent to it.",
+	"since": "Since {date}",
+	"remove": "Remove",
+	"pendingTitle": "Pending invitations",
+	"pendingEmpty": "No pending invitation.",
+	"expires": "Expires on {date}",
+	"revoke": "Cancel the invitation",
+	"revokeTitle": "Cancel the invitation for {email}?",
+	"revokeText": "The link received by email will stop working. You will be able to invite this person again.",
+	"revoked": "The invitation for {email} has been cancelled."
+}

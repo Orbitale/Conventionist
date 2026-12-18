@@ -1,0 +1,36 @@
+{
+	"menu": "Menu",
+	"breadcrumb": "Fil d’Ariane",
+	"locale": {
+		"fr": "Afficher cette page en français",
+		"en": "Afficher cette page en anglais"
+	},
+	"theme": {
+		"dark": "Passer au thème sombre",
+		"light": "Passer au thème clair"
+	},
+	"site": {
+		"label": "Navigation du site",
+		"home": "Accueil",
+		"open": "Site public"
+	},
+	"account": {
+		"label": "Navigation de « Mon espace »",
+		"home": "Accueil de mon espace",
+		"menu": "Compte",
+		"myAccount": "Mon espace",
+		"open": "Mon espace ({name})",
+		"login": "Se connecter",
+		"logout": "Se déconnecter"
+	},
+	"manage": {
+		"label": "Navigation de l’organisation",
+		"home": "Organisation",
+		"open": "Organisation",
+		"currentEvent": "Évènement courant",
+		"chooseEvent": "Choisir un évènement"
+	},
+	"instance": {
+		"open": "Instance"
+	}
+}

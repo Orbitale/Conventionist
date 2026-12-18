@@ -1,0 +1,135 @@
+# E-mails du bénévolat (chantier C4). Texte brut.
+# `<clé>` : compte ; `<clé>_guest` : adresse sans compte, seuls %object% et %event% y sont admis (SEC-29).
+application_confirm:
+    subject: 'Confirmez votre candidature bénévole : %event%'
+    body: 'Bonjour, une candidature bénévole à %event% a été faite avec cette adresse. Elle ne sera transmise aux organisateurs qu''après votre confirmation, dans les 7 jours. Si vous n''en êtes pas à l''origine, ignorez ce message : elle sera supprimée.'
+    action: 'Confirmer ma candidature :'
+
+application_exists:
+    subject: 'Votre candidature bénévole : %event%'
+    body: 'Bonjour, vous avez déjà une candidature en cours à %event%. Vous pouvez la modifier depuis votre espace.'
+    action: 'Voir mon bénévolat :'
+
+application_exists_guest:
+    subject: 'Votre candidature bénévole : %event%'
+    body: 'Bonjour, une candidature est déjà en cours à %event% avec cette adresse. Ce lien permet de la consulter et de la modifier ; il remplace les précédents.'
+    action: 'Gérer mon bénévolat (lien personnel, ne le transférez pas) :'
+
+application_received:
+    subject: 'Candidature bénévole enregistrée : %event%'
+    body: 'Bonjour, votre candidature bénévole à %event% est enregistrée. Les organisateurs vont l''examiner.'
+    action: 'Voir mon bénévolat :'
+
+application_received_guest:
+    subject: 'Candidature bénévole enregistrée : %event%'
+    body: 'Bonjour, votre candidature bénévole à %event% est confirmée. Les organisateurs vont l''examiner. Ce lien permet de la consulter et de la modifier.'
+    action: 'Gérer mon bénévolat (lien personnel, ne le transférez pas) :'
+
+application_accepted:
+    subject: 'Candidature acceptée : %event%'
+    body: 'Bonjour, votre candidature bénévole à %event% est acceptée. Merci !'
+    action: 'Voir mon bénévolat :'
+
+application_accepted_message:
+    subject: 'Candidature acceptée : %event%'
+    body: 'Bonjour, votre candidature bénévole à %event% est acceptée. Merci ! Message des organisateurs : %message%'
+    action: 'Voir mon bénévolat :'
+
+application_accepted_guest:
+    subject: 'Candidature acceptée : %event%'
+    body: 'Bonjour, votre candidature bénévole à %event% est acceptée. Merci !'
+    action: 'Gérer mon bénévolat (lien personnel, ne le transférez pas) :'
+
+application_declined:
+    subject: 'Candidature non retenue : %event%'
+    body: 'Bonjour, votre candidature bénévole à %event% n''est pas retenue. Message des organisateurs : %message%'
+    action: 'Voir mon bénévolat :'
+
+application_declined_guest:
+    subject: 'Candidature non retenue : %event%'
+    body: 'Bonjour, votre candidature bénévole à %event% n''est pas retenue.'
+    action: 'Gérer mon bénévolat (lien personnel, ne le transférez pas) :'
+
+application_reset:
+    subject: 'Candidature remise en attente : %event%'
+    body: 'Bonjour, votre candidature bénévole à %event% est de nouveau en attente ; vos affectations à venir sont retirées. Message des organisateurs : %message%'
+    action: 'Voir mon bénévolat :'
+
+application_reset_guest:
+    subject: 'Candidature remise en attente : %event%'
+    body: 'Bonjour, votre candidature bénévole à %event% est de nouveau en attente ; vos affectations à venir sont retirées.'
+    action: 'Gérer mon bénévolat (lien personnel, ne le transférez pas) :'
+
+assignment_created:
+    subject: 'Nouvelle affectation : %object% — %event%'
+    body: 'Bonjour, vous êtes affecté·e au poste « %object% » à %event%, le %when% (heure de l''évènement).'
+    action: 'Voir mon bénévolat :'
+
+assignment_created_guest:
+    subject: 'Nouvelle affectation : %object% — %event%'
+    body: 'Bonjour, vous êtes affecté·e au poste « %object% » à %event%. L''horaire est sur votre page.'
+    action: 'Gérer mon bénévolat (lien personnel, ne le transférez pas) :'
+
+assignment_changed:
+    subject: 'Affectation modifiée : %object% — %event%'
+    body: 'Bonjour, votre créneau à %event% a changé. Poste : %object%. Nouvel horaire : %when% (heure de l''évènement).'
+    action: 'Voir mon bénévolat :'
+
+assignment_changed_guest:
+    subject: 'Affectation modifiée : %object% — %event%'
+    body: 'Bonjour, votre créneau au poste « %object% » à %event% a changé. Le nouvel horaire est sur votre page.'
+    action: 'Gérer mon bénévolat (lien personnel, ne le transférez pas) :'
+
+assignment_removed:
+    subject: 'Affectation retirée : %object% — %event%'
+    body: 'Bonjour, vous n''êtes plus affecté·e au poste « %object% » à %event%, le %when% (heure de l''évènement).'
+    action: 'Voir mon bénévolat :'
+
+assignment_removed_guest:
+    subject: 'Affectation retirée : %object% — %event%'
+    body: 'Bonjour, une de vos affectations au poste « %object% » à %event% a été retirée.'
+    action: 'Gérer mon bénévolat (lien personnel, ne le transférez pas) :'
+
+wish_declined:
+    subject: 'Souhait non retenu : %object% — %event%'
+    body: 'Bonjour, votre souhait pour le poste « %object% » à %event%, le %when%, n''est pas retenu. Message des organisateurs : %message%'
+    action: 'Voir mon bénévolat :'
+
+wish_declined_guest:
+    subject: 'Souhait non retenu : %object% — %event%'
+    body: 'Bonjour, un de vos souhaits pour le poste « %object% » à %event% n''est pas retenu.'
+    action: 'Gérer mon bénévolat (lien personnel, ne le transférez pas) :'
+
+manual_sheet:
+    subject: 'Fiche bénévole créée : %event%'
+    body: 'Bonjour, les organisateurs de %event% ont une fiche bénévole à votre nom.'
+    action: 'Voir mon bénévolat :'
+
+manual_sheet_guest:
+    subject: 'Fiche bénévole créée : %event%'
+    body: 'Bonjour, les organisateurs de %event% ont créé une fiche bénévole avec cette adresse. Ce lien permet de la consulter, de la rattacher à votre compte ou d''en demander la suppression.'
+    action: 'Gérer mon bénévolat (lien personnel, ne le transférez pas) :'
+
+volunteer_request_accepted:
+    subject: 'Demande de bénévoles acceptée : %session%'
+    body: 'Bonjour, votre demande de bénévoles pour la séance « %session% » à %event% est acceptée : un créneau bénévole a été créé.'
+
+volunteer_request_declined:
+    subject: 'Demande de bénévoles déclinée : %session%'
+    body: 'Bonjour, votre demande de bénévoles pour la séance « %session% » à %event% est déclinée. Message des organisateurs : %message%'
+
+resignation_urgent:
+    subject: 'Désistement de dernière minute : %object% — %event%'
+    body: 'Bonjour, %volunteer% se désiste du poste « %object% » à %event%, le %when% (heure de l''évènement).'
+
+volunteer_renamed:
+    subject: 'Nom modifié : %volunteer% — %event%'
+    body: 'Bonjour, un bénévole accepté de %event% a changé de nom : « %previous% » devient « %volunteer% ». Son badge est à vérifier.'
+
+deletion_requested:
+    subject: 'Suppression de fiche demandée : %event%'
+    body: 'Bonjour, %volunteer% demande la suppression de sa fiche bénévole à %event%. Retirez ses affectations puis supprimez la fiche.'
+
+shifts_unlinked:
+    subject: 'Créneaux bénévoles à revoir : %session% — %event%'
+    body: 'Bonjour, la séance « %session% » de %event% est annulée. Créneaux bénévoles qui lui étaient liés et qui sont conservés sans lien : %count%.'

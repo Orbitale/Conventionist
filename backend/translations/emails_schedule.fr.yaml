@@ -1,0 +1,19 @@
+# E-mails transactionnels du chantier C3a (évènements et programme). Texte brut.
+# Paramètres : %instance% (toujours), %session%, %event%, %when% (heure du fuseau de l'évènement),
+# %location%, %reason% (« — » si aucun motif).
+session_moved:
+    subject: 'Séance déplacée : %session% — %event%'
+    body: 'Bonjour, la séance « %session% » que vous animez à %event% a été déplacée. Nouvel horaire : %when% (heure de l''évènement). Emplacement : %location%. Motif : %reason%'
+
+session_cancelled:
+    subject: 'Séance annulée : %session% — %event%'
+    body: 'Bonjour, la séance « %session% » que vous animez à %event%, prévue le %when% (heure de l''évènement) à l''emplacement %location%, a été annulée par l''organisation. Motif : %reason%'
+
+# Gestionnaires d'un évènement (NOTIF-07, EVT-13) : %object% (nom de l'évènement), %name%, %date%.
+manager_removed:
+    subject: 'Gestionnaire retiré : %object%'
+    body: 'Bonjour, %name% ne fait plus partie des gestionnaires de l''évènement « %object% » sur %instance%.'
+
+anonymization_notice:
+    subject: 'Anonymisation prochaine : %object%'
+    body: 'Bonjour, l''évènement « %object% » est terminé depuis bientôt deux ans. Les données personnelles de ses inscriptions et candidatures bénévoles seront anonymisées automatiquement le %date%. Les compteurs sont conservés ; exportez avant cette date ce dont vous avez encore besoin.'

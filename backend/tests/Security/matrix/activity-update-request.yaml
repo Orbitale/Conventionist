@@ -1,0 +1,50 @@
+# Matrice de droits des demandes de mise à jour
+# d'activité vues par les gestionnaires (Activity, chantier C3b ; PROP-14). Format : README.md.
+# Objets « @… » : ../matrix-drafts/WORLD-NEEDS-b.md.
+#
+# Audience « gestionnaire » : GE de l'évènement A et SA. Tout autre compte : 404 (objets d'un évènement
+# non géré, SEC-03) — y compris GL / AD_GL du lieu d'accueil (SEC-21), GE_OTHER (autre évènement du
+# même lieu), GE_OTHER_VENUE (association B), FORMER_MANAGER, SA sans TOTP, et les animateurs
+# eux-mêmes (ils lisent leurs demandes par listMyActivityUpdateRequests, activity.yaml).
+#
+# États : `default` (@activityUpdateRequestA ouverte, nature `content`) ; `decided` (déjà acceptée) ;
+# `event_archived` (évènement A archivé : lecture seule, EVT-11).
+# À TRANCHER (Q-b02) : code d'une écriture de gestionnaire sur un évènement archivé. 404 retenu
+# (API-CONTRACT §2.1 : tout refus d'une opération à sujet répond 404 ; Access::EVENT_MANAGE « refusée
+# sur un évènement archivé »).
+resource: activity-update-request
+states: [default, decided, event_archived]
+
+x-cells:
+    mgr: &mgr [GE, SA]
+    not_mgr: &not_mgr ['@members', -GE, SA_NO_TOTP]
+    anon: &anon ['@unauthenticated']
+    everyone_404: &everyone_404 ['@authenticated']
+    decide: &decide
+        default: { 200: *mgr, 404: *not_mgr, 401: *anon }
+        decided: { 409: *mgr, 404: *not_mgr, 401: *anon }       # invalid_state
+        event_archived: { 404: *everyone_404, 401: *anon }      # À TRANCHER (Q-b02)
+
+operations:
+    listActivityUpdateRequests:
+        fs: PROP-14, EVT-03
+        request: { params: { id: '@eventA' } }
+        cells:
+            default: { 200: *mgr, 404: *not_mgr, 401: *anon }
+            decided: { 200: *mgr, 404: *not_mgr, 401: *anon }
+            event_archived: { 200: *mgr, 404: *not_mgr, 401: *anon }
+        # Les deux natures sont dans le monde de référence (`content` et `host_added`) : tous les champs.
+        fields: [member, 'member[].id', 'member[].eventId', 'member[].activityId', 'member[].kind', 'member[].status', 'member[].sessionCount', 'member[].currentName', 'member[].currentType', 'member[].createdAt', 'member[].currentDescription', 'member[].currentAudience', 'member[].proposedName', 'member[].proposedDescription', 'member[].proposedType', 'member[].proposedAudience', 'member[].hostDisplayName']
+
+    acceptActivityUpdate:
+        fs: PROP-14, NOTIF-09
+        request: { params: { id: '@activityUpdateRequestA' } }
+        cells: *decide
+        # Demande de nature `content` : pas de `hostDisplayName`.
+        fields: [id, eventId, activityId, kind, status, sessionCount, currentName, currentType, createdAt, currentDescription, currentAudience, proposedName, proposedDescription, proposedType, proposedAudience]
+
+    declineActivityUpdate:
+        fs: PROP-14, NOTIF-09
+        request: { params: { id: '@activityUpdateRequestA' }, body: { message: Le nouveau titre est trop long pour le programme. } }
+        cells: *decide
+        fields: [id, eventId, activityId, kind, status, sessionCount, currentName, currentType, createdAt, currentDescription, currentAudience, proposedName, proposedDescription, proposedType, proposedAudience]

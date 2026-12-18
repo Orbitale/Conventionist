@@ -1,0 +1,65 @@
+# Matrice de droits des INSCRITS VUS PAR L'ANIMATEUR
+# (Registration, chantier C3b ; PROP-10, EVT-05, annexe B). Format : README.md.
+# Objets « @… » : ../matrix-drafts/WORLD-NEEDS-b.md.
+#
+# Annexe B / SEC-05 : l'animateur ne reçoit que nom, effectif et présence de ses inscrits — JAMAIS
+# e-mail, téléphone, contact saisi à la main, noms des accompagnants, compte, ni motif. La liste
+# exacte ci-dessous (AttendeeForHost) vaut pour TOUS les acteurs autorisés de ces opérations, GE et
+# SA compris : une opération = une audience (les gestionnaires ont registration-manager.yaml).
+#
+# Séance de référence : @sessionA. Animateurs validés : AN, CO_HOST. Cas croisés à 404 :
+# AN_OTHER (animateur d'une autre séance du même évènement, ROL-01), CO_HOST_PENDING (co-animateur
+# non validé : « n'accède aux inscrits qu'après validation du GE », PROP-14), AN_PENDING,
+# PA_OWNER (titulaire de l'inscription visée : il passe par registration.yaml), PA_OTHER.
+#
+# États :
+#   default             réglage « les animateurs gèrent les inscriptions de leurs séances » actif (EVT-05)
+#   hosts_cannot_manage réglage désactivé : l'animateur lit toujours, n'écrit plus
+#   event_archived      évènement A archivé
+resource: attendee
+states: [default, hosts_cannot_manage, event_archived]
+
+x-cells:
+    hosts: &hosts [AN, CO_HOST, GE, SA]
+    not_hosts: &not_hosts ['@members', -AN, -CO_HOST, -GE, SA_NO_TOTP]
+    mgr: &mgr [GE, SA]
+    not_mgr: &not_mgr ['@members', -GE, SA_NO_TOTP]
+    anon: &anon ['@unauthenticated']
+    nobody: &nobody { 404: ['@authenticated'], 401: *anon }
+    attendee: &attendee [id, name, partySize, status, attended, origin]
+    manage_200: &manage_200
+        default: { 200: *hosts, 404: *not_hosts, 401: *anon }
+        hosts_cannot_manage: { 200: *mgr, 404: *not_mgr, 401: *anon }
+        event_archived: *nobody      # À TRANCHER (Q-b02)
+
+operations:
+    listSessionAttendees:
+        fs: PROP-10
+        request: { params: { id: '@sessionA' } }
+        cells:
+            default: { 200: *hosts, 404: *not_hosts, 401: *anon }
+            hosts_cannot_manage: { 200: *hosts, 404: *not_hosts, 401: *anon }   # la lecture ne dépend pas du réglage
+            # À TRANCHER (Q-b06) : espace animateur d'un évènement archivé — 404 retenu pour AN, CO_HOST.
+            event_archived: { 200: *mgr, 404: *not_mgr, 401: *anon }
+        fields: [member, 'member[].id', 'member[].name', 'member[].partySize', 'member[].status', 'member[].attended', 'member[].origin']
+
+    addAttendeeOnSite:
+        fs: PROP-10, SEC-14, EVT-05
+        request: { params: { id: '@sessionA' }, body: { name: Inscrit sur place, partySize: 1 } }
+        cells:
+            default: { 201: *hosts, 404: *not_hosts, 401: *anon }
+            hosts_cannot_manage: { 201: *mgr, 404: *not_mgr, 401: *anon }
+            event_archived: *nobody      # À TRANCHER (Q-b02)
+        fields: *attendee
+
+    cancelAttendee:
+        fs: PROP-10, NOTIF-09
+        request: { params: { id: '@registrationA' }, body: { reason: Table annulée faute de joueurs. } }
+        cells: *manage_200
+        fields: *attendee
+
+    checkInAttendee:
+        fs: PROP-10
+        request: { params: { id: '@registrationA' }, body: { present: true } }
+        cells: *manage_200
+        fields: *attendee

@@ -1,0 +1,21 @@
+# Matrice de droits — journal d'audit (chantier C1). Format : README.md de ce dossier.
+resource: audit
+states: [default]
+
+operations:
+    listAuditLogs:
+        fs: INST-07, SEC-12
+        cells: { default: { 200: [SA], 403: ['@members', SA_NO_TOTP], 401: ['@unauthenticated'] } }
+        fields: [member, 'member[].id', 'member[].occurredAt', 'member[].action', 'member[].actorId', 'member[].actorName', 'member[].sessionId', 'member[].objectType', 'member[].objectId', 'member[].scopeType', 'member[].scopeId', 'member[].clientAddress', 'member[].data.*', 'member[].occurrences']
+    listVenueAuditLogs:
+        fs: LIEU-12, SEC-12
+        request: { params: { id: '@venueA' } }
+        cells: { default: { 200: [GL, AD_GL, SA], 404: ['@members', -GL, -AD_GL, SA_NO_TOTP], 401: ['@unauthenticated'] } }
+        fields: &scoped [member, 'member[].id', 'member[].occurredAt', 'member[].action', 'member[].actorName', 'member[].objectType', 'member[].objectId', 'member[].data.*']
+    listEventAuditLogs:
+        fs: EVT-15, SEC-12
+        # EVENT_READ (C3a) : gestionnaires de l'évènement et SA. Un gestionnaire du lieu n'a aucun accès direct
+        # au journal d'un évènement accueilli (SEC-21) : GL et AD_GL → 404 (correction I-2).
+        request: { params: { id: '@eventA' } }
+        cells: { default: { 200: [GE, SA], 404: ['@members', -GE, SA_NO_TOTP], 401: ['@unauthenticated'] } }
+        fields: *scoped

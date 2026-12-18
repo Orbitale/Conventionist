@@ -1,0 +1,26 @@
+{
+	"appName": "Conventionist",
+	"skipToContent": "Skip to main content",
+	"zones": {
+		"site": "Public site",
+		"account": "My space",
+		"manage": "Organisation"
+	},
+	"placeholder": {
+		"site": "Temporary home of the public site",
+		"account": "Temporary home of “My space”"
+	},
+	"instance": {
+		"loading": "Loading instance information…",
+		"name": "Instance",
+		"version": "API version",
+		"locales": "Languages",
+		"demo": "Demo",
+		"yes": "yes",
+		"no": "no"
+	},
+	"demo": {
+		"title": "Demo.",
+		"text": "The data on this site is fictional and reset every day."
+	}
+}

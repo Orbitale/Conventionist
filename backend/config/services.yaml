@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+parameters:
+    # Version de l'API et version minimale du client, renvoyées par GET /api/instance.
+    app.version: '0.1.0'
+    app.min_client_version: '0.1.0'
+    # Langues de l'instance, la première étant la langue par défaut (FS DEC-07).
+    app.locales: ['fr', 'en']
+    # Fichiers envoyés (ARCHITECTURE §3.5) : volume Docker en production. APP_STORAGE_DIR (chemin
+    # absolu, hors de toute racine servie) le remplace, par exemple sur un hébergement sans Docker.
+    app.default_storage_dir: '%kernel.project_dir%/var/storage'
+    app.storage_dir: '%env(default:app.default_storage_dir:APP_STORAGE_DIR)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Entity/'
+            - '../src/ApiResource/'
+            - '../src/Kernel.php'

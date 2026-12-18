@@ -1,0 +1,7 @@
+manager_removed:
+    subject: 'Gestionnaire retiré — %instance%'
+    body: 'Bonjour, %name% ne fait plus partie des gestionnaires de « %object% » sur %instance%.'
+
+organizer_removed:
+    subject: 'Organisateur autorisé retiré — %instance%'
+    body: 'Bonjour, %name% ne fait plus partie des organisateurs autorisés de « %object% » sur %instance%. Les évènements déjà créés ne sont pas modifiés.'

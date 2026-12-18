@@ -1,0 +1,9 @@
+engineStrict: true
+allowBuilds:
+  esbuild: true
+  msw: true
+  '@parcel/watcher': false
+  # Son postinstall lance la télémétrie d'IBM : jamais exécuté.
+  carbon-components-svelte: false
+  # svelte-i18n → cli-color → es5-ext : son postinstall ne fait qu'afficher un message.
+  es5-ext: false

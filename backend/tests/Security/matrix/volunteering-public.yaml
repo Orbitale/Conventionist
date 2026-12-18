@@ -1,0 +1,184 @@
+# BROUILLON (agent MX-b, auteur indépendant) — matrice de droits de la candidature bénévole
+# PUBLIQUE et PAR LIEN SIGNÉ (Volunteer, chantier C4 ; BEN-01 à BEN-03, BEN-05, BEN-08, BENO-08,
+# BENO-R4, SEC-17, SEC-25). Format : ../matrix/README.md. Objets « @… » : WORLD-NEEDS-b.md.
+#
+# Liens signés : mêmes conventions que registration-public.yaml. Chaque acteur présente par défaut
+# @unknownLinkToken ; LINK_VALID le bon jeton ; LINK_OTHER un jeton VALIDE d'un autre objet ou d'un
+# autre usage ; LINK_EXPIRED un jeton expiré ou révoqué. Jeton refusé : 400 `invalid_token`.
+# Quand la requête désigne en plus un objet (`targetId`), LINK_OTHER présente le lien valide d'une
+# AUTRE candidature (@volunteerLinkTokenB, association B) avec la cible de A : 404.
+# Le lien ne montre que la candidature, sans notes internes, et les consignes des seuls postes où la
+# personne est affectée.
+#
+# Candidatures par lien : @volunteerLinkA (acceptée, souhait @wishLinkA à traiter, affectation
+# @assignmentLinkA non pointée) ; @volunteerUnconfirmedA (à confirmer) ; @volunteerManualA (créée à
+# la main, BENO-08).
+#
+# États :
+#   default              évènement A publié, candidatures ouvertes
+#   applications_closed  candidatures fermées (date limite passée, EVT-05)
+#   event_draft          évènement A dépublié
+#   event_archived       évènement A archivé
+resource: volunteering-public
+states: [default, applications_closed, event_draft, event_archived]
+
+x-cells:
+    bad_session: &bad_session ['@invalid_session']
+    others: &others ['@public', -LINK_VALID]
+    link_ok: &link_ok { 200: [LINK_VALID], 400: *others, 401: *bad_session }
+    link_conflict: &link_conflict { 409: [LINK_VALID], 400: *others, 401: *bad_session }
+    link_gone: &link_gone { 404: [LINK_VALID], 400: *others, 401: *bad_session }
+    target_ok: &target_ok { 200: [LINK_VALID], 404: [LINK_OTHER], 400: ['@public', -LINK_VALID, -LINK_OTHER], 401: *bad_session }
+    target_conflict: &target_conflict { 409: [LINK_VALID], 404: [LINK_OTHER], 400: ['@public', -LINK_VALID, -LINK_OTHER], 401: *bad_session }
+    public_404: &public_404 { 404: ['@public'], 401: *bad_session }
+    by_link: &by_link [purpose, eventName, eventSlug, timezone, status, origin, name, availabilities, 'availabilities[].startsAt', 'availabilities[].endsAt', anywhere, wishes, 'wishes[].id', 'wishes[].postId', 'wishes[].postName', 'wishes[].startsAt', 'wishes[].endsAt', 'wishes[].status', 'wishes[].shiftId', 'wishes[].comment', assignments, 'assignments[].id', 'assignments[].shiftId', 'assignments[].postName', 'assignments[].startsAt', 'assignments[].endsAt', 'assignments[].status', 'assignments[].instructions', 'assignments[].locationId', 'assignments[].locationFullName', plannedHours, doneHours, ownEmail, ownPhone, skills, message, availabilityComment]
+    write: &write
+        default: *link_ok
+        applications_closed: *link_ok        # gérer sa candidature ne dépend pas de l'ouverture (BEN-05, BEN-07)
+        event_draft: *link_conflict          # À TRANCHER (Q-b08)
+        event_archived: *link_conflict       # À TRANCHER (Q-b08)
+    target_write: &target_write
+        default: *target_ok
+        applications_closed: *target_ok
+        event_draft: *target_conflict        # À TRANCHER (Q-b08)
+        event_archived: *target_conflict
+
+operations:
+    listPublicVolunteerPosts:
+        fs: BEN-01, BENO-R4, SEC-25
+        request: { params: { slug: festival-a } }
+        cells:
+            default: { 200: ['@public'], 401: *bad_session }
+            # À TRANCHER (Q-b19) : BEN-01 parle du formulaire d'un évènement « ouvert aux candidatures » ;
+            # 404 retenu une fois les candidatures fermées.
+            applications_closed: *public_404
+            event_draft: *public_404
+            event_archived: *public_404
+        # BENO-R4 : « nom, description publique, horaires des créneaux » des postes PROPOSÉS AU PUBLIC —
+        # jamais minimum, maximum, effectif ni consignes. INCOHÉRENCE (I-b04) : la classe du contrat
+        # ajoute `teamName` et `locationFullName`, que BENO-R4 ne liste pas : exclus ici.
+        fields: [member, 'member[].id', 'member[].name', 'member[].shifts', 'member[].shifts[].id', 'member[].shifts[].startsAt', 'member[].shifts[].endsAt', 'member[].shifts[].sessionTitle', 'member[].publicDescription']
+
+    applyAsVolunteer:
+        fs: BEN-01, BEN-02, BEN-03, SEC-09, SEC-25
+        request:
+            params: { slug: festival-a }
+            body: { name: Nouvelle Candidature, email: candidat@matrix.test, phone: '+33 6 00 00 00 03', skills: Accueil, availabilities: [{ startsAt: '@availStartsAt', endsAt: '@availEndsAt' }], availabilityComment: Tout le samedi., message: Motivée !, anywhere: true, wishes: [{ postId: '@postA', shiftId: '@shiftSelfA' }], locale: fr }
+        cells:
+            default:
+                201: ['@public', -BE_ASSIGNED, -BE_UNASSIGNED, -BE_PENDING, -RE_VOLUNTEER]
+                # Candidature active du compte : 409 already_applied — aux seuls comptes connectés (BEN-03).
+                # BE_DECLINED peut la renvoyer (201) ; BE_OTHER_EVENT n'a rien à l'évènement A (201).
+                409: [BE_ASSIGNED, BE_UNASSIGNED, BE_PENDING, RE_VOLUNTEER]
+                401: *bad_session
+            applications_closed: { 409: ['@public'], 401: *bad_session }     # applications_closed
+            event_draft: *public_404
+            event_archived: *public_404
+        # Sans session : réponse identique qu'une candidature existe ou non, jamais d'identifiant.
+        fields: { '@anonymous': [outcome], '@authenticated': [outcome, volunteerId] }
+
+    viewVolunteeringByLink:
+        fs: BEN-02, BEN-04, SEC-13, SEC-17
+        request:
+            body: { token: '@unknownLinkToken' }
+            actors:
+                LINK_VALID: { body: { token: '@volunteerManageToken' } }
+                LINK_OTHER: { body: { token: '@registrationManageToken' } }     # lien d'une inscription
+                LINK_EXPIRED: { body: { token: '@volunteerExpiredToken' } }
+        cells:
+            default: *link_ok
+            applications_closed: *link_ok
+            event_draft: *link_ok            # SEC-25 : sa propre candidature reste lisible
+            event_archived: *link_ok
+        fields: *by_link
+
+    confirmVolunteeringByLink:
+        fs: BEN-02, CPT-08, NOTIF-06
+        request:
+            body: { token: '@unknownLinkToken' }
+            actors:
+                LINK_VALID: { body: { token: '@volunteerConfirmToken' } }
+                LINK_OTHER: { body: { token: '@volunteerManageToken' } }        # autre usage (gérer ≠ confirmer)
+                LINK_EXPIRED: { body: { token: '@volunteerConfirmExpiredToken' } }
+        cells:
+            default: *link_ok
+            # À TRANCHER (Q-b20) : confirmer (dans les 7 jours) après la fermeture des candidatures.
+            applications_closed: *link_conflict
+            event_draft: *link_gone          # SEC-25 : écriture publique sur un évènement non publié
+            event_archived: *link_gone
+        # Candidature tout juste confirmée : pas d'affectation.
+        fields: *by_link
+
+    updateVolunteeringByLink:
+        fs: BEN-02, BEN-05
+        request:
+            body: &upd { token: '@unknownLinkToken', name: Bénévole Par Lien, phone: '+33 6 00 00 00 04', skills: Caisse, availabilities: [{ startsAt: '@availStartsAt', endsAt: '@availEndsAt' }], availabilityComment: Dimanche matin., anywhere: false }
+            actors:
+                LINK_VALID: { body: { <<: *upd, token: '@volunteerManageToken' } }
+                LINK_OTHER: { body: { <<: *upd, token: '@registrationManageToken' } }
+                LINK_EXPIRED: { body: { <<: *upd, token: '@volunteerRevokedToken' } }
+        cells: *write
+        fields: *by_link
+
+    addShiftWishByLink:
+        fs: BEN-02, BEN-05, BEN-07
+        request:
+            body: &wish { token: '@unknownLinkToken', wish: { postId: '@postA', startsAt: '@freeStartsAt', endsAt: '@freeEndsAt', comment: Une heure et demie plutôt qu'une heure. } }
+            actors:
+                LINK_VALID: { body: { <<: *wish, token: '@volunteerManageToken' } }
+                LINK_OTHER: { body: { <<: *wish, token: '@registrationManageToken' } }
+                LINK_EXPIRED: { body: { <<: *wish, token: '@volunteerRevokedToken' } }
+        cells: *write
+        fields: *by_link
+
+    withdrawShiftWishByLink:
+        fs: BEN-02, BEN-05
+        request:
+            body: { token: '@unknownLinkToken', targetId: '@wishLinkA' }
+            actors:
+                LINK_VALID: { body: { token: '@volunteerManageToken', targetId: '@wishLinkA' } }
+                # Lien valide de la candidature B, souhait de la candidature A.
+                LINK_OTHER: { body: { token: '@volunteerLinkTokenB', targetId: '@wishLinkA' } }
+                LINK_EXPIRED: { body: { token: '@volunteerRevokedToken', targetId: '@wishLinkA' } }
+        cells: *target_write
+        fields: *by_link
+
+    resignShiftAssignmentByLink:
+        fs: BEN-02, BEN-08
+        request:
+            body: { token: '@unknownLinkToken', targetId: '@assignmentLinkA' }
+            actors:
+                LINK_VALID: { body: { token: '@volunteerManageToken', targetId: '@assignmentLinkA' } }
+                LINK_OTHER: { body: { token: '@volunteerLinkTokenB', targetId: '@assignmentLinkA' } }
+                LINK_EXPIRED: { body: { token: '@volunteerRevokedToken', targetId: '@assignmentLinkA' } }
+        cells: *target_write
+        # Après désistement : plus de consignes pour ce poste (À TRANCHER Q-b17).
+        fields: [purpose, eventName, eventSlug, timezone, status, origin, name, availabilities, 'availabilities[].startsAt', 'availabilities[].endsAt', anywhere, wishes, 'wishes[].id', 'wishes[].postId', 'wishes[].postName', 'wishes[].startsAt', 'wishes[].endsAt', 'wishes[].status', 'wishes[].shiftId', 'wishes[].comment', assignments, 'assignments[].id', 'assignments[].shiftId', 'assignments[].postName', 'assignments[].startsAt', 'assignments[].endsAt', 'assignments[].status', 'assignments[].locationId', 'assignments[].locationFullName', plannedHours, doneHours, ownEmail, ownPhone, skills, message, availabilityComment]
+
+    withdrawVolunteeringByLink:
+        fs: BEN-02, BEN-08
+        request:
+            body: { token: '@unknownLinkToken' }
+            actors:
+                LINK_VALID: { body: { token: '@volunteerManageToken' } }
+                LINK_OTHER: { body: { token: '@registrationManageToken' } }
+                LINK_EXPIRED: { body: { token: '@volunteerExpiredToken' } }
+        cells: *write
+        fields: [purpose, eventName, eventSlug, timezone, status, origin, name, availabilities, 'availabilities[].startsAt', 'availabilities[].endsAt', anywhere, wishes, 'wishes[].id', 'wishes[].postId', 'wishes[].postName', 'wishes[].startsAt', 'wishes[].endsAt', 'wishes[].status', 'wishes[].shiftId', 'wishes[].comment', assignments, 'assignments[].id', 'assignments[].shiftId', 'assignments[].postName', 'assignments[].startsAt', 'assignments[].endsAt', 'assignments[].status', 'assignments[].locationId', 'assignments[].locationFullName', plannedHours, doneHours, ownEmail, ownPhone, skills, message, availabilityComment]
+
+    requestVolunteerDeletionByLink:
+        fs: BENO-08
+        request:
+            body: { token: '@unknownLinkToken' }
+            actors:
+                LINK_VALID: { body: { token: '@volunteerManualToken' } }        # fiche créée à la main
+                LINK_OTHER: { body: { token: '@registrationManageToken' } }
+                LINK_EXPIRED: { body: { token: '@volunteerExpiredToken' } }
+        cells:
+            # Demande de suppression de ses données : acceptée quel que soit l'état de l'évènement
+            # (À TRANCHER Q-b21 ; et point 1 d'API-CONTRACT §7 : suppression automatique ou non).
+            default: &del { 202: [LINK_VALID], 400: *others, 401: *bad_session }
+            applications_closed: *del
+            event_draft: *del
+            event_archived: *del
+        fields: [accepted]

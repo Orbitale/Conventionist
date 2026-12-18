@@ -1,0 +1,62 @@
+# matrice de droits des créneaux du programme
+# (Schedule, chantier C3a). Format : ../matrix/README.md. Objets « @… » : WORLD-NEEDS.md.
+# Chaîne de propriété : créneau → évènement (SEC-02). Toutes les versions de référence valent 1.
+# Aucun créneau n'est lisible hors gestionnaires par ces opérations : AN, BE, PA, GL → 404
+# (le public lit des SÉANCES d'un programme publié, schedule-public.yaml).
+resource: timeslot
+states:
+    - default          # évènement A publié
+    - event_archived   # évènement A archivé : lecture seule (EVT-11) — À TRANCHER (Q-1) : écritures en 404
+
+x-cells:
+    ok_200: &ok_200 { 200: [GE, SA], 404: ['@members', -GE, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    ok_201: &ok_201 { 201: [GE, SA], 404: ['@members', -GE, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    ok_204: &ok_204 { 204: [GE, SA], 404: ['@members', -GE, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    nobody: &nobody { 404: ['@authenticated'], 401: ['@unauthenticated'] }
+
+operations:
+    listEventTimeSlots:
+        fs: PROG-01, PROP-07, SEC-21
+        request: { params: { id: '@eventA' }, query: { day: '@eventADay1' } }
+        cells: { default: *ok_200, event_archived: *ok_200 }
+        # `otherEventOverlaps` : plages horaires seulement (« emplacement occupé par un autre évènement de … à … »),
+        # jamais le nom ni l'identifiant de l'autre évènement (SEC-21, PROG-R2).
+        fields: ['member', 'member[].id', 'member[].eventId', 'member[].locationId', 'member[].startsAt', 'member[].endsAt', 'member[].exclusive', 'member[].proposable', 'member[].equipment', 'member[].otherEventOverlaps', 'member[].otherEventOverlaps[].startsAt', 'member[].otherEventOverlaps[].endsAt', 'member[].session', 'member[].session.id', 'member[].session.title', 'member[].session.activityType', 'member[].session.visible', 'member[].session.access', 'member[].session.registrationsOpen', 'member[].session.seatsTaken', 'member[].session.capacity', 'member[].session.hosts', 'member[].version']
+
+    getTimeSlot:
+        fs: PROG-04, SEC-02
+        # Même audience et mêmes champs que la liste du planning ; créneau vide, sans séance.
+        request: { params: { id: '@timeSlotEmptyA' } }
+        cells: { default: *ok_200, event_archived: *ok_200 }
+        fields: [id, eventId, locationId, startsAt, endsAt, exclusive, proposable, equipment, otherEventOverlaps, 'otherEventOverlaps[].startsAt', 'otherEventOverlaps[].endsAt', version]
+
+    createTimeSlot:
+        fs: PROG-02, PROG-R1, PROG-R2, PROG-R3, SEC-07
+        # Emplacement actif du lieu A, plage libre incluse dans l'évènement A.
+        request:
+            params: { id: '@eventA' }
+            body: { locationId: '@locationFreeA', startsAt: '@freeRangeAStartsAt', endsAt: '@freeRangeAEndsAt', exclusive: true, proposable: false, equipment: Vidéoprojecteur }
+        cells: { default: *ok_201, event_archived: *nobody }
+        fields: &slot [id, eventId, locationId, startsAt, endsAt, exclusive, proposable, equipment, otherEventOverlaps, 'otherEventOverlaps[].startsAt', 'otherEventOverlaps[].endsAt', version]
+
+    updateTimeSlot:
+        fs: PROG-04, PROG-08, SEC-07
+        # Créneau vide : mêmes emplacement et horaires, options modifiées.
+        request:
+            params: { id: '@timeSlotEmptyA' }
+            body: { locationId: '@timeSlotEmptyALocation', startsAt: '@timeSlotEmptyAStartsAt', endsAt: '@timeSlotEmptyAEndsAt', exclusive: true, proposable: true, equipment: Sonorisation, linkedShifts: [], notify: false, version: 1 }
+        cells: { default: *ok_200, event_archived: *nobody }
+        fields: *slot
+
+    deleteTimeSlot:
+        fs: PROG-10
+        request: { params: { id: '@timeSlotEmptyA' } }
+        cells: { default: *ok_204, event_archived: *nobody }
+
+    createTimeSlotBatch:
+        fs: PROG-03, SEC-07
+        request:
+            params: { id: '@eventA' }
+            body: { locationIds: ['@locationFreeA'], days: ['@eventADay2'], dayStart: '08:00', dayEnd: '10:00', durationMinutes: 60, breakMinutes: 0, exclusive: true, proposable: false }
+        cells: { default: *ok_200, event_archived: *nobody }
+        fields: [applied, created, 'created[].locationId', 'created[].startsAt', 'created[].endsAt', skipped, 'skipped[].locationId', 'skipped[].startsAt', 'skipped[].endsAt']

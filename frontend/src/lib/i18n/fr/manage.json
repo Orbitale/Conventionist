@@ -1,0 +1,26 @@
+{
+	"home": {
+		"title": "Organisation",
+		"subtitle": "Vos évènements, vos lieux et ce qui attend votre action",
+		"todo": "À faire",
+		"nothing": "Rien n’attend votre action.",
+		"publishEvent": "Mettre la page de l’évènement en ligne",
+		"publishSchedule": "Mettre le programme en ligne",
+		"wishes": "{count, plural, one {# souhait de bénévole à traiter} other {# souhaits de bénévoles à traiter}}",
+		"events": "Évènements en cours et à venir",
+		"allEvents": "Tous mes évènements",
+		"noEvent": "Aucun évènement en cours ni à venir.",
+		"teams": "Mes équipes bénévoles",
+		"venues": "Mes lieux",
+		"allVenues": "Voir la liste des lieux",
+		"start": "Par où commencer",
+		"venueStep": "Créer un lieu",
+		"venueStepText": "Le bâtiment ou le site, avec ses salles et ses tables. Il resservira d’une édition à l’autre.",
+		"eventStep": "Créer un évènement",
+		"eventStepText": "Ses dates, son programme, ses inscriptions et ses bénévoles. Il se déroule dans un lieu que vous gérez ou qui vous y autorise.",
+		"empty": "Vous ne gérez plus rien pour l’instant. Demandez une invitation à la personne qui organise.",
+		"instance": "Instance",
+		"instanceText": "Réglages, comptes, journal, et supervision de tous les lieux et évènements.",
+		"instanceOpen": "Ouvrir l’espace instance"
+	}
+}

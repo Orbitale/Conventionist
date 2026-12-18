@@ -1,0 +1,5 @@
+{
+	"$comment": "Scenarios that are EXPECTED to fail on a backend because of a documented bug or drift. Key = backend (`ts` = TS commands on both drivers, `rust` = src-tauri), value = { scenario name: reason }. A listed scenario that passes makes the runner fail: remove it from this list when the bug is fixed.",
+	"ts": {},
+	"rust": {}
+}

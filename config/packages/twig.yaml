@@ -1,8 +1,0 @@
-twig:
-    file_name_pattern: '*.twig'
-    globals:
-        locales: !php/const App\Locales::LOCALES
-
-when@test:
-    twig:
-        strict_variables: true

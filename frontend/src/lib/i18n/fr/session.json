@@ -1,0 +1,47 @@
+{
+	"email": "Adresse e-mail",
+	"password": "Mot de passe",
+	"totp": "Code de vérification",
+	"totpHelp": "Code à 6 chiffres de votre application d’authentification, ou code de secours.",
+	"signedInAs": "Connecté en tant que {name}",
+	"loggedOut": "Vous êtes déconnecté.",
+	"expired": "Votre session a pris fin. Reconnectez-vous pour continuer.",
+	"cache": {
+		"enabled": "Appareil personnel : vos espaces restent consultables hors ligne.",
+		"disabled": "Vos espaces ne sont pas conservés sur cet appareil pour une consultation hors ligne."
+	},
+	"login": {
+		"title": "Connexion",
+		"submit": "Se connecter",
+		"failed": "Connexion impossible : vérifiez votre adresse e-mail et votre mot de passe, puis réessayez.",
+		"emailRequired": "Saisissez votre adresse e-mail.",
+		"passwordRequired": "Saisissez votre mot de passe.",
+		"totpRequired": "Saisissez le code de vérification.",
+		"personalDevice": "C’est mon appareil personnel",
+		"personalDeviceHelp": "Conserve mes informations sur cet appareil pour les consulter sans connexion. Ne cochez pas cette case sur un ordinateur partagé."
+	},
+	"reauth": {
+		"title": "Confirmez votre identité",
+		"text": "Cette action est sensible : saisissez de nouveau votre mot de passe pour continuer.",
+		"submit": "Confirmer",
+		"failed": "Mot de passe ou code refusé. Réessayez."
+	},
+	"denied": {
+		"title": "Accès refusé",
+		"text": "Votre compte n’a pas accès à cette page. Si vous pensez qu’il s’agit d’une erreur, contactez la personne qui gère l’évènement ou le lieu concerné.",
+		"totpRequired": "Cette page exige la vérification en deux étapes. Activez-la depuis votre compte, puis revenez.",
+		"toAccount": "Aller à mon espace"
+	},
+	"logoutPending": {
+		"title": "Déconnexion à terminer : le serveur n’a pas encore fermé votre session.",
+		"text": "Vos informations sont effacées de cet appareil et la fermeture sera réessayée automatiquement. Sur un appareil partagé, attendez que ce message disparaisse avant de partir.",
+		"retry": "Réessayer maintenant"
+	},
+	"changed": {
+		"other-account": "Un autre compte est maintenant connecté dans ce navigateur.",
+		"signed-out": "Vous avez été déconnecté dans un autre onglet.",
+		"expired": "Votre session a pris fin.",
+		"text": "Votre saisie est encore affichée mais ne peut plus être enregistrée d’ici : copiez ce que vous voulez garder, puis rechargez la page.",
+		"reload": "Recharger la page"
+	}
+}

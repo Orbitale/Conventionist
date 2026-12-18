@@ -1,0 +1,69 @@
+# E-mails transactionnels du chantier C3b (inscriptions). Texte brut.
+# Compte : %instance% (toujours), %session%, %event%, %when% (heure du fuseau de l'évènement),
+# %location%, %reason% (« — » si aucun). Clés « _link » : adresse sans compte, %session% et %event%
+# seulement (SEC-29).
+confirm_registration_link:
+    subject: 'Confirmez votre inscription : %session% — %event%'
+    body: 'Bonjour, une inscription à la séance « %session% » de %event% a été demandée avec cette adresse. Vos places sont retenues 15 minutes : ouvrez ce lien puis confirmez. Passé ce délai, le lien reste utilisable pendant 24 heures s''il reste des places. Si vous n''êtes pas à l''origine de cette demande, ignorez ce message.'
+    action: 'Vérifier et confirmer mon inscription :'
+
+registration_confirmed:
+    subject: 'Inscription confirmée : %session% — %event%'
+    body: 'Bonjour, votre inscription à la séance « %session% » de %event% est confirmée. Horaire : %when% (heure de l''évènement). Emplacement : %location%. Vous pouvez la modifier ou l''annuler jusqu''au début de la séance.'
+    action: 'Mes inscriptions :'
+
+registration_confirmed_link:
+    subject: 'Inscription confirmée : %session% — %event%'
+    body: 'Bonjour, votre inscription à la séance « %session% » de %event% est confirmée. Gardez ce message : son lien permet de consulter, modifier ou annuler votre inscription jusqu''au début de la séance. Ne le transmettez pas.'
+    action: 'Gérer mon inscription :'
+
+already_registered:
+    subject: 'Vous êtes déjà inscrit : %session% — %event%'
+    body: 'Bonjour, une nouvelle inscription à la séance « %session% » de %event% a été demandée avec votre adresse, mais votre compte y est déjà inscrit. Horaire : %when% (heure de l''évènement). Rien n''a changé.'
+    action: 'Voir ou modifier mon inscription :'
+
+already_registered_link:
+    subject: 'Vous êtes déjà inscrit : %session% — %event%'
+    body: 'Bonjour, une nouvelle inscription à la séance « %session% » de %event% a été demandée avec cette adresse, qui y est déjà inscrite. Rien n''a changé. Ce nouveau lien remplace le précédent.'
+    action: 'Gérer mon inscription :'
+
+registration_limit_link:
+    subject: 'Inscription impossible : %session% — %event%'
+    body: 'Bonjour, une inscription à la séance « %session% » de %event% a été demandée avec cette adresse, mais elle a déjà trop de places au même moment ou trop d''inscriptions à cet évènement. Annulez ou réduisez une autre inscription, puis recommencez.'
+
+manage_link:
+    subject: 'Votre lien de gestion : %session% — %event%'
+    body: 'Bonjour, voici un nouveau lien pour gérer votre inscription à la séance « %session% » de %event%. Il remplace le précédent. Ne le transmettez pas.'
+    action: 'Gérer mon inscription :'
+
+find_in_account:
+    subject: 'Retrouver vos inscriptions — %event%'
+    body: 'Bonjour, vos inscriptions à %event% sont rattachées à votre compte : connectez-vous pour les retrouver.'
+    action: 'Mes inscriptions :'
+
+registration_cancelled:
+    subject: 'Inscription annulée : %session% — %event%'
+    body: 'Bonjour, votre inscription à la séance « %session% » de %event%, prévue le %when% (heure de l''évènement), a été annulée par l''organisation. Motif : %reason%'
+    action: 'Mes inscriptions :'
+
+registration_cancelled_link:
+    subject: 'Inscription annulée : %session% — %event%'
+    body: 'Bonjour, votre inscription à la séance « %session% » de %event% a été annulée par l''organisation.'
+
+session_moved:
+    subject: 'Séance déplacée : %session% — %event%'
+    body: 'Bonjour, la séance « %session% » de %event%, à laquelle vous êtes inscrit, a été déplacée. Nouvel horaire : %when% (heure de l''évènement). Emplacement : %location%. Motif : %reason%'
+    action: 'Mes inscriptions :'
+
+session_moved_link:
+    subject: 'Séance déplacée : %session% — %event%'
+    body: 'Bonjour, la séance « %session% » de %event%, à laquelle vous êtes inscrit, a changé d''horaire ou d''emplacement. Consultez le programme, ou le lien de gestion reçu à votre inscription.'
+
+session_cancelled:
+    subject: 'Séance annulée : %session% — %event%'
+    body: 'Bonjour, la séance « %session% » de %event%, à laquelle vous étiez inscrit, prévue le %when% (heure de l''évènement), a été annulée. Motif : %reason%'
+    action: 'Mes inscriptions :'
+
+session_cancelled_link:
+    subject: 'Séance annulée : %session% — %event%'
+    body: 'Bonjour, la séance « %session% » de %event%, à laquelle vous étiez inscrit, a été annulée.'

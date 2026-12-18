@@ -1,0 +1,62 @@
+# BROUILLON (agent MX-b, auteur indépendant) — matrice de droits du traitement des souhaits
+# (Volunteer, chantier C4 ; BENO-06, BENO-07, BEN-09). Format : ../matrix/README.md.
+# Objets « @… » : WORLD-NEEDS-b.md.
+#
+# Souhait de référence : @wishA = souhait « à traiter » du bénévole accepté BE_UNASSIGNED
+# (@volunteerUnassignedA) sur le créneau @shiftWishA du poste A (équipe A).
+# Décision : GE, SA, RE de l'équipe du poste (RE, RE_VOLUNTEER). RE_OTHER (équipe A2) : 404.
+# Le bénévole lui-même (BE_UNASSIGNED) ne décide pas de son souhait : 404.
+#
+# États :
+#   default                à traiter, bénévole accepté
+#   decided                @wishA déjà décliné
+#   volunteer_not_accepted @volunteerUnassignedA repasse « en attente »
+#   event_archived         évènement A archivé
+resource: shift-wish
+states: [default, decided, volunteer_not_accepted, event_archived]
+
+x-cells:
+    lead: &lead [GE, RE, RE_VOLUNTEER, SA]
+    not_lead: &not_lead ['@members', -GE, -RE, -RE_VOLUNTEER, SA_NO_TOTP]
+    mgr: &mgr [GE, SA]
+    not_mgr: &not_mgr ['@members', -GE, SA_NO_TOTP]
+    readers: &readers [GE, RE, RE_OTHER, RE_VOLUNTEER, SA]
+    not_readers: &not_readers ['@members', -GE, -RE, -RE_OTHER, -RE_VOLUNTEER, SA_NO_TOTP]
+    anon: &anon ['@unauthenticated']
+    lead_ok: &lead_ok { 200: *lead, 404: *not_lead, 401: *anon }
+    lead_conflict: &lead_conflict { 409: *lead, 404: *not_lead, 401: *anon }
+    nobody: &nobody { 404: ['@authenticated'], 401: *anon }
+
+operations:
+    listShiftWishes:
+        fs: BENO-06
+        request: { params: { id: '@eventA' } }
+        cells:
+            default: &read_ok { 200: *readers, 404: *not_readers, 401: *anon }
+            decided: *read_ok
+            volunteer_not_accepted: *read_ok
+            event_archived: { 200: *mgr, 404: *not_mgr, 401: *anon }     # À TRANCHER (Q-b06)
+        # Un RE ne reçoit que les souhaits des postes de son équipe (annexe B ; test ciblé du contenu).
+        # Nom du bénévole, jamais ses coordonnées.
+        fields: [member, 'member[].id', 'member[].volunteerId', 'member[].volunteerName', 'member[].postId', 'member[].postName', 'member[].startsAt', 'member[].endsAt', 'member[].status', 'member[].createdAt', 'member[].shiftId', 'member[].comment']
+
+    acceptShiftWish:
+        fs: BENO-06, BENO-07, BEN-09, SEC-14, NOTIF-05
+        request: { params: { id: '@wishA' }, body: { mode: assign, forceAvailability: false } }
+        cells:
+            default: *lead_ok
+            decided: *lead_conflict                  # invalid_state
+            volunteer_not_accepted: *lead_conflict   # volunteer_not_accepted
+            event_archived: *nobody                  # À TRANCHER (Q-b02)
+        # Affectation créée, non pointée.
+        fields: [id, shiftId, postId, postName, volunteerId, volunteerName, startsAt, endsAt, status, origin, hostDeclared, version, teamId]
+
+    declineShiftWish:
+        fs: BENO-06, NOTIF-05
+        request: { params: { id: '@wishA' }, body: { message: Ce créneau est déjà pourvu. } }
+        cells:
+            default: *lead_ok
+            decided: *lead_conflict                  # invalid_state
+            volunteer_not_accepted: *lead_ok         # seul conflit prévu : invalid_state
+            event_archived: *nobody
+        fields: [id, volunteerId, volunteerName, postId, postName, startsAt, endsAt, status, createdAt, shiftId, comment]

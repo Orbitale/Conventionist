@@ -1,0 +1,958 @@
+{
+	"activity": {
+		"form": {
+			"equipment": {
+				"help": "You can specify here the list of equipment you might need during this activity. Note that there is no guarantee the venue will provide you with it."
+			}
+		}
+	},
+	"admin": {
+		"coming_soon": "This section is not available yet.",
+		"volunteer_team": {
+			"list_title": "Volunteer teams",
+			"new_title": "New volunteer team",
+			"edit_heading": "Edit volunteer team"
+		},
+		"volunteer_post": {
+			"list_title": "Volunteer posts",
+			"new_title": "New volunteer post",
+			"edit_heading": "Edit volunteer post"
+		},
+		"volunteer_shift": {
+			"list_title": "Volunteer shifts",
+			"new_title": "New volunteer shift",
+			"edit_heading": "Edit volunteer shift"
+		},
+		"volunteer": {
+			"list_title": "Volunteers",
+			"new_title": "New volunteer",
+			"edit_heading": "Edit volunteer"
+		},
+		"entities": {
+			"users": {
+				"password_help": "Leave empty to generate a random password (recommended)"
+			}
+		},
+		"field": {
+			"allow_activity_registration": {
+				"help": "Checking this box will allow the public to submit new activities for this event."
+			},
+			"allow_attendee_registration": {
+				"help": "Checking this box will allow the public to register as attendees for this event's activities."
+			},
+			"allow_volunteer_registration": {
+				"help": "Checking this box will allow the public to apply as volunteers for this event (\"Become a volunteer\" button on the public page)."
+			},
+			"association": {
+				"too_many": "{0}(… no more items)|{1}(… one more item)|[2,Inf](… {count} more items)"
+			},
+			"creators": {
+				"help": "The users that are allowed to manage this object. Note: you will always be included in this list, even if you remove yourself from it."
+			}
+		},
+		"roles": {
+			"new": "Add new roles"
+		},
+		"title": "Administration",
+		"toggle_navigation": "Toggle navigation",
+		"venue": {
+			"contact_email": "Contact e-mail",
+			"contact_name": "Contact name",
+			"contact_phone": "Contact phone",
+			"edit_title": "Edit venue \"{name}\"",
+			"edit_heading": "Edit venue",
+			"floors_count": "Floors",
+			"list_title": "Event venues",
+			"map_help": "JPEG, PNG or GIF image, 5 MB maximum.",
+			"map_remove": "Remove the map",
+			"new_title": "New venue",
+			"sections": {
+				"address": "Address",
+				"contact": "Contact",
+				"general": "Basic information",
+				"map": "Map / plan"
+			},
+			"map_size": "Map size"
+		},
+		"activity": {
+			"edit_title": "Edit activity \"{name}\"",
+			"edit_heading": "Edit activity",
+			"list_title": "Activities",
+			"new_title": "New activity"
+		},
+		"booth": {
+			"edit_title": "Edit booth \"{name}\"",
+			"edit_heading": "Edit booth",
+			"list_title": "Booths",
+			"new_title": "New booth"
+		},
+		"creators": {
+			"add": "Add",
+			"not_found": "No user exactly matches \"{search}\".",
+			"remove": "Remove {name}",
+			"search_label": "Exact username or e-mail address",
+			"search_label_admin": "Search a user by username or e-mail",
+			"min_chars": "Type at least {count} characters to see suggestions.",
+			"suggestions": "Matching users",
+			"no_suggestion": "No user matches \"{search}\".",
+			"pick_one": "Several users match: pick one in the list."
+		},
+		"dashboard": {
+			"activities": "Activities: {count}",
+			"upcoming_events": "Upcoming events: {count}",
+			"users": "Users: {count}"
+		},
+		"event": {
+			"edit_title": "Edit event \"{name}\"",
+			"edit_heading": "Edit event",
+			"list_title": "Events",
+			"new_title": "New event",
+			"public_page": "Public page",
+			"published_help": "Only published events are visible on the public website.",
+			"slug": "URL identifier"
+		},
+		"filters": {
+			"all_events": "All events",
+			"all_states": "All states",
+			"all_venues": "All venues"
+		},
+		"floor": {
+			"edit_title": "Edit floor \"{name}\"",
+			"edit_heading": "Edit floor",
+			"list_title": "Floors",
+			"new_title": "New floor"
+		},
+		"layout": {
+			"add_booth": "Add a booth",
+			"add_floor": "Add a floor",
+			"add_room": "Add a room",
+			"help": "Items removed from this list are deleted when saving, unless time slots use them.",
+			"remove_booth": "Remove booth {name}",
+			"remove_confirm": "Remove \"{name}\"? It will be deleted when the form is saved, unless time slots use it (then it is kept).",
+			"remove_floor": "Remove floor {name}",
+			"remove_room": "Remove room {name}",
+			"kept": "{1}One removed item was kept because time slots use it:|]1,Inf[{count} removed items were kept because time slots use them:",
+			"kept_item": "{1}{label} (used by 1 time slot)|]1,Inf[{label} (used by {count} time slots)"
+		},
+		"room": {
+			"edit_title": "Edit room \"{name}\"",
+			"edit_heading": "Edit room",
+			"list_title": "Rooms",
+			"new_title": "New room"
+		},
+		"scheduled_activity": {
+			"list_title": "Scheduled activities",
+			"new_title": "Schedule an activity"
+		},
+		"time_slot": {
+			"closed_for_planning": "Closed for proposals",
+			"edit_title": "Edit time slot \"{name}\"",
+			"edit_heading": "Edit time slot",
+			"list_title": "Time slots",
+			"new_title": "New time slot",
+			"open_help": "An open time slot can receive activity proposals from the public."
+		},
+		"user": {
+			"edit_title": "Edit user \"{name}\"",
+			"edit_heading": "Edit user",
+			"list_title": "Users",
+			"local_target": "User management only exists in the web version.",
+			"new_title": "New user",
+			"password": "Password",
+			"roles_help": "Roles cannot be removed."
+		},
+		"user_menu": "User menu"
+	},
+	"app": {
+		"demo_banner": "Demo mode: data is stored in your browser only and can be reset at any time.",
+		"name": "Conventionist"
+	},
+	"apply_filters": "Apply filters",
+	"authentication": {
+		"error": {
+			"user_email_not_confirmed": "Your e-mail address is not validated"
+		}
+	},
+	"button": {
+		"create_new": "Create new"
+	},
+	"calendar": {
+		"modal": {
+			"add_schedule_to_timeslot": "Schedule an activity",
+			"add_timeslot": {
+				"confirm": "Save this time slot?",
+				"title": "Add a new timeslot"
+			},
+			"choose_an_event": "Please choose an event in the list above",
+			"delete_timeslot": {
+				"confirm": "Remove this time slot?"
+			},
+			"empty_slot_add": "This slot is currently empty. Do you want to schedule a specific activity to it?",
+			"no_timeslot_configured": "No time slot configured in this room.",
+			"no_upcoming_event": "No upcoming event to check",
+			"unconfigured_timeslot": "Time slot is not yet saved!"
+		},
+		"free_slot": "Free slot",
+		"event_not_found": "Event not found.",
+		"no_resources": "This venue has no booth yet.",
+		"selection_help": "Select a time range on a booth row to create a time slot.",
+		"slot_created": "Successfully created new time slot!",
+		"new_slot": {
+			"title": "New time slot",
+			"help": "Without drawing on the calendar (handy on phones): pick a booth and the period.",
+			"submit": "Create the time slot"
+		},
+		"tooltip": {
+			"unsaved": "Not saved yet: click to save or remove it",
+			"empty_slot": "Free time slot"
+		}
+	},
+	"common": {
+		"actions": "Actions",
+		"back": "Back",
+		"breadcrumb": "Breadcrumb",
+		"cancel": "Cancel",
+		"close": "Close",
+		"create": "Create",
+		"delete": "Delete",
+		"edit": "Edit",
+		"language": "Language",
+		"loading": "Loading…",
+		"next": "Next",
+		"no": "No",
+		"none": "None",
+		"previous": "Previous",
+		"save": "Save",
+		"saving": "Saving…",
+		"search": "Search",
+		"view": "View",
+		"yes": "Yes",
+		"and": "and"
+	},
+	"confirm": {
+		"cancel": "Cancel",
+		"ok": "Confirm",
+		"title": "Confirmation"
+	},
+	"crud": {
+		"created": "Successfully created \"{name}\"!",
+		"delete_confirm": "Do you really want to delete \"{name}\"?",
+		"deleted": "Successfully deleted \"{name}\"!",
+		"form_invalid": "Please fix the errors in the form.",
+		"new": "Add new",
+		"no_results": "No results.",
+		"pagination": "Pagination",
+		"search_placeholder": "Search…",
+		"showing": "{from}–{to} of {total}",
+		"sort_by": "Sort by {column}",
+		"updated": "Successfully updated \"{name}\"!",
+		"batch_delete": "Delete selected",
+		"batch_delete_confirm": "{1}Do you really want to delete the selected item?|]1,Inf[Do you really want to delete the {count} selected items?",
+		"batch_delete_more": "{1}… and one more item|]1,Inf[… and {count} more items",
+		"batch_deleted": "{1}Successfully deleted one item!|]1,Inf[Successfully deleted {count} items!",
+		"batch_refused": "\"{name}\" was not deleted: {reason}",
+		"select_all": "Select all rows of the page",
+		"select_row": "Select \"{name}\"",
+		"selected": "{1}1 selected|]1,Inf[{count} selected",
+		"unsaved_confirm": "This form has unsaved changes. Leave the page and lose them?",
+		"unsaved_leave": "Leave without saving",
+		"clear_selection": "Clear selection"
+	},
+	"dashboard": {
+		"view": {
+			"create_events": {
+				"text": "Events are the core of Conventionist.<br>They can correspond to a workshop event, a convention, a salon, or whatever stack of activities you want to plan.<br>You can create an event, configure its venue, the time slots and the activities that will be proposed to the public.",
+				"title": "Create an event"
+			},
+			"manage_time_slot": {
+				"text": "Time slots are periods of time during which activities can be scheduled.<br>When an event is set up, you can add slots, either directly in the administration or via the calendar, to open up availability for the public to propose activities.",
+				"title": "Manage time slots"
+			},
+			"manage_venues": {
+				"text": "Venues are the places where events take place. Each venue is organised into 3 levels: the floors (or reception areas), the rooms (or tents, sub-areas) and the stands or specific activity areas.",
+				"title": "Manage event venues"
+			}
+		}
+	},
+	"email_address": "E-mail address",
+	"equipment": {
+		"name": "Equipment",
+		"quantity": "Quantity",
+		"add": "Add equipment"
+	},
+	"errors": {
+		"instance_active": "The active instance cannot be deleted: use another instance first.",
+		"instance_not_remote": "No remote instance is active.",
+		"schedule_already_accepted": "Cannot reject schedule: it was already accepted earlier.",
+		"schedule_conflict": "Cannot accept schedule: it conflicts with another schedule at the same time and booth.",
+		"schedule_state_final": "This schedule was already accepted or rejected.",
+		"already_registered": "You have already registered.",
+		"conflict": "This operation conflicts with existing data.",
+		"delete_has_dependents": "This item cannot be deleted because other items depend on it.",
+		"forbidden": "You are not allowed to do this.",
+		"internal": "An unexpected error occurred.",
+		"invalid_params": "Invalid request parameters.",
+		"network": "The server cannot be reached.",
+		"not_found": "The requested item does not exist.",
+		"unauthenticated": "Please log in first.",
+		"unknown_command": "Unknown command.",
+		"validation_failed": "Some values are invalid.",
+		"payload_too_large": "The data sent is too large.",
+		"too_many_requests": "Too many attempts. Please wait a minute and try again.",
+		"wrong_backend": "Wrong backend configured: the app runs in a browser but was built for the desktop or mobile app.",
+		"volunteer_wrong_event": "This volunteer did not apply to the event of this shift.",
+		"volunteer_already_assigned": "This volunteer is already on this shift (or on its waiting list).",
+		"volunteer_not_accepted": "Only accepted applications can be assigned to a shift.",
+		"volunteer_overlap": "This volunteer is already assigned to another shift at the same time.",
+		"volunteer_shift_full": "This shift is full.",
+		"volunteer_unavailable": "This shift is outside the availabilities given by the volunteer.",
+		"volunteer_shift_closed": "This shift is not open to volunteer sign-up.",
+		"volunteer_already_checked_in": "You cannot withdraw: your arrival has already been checked in.",
+		"volunteer_not_confirmed": "This assignment is not confirmed (waiting list).",
+		"volunteer_not_checked_in": "This volunteer has not been checked in yet.",
+		"volunteer_already_registered": "You have already applied as a volunteer for this event.",
+		"volunteer_application_closed": "This application has already been rejected or withdrawn.",
+		"delete_blocked": "it is still used by {list}.",
+		"blocked_by": {
+			"floor": "{1}1 floor|]1,Inf[{count} floors",
+			"room": "{1}1 room|]1,Inf[{count} rooms",
+			"booth": "{1}1 booth|]1,Inf[{count} booths",
+			"event": "{1}1 event|]1,Inf[{count} events",
+			"time_slot": "{1}1 time slot|]1,Inf[{count} time slots",
+			"scheduled_activity": "{1}1 scheduled activity|]1,Inf[{count} scheduled activities",
+			"volunteer_team": "{1}1 volunteer team|]1,Inf[{count} volunteer teams",
+			"volunteer": "{1}1 volunteer|]1,Inf[{count} volunteers",
+			"volunteer_post": "{1}1 volunteer post|]1,Inf[{count} volunteer posts",
+			"volunteer_shift": "{1}1 volunteer shift|]1,Inf[{count} volunteer shifts",
+			"volunteer_assignment": "{1}1 volunteer assignment|]1,Inf[{count} volunteer assignments"
+		}
+	},
+	"event": {
+		"activity": {
+			"open_slot": "Open time slot",
+			"register_as_animator": "Propose an animation",
+			"register_as_attendee": {
+				"activity_name": "Activity",
+				"event_name": "Event",
+				"form": {
+					"email": {
+						"help": "You can also <a href=\"{login_url}\">log in</a> to associate this registration to your account."
+					},
+					"name": "Name",
+					"numberOfAttendees": "Number of attendees"
+				},
+				"submit": "Submit registration",
+				"success": "Registration complete!",
+				"title": "Register to this activity"
+			},
+			"submit_activity": {
+				"create_new_activity": "Create a new activity",
+				"select_existing_activity": "Select one of my activities",
+				"selected_activity": "My activities",
+				"submit_button": "Submit",
+				"success": "Your activity was submitted to the team!"
+			},
+			"you_are_registered": "You are registered!"
+		},
+		"activity_registration": "Register to activity",
+		"endsAt": {
+			"colon": "Ends at:"
+		},
+		"error": {
+			"cannot_register_to_activity": "Registrations are not open for this activity.",
+			"already_registered_to_activity": "You have already registered for this activity!",
+			"already_submitted_activity": "You have already submitted this activity for this time slot.",
+			"cannot_submit_activity_to_slot": "This slot is not open for planning.",
+			"cannot_register_volunteer": "Volunteer applications are not open for this event."
+		},
+		"schedule": "Schedule",
+		"startsAt": {
+			"colon": "Starts at:"
+		},
+		"submit_activity": "Submit activity",
+		"no_schedule": "No time slot is scheduled yet.",
+		"venue_map": "Venue map"
+	},
+	"fieldset": {
+		"dates": "Dates",
+		"general": "General",
+		"registration": "Registration"
+	},
+	"forgot_password": {
+		"request": {
+			"email": "Please enter your e-mail",
+			"help": "Enter your e-mail address, and we will send you a link to reset your password.",
+			"title": "Reset your password"
+		}
+	},
+	"forgot_password_text": "Forgot your password?",
+	"have_account_login": "Already have an account? <a href=\"{path}\">Log in</a> instead.",
+	"index": {
+		"events": {
+			"upcoming": "Upcoming events",
+			"none": "No upcoming event for now."
+		},
+		"jumbotron": {
+			"links": {
+				"authenticated_cta": "Go to dashboard"
+			},
+			"message": "The perfect organiser of conventions and events"
+		}
+	},
+	"labels": {
+		"accepted": "Accepted",
+		"activities": "Activities",
+		"activity": "Activity",
+		"address": "Address",
+		"address1": "Address (line 1)",
+		"address2": "Address (line 2)",
+		"administration": "Administration",
+		"allow_activity_registration": "Allow activity registration",
+		"allow_attendee_registration": "Allow attendee registration",
+		"allow_volunteer_registration": "Open volunteer applications",
+		"available_equipment": "Available equipment",
+		"back_to_website": "Back to website",
+		"booth": "Booth",
+		"booth_name": "Booth name",
+		"booth_name_or_number": "Booth name or number",
+		"booths": "Booths",
+		"calendar": "Calendar",
+		"choose_an_event_colon": "Choose an event:",
+		"city": "City",
+		"close": "Close",
+		"convention_organisation": "Convention organisation",
+		"copy": "Copy",
+		"country": "Country",
+		"created": "Created",
+		"created_at": "Created at",
+		"creators": "Creators",
+		"dashboard": "Dashboard",
+		"description": "Description",
+		"edit": "Edit",
+		"email": "Email",
+		"email_confirmed": "E-mail confirmed",
+		"ends_at": "Ends at",
+		"event": "Event",
+		"event_colon": "Event:",
+		"event_organizer": "Event organizer",
+		"event_venues": "Event venues",
+		"events": "Events",
+		"filters_colon": "Filters:",
+		"floor": "Floor",
+		"floor_name": "Floor name",
+		"floors": "Floors",
+		"hours": "Hours",
+		"id": "ID",
+		"is_online_event": "Is online event",
+		"latitude": "Latitude",
+		"longitude": "Longitude",
+		"map_or_plan": "Map / plan",
+		"max_number_of_participants": "Max number of participants",
+		"name": "Name",
+		"pending_review": "Pending review",
+		"rejected": "Rejected",
+		"remove": "Remove",
+		"role_admin": "Admin",
+		"role_user": "User",
+		"roles": "Roles",
+		"room": "Room",
+		"room_name": "Room name",
+		"rooms": "Rooms",
+		"save": "Save",
+		"scheduled_activities": "Scheduled activities",
+		"scheduled_activity": "Scheduled activity",
+		"starts_at": "Starts at",
+		"state": "State",
+		"submit": "Submit",
+		"time_slot": "Time slot",
+		"time_slots": "Time slots",
+		"updated_at": "Updated at",
+		"user": "User",
+		"username": "Username",
+		"users": "Users",
+		"venue": "Venue",
+		"venue_configurations": "Venue configurations",
+		"venue_manager": "Venue manager",
+		"venues": "Venues",
+		"visitor": "Visitor",
+		"zip_code": "Zip code",
+		"attendees": "Attendees",
+		"needed_equipment": "Needed equipment",
+		"number_of_attendees": "Number of attendees",
+		"open": "Open",
+		"published": "Published",
+		"registered_by": "Registered by",
+		"submitted_by": "Submitted by",
+		"total": "Total"
+	},
+	"link": {
+		"back_home": "Go back to homepage",
+		"back_to_event": "Back to the event"
+	},
+	"locale": {
+		"en": "English",
+		"fr": "Français"
+	},
+	"login": {
+		"password": "Your password",
+		"remember_me": "Remember me",
+		"title": "Log in",
+		"username_or_email": "Username or e-mail",
+		"submit": "Log in"
+	},
+	"map": {
+		"current_image": "Current image:",
+		"edit_drawing": {
+			"save_button_reminder": "Do not forget to click on the \"💾\" button when you have finished your drawing, else it will not be taken into account.",
+			"save_success": "Drawing memorized!"
+		},
+		"shapes": {
+			"disc": "Disc",
+			"square": "Square",
+			"triangle": "Triangle"
+		},
+		"suggest_default_pointers": "You can also use one of the pre-defined pointers:"
+	},
+	"nav": {
+		"link": {
+			"admin": "Administration"
+		},
+		"main": "Main navigation",
+		"sign_out": "Log out",
+		"toggle": "Toggle navigation",
+		"logged_out": "You have been logged out."
+	},
+	"no_account_register": "Don't have an account? <a href=\"{path}\">Sign up</a> instead.",
+	"password_reset": {
+		"email": {
+			"body": "<p>To reset your password, please visit the following link:</p>\n<a href=\"{signedUrl}\">{signedUrl}</a>\n<p>This link will expire in {expiration}.</p>\n<p>Cheers!</p>",
+			"title": "Hi! Please reset your password"
+		},
+		"form": {
+			"submit": "Reset password",
+			"title": "Reset your password",
+			"mismatch": "The password fields must match.",
+			"new_password": "New password",
+			"repeat_password": "Repeat password",
+			"success": "Your password has been changed, you can now log in."
+		},
+		"submit": "Send reset password request",
+		"success": "If an account matching your e-mail exists, then an email was just sent that contains a link that you can use to reset your password. This link will expire in {expires_in}.<br>If you don't receive an e-mail please check your spam folder or <a href=\"{path}\">try again</a>.",
+		"expires_in": "1 hour",
+		"sent_title": "Password reset e-mail sent",
+		"try_again": "Try again",
+		"no_session": "No password reset in progress: open the link of the e-mail again.",
+		"invalid": "There was a problem validating your password reset request: the link is invalid or has expired.",
+		"request_new_link": "Enter your e-mail address below to receive a new link."
+	},
+	"public": {
+		"go_to_admin": "Go to the administration",
+		"home_placeholder": "The public site is being rebuilt. Upcoming events will be listed here.",
+		"not_found": {
+			"event": "This event does not exist or is not published.",
+			"page": "This page does not exist.",
+			"title": "Not found"
+		},
+		"summary": "Summary",
+		"existing_account": {
+			"log_in": "Log in",
+			"resend": "Send me the link to choose my password",
+			"resent": "Check your mailbox: if this address belongs to an account without password, a link to choose it was sent.",
+			"no_password": "This account has no password yet: it was created when this address was used on this site."
+		}
+	},
+	"register": "Sign up",
+	"registration": {
+		"email": {
+			"body": "<p>Please confirm your e-mail address by clicking the following link:<br><br><a href=\"{signedUrl}\">Confirm my e-mail</a>. This link will expire in {expiration}.</p><p>Cheers!</p>",
+			"title": "Hi! Please confirm your e-mail"
+		},
+		"set_password_email": {
+			"body": "<p>An account was created for this e-mail address when you used Conventionist. To confirm your e-mail address and choose your password, please click the following link:<br><br><a href=\"{signedUrl}\">Confirm my e-mail and choose my password</a>. This link will expire in {expiration}.</p><p>Cheers!</p>",
+			"title": "Hi! Please confirm your e-mail and choose your password"
+		},
+		"locale": {
+			"label": "Language"
+		},
+		"password": {
+			"error": {
+				"blank": "Please enter a password",
+				"min_chars": "Your password should be at least {limit} characters"
+			},
+			"title": "Enter a password"
+		},
+		"roles": {
+			"help": "You can always update this later if you need.",
+			"label": "Roles you want in the application"
+		},
+		"username": "Username",
+		"success": "Registered! Check your e-mails to confirm your address.",
+		"verify": {
+			"invalid": "This confirmation link is invalid or has expired.",
+			"success": "Your email address has been verified.",
+			"title": "E-mail address verification",
+			"login_required": "Please log in to validate your email address.",
+			"missing_token": "This confirmation link is incomplete: open the link of the e-mail again.",
+			"set_password": "Choose the password of your account \"{username}\" to confirm your e-mail address.",
+			"set_password_submit": "Confirm my e-mail and set my password",
+			"resend_help": "Get a new confirmation link by e-mail:",
+			"resend_help_logged_in": "Get a new confirmation link at {email}:",
+			"resend": "Send me a new link",
+			"resent": "If this account still has an e-mail address to confirm, a new link was sent to it: check your e-mails.",
+			"success_logged_in": "Your e-mail address has been verified: you are logged in."
+		}
+	},
+	"schedule": {
+		"list": {
+			"confirm_accept": "Accept this schedule?",
+			"confirm_accept_short": "Accept",
+			"confirm_reject": "Reject this schedule?",
+			"confirm_reject_short": "Reject",
+			"confirm_accept_rejecting": "{1}Accept this schedule? The other proposal of this time slot will be rejected (this cannot be undone):|]1,Inf[Accept this schedule? The {count} other proposals of this time slot will be rejected (this cannot be undone):"
+		},
+		"accepted": "\"{name}\" was accepted.",
+		"rejected": "\"{name}\" was rejected.",
+		"accepted_rejecting": "{1}\"{name}\" was accepted; the other proposal of the time slot was rejected.|]1,Inf[\"{name}\" was accepted; the {count} other proposals of the time slot were rejected.",
+		"proposal_by": "{name} (by {username})"
+	},
+	"scheduled_activity": {
+		"state": {
+			"accepted": "Accepted and scheduled",
+			"created": "Freshly created, not yet submitted for review",
+			"pending_review": "Pending review",
+			"rejected": "Rejected"
+		}
+	},
+	"mail": {
+		"expiration_one_hour": "1 hour"
+	},
+	"security": {
+		"invalid_credentials": "Invalid credentials."
+	},
+	"validators": {
+		"url_invalid": "Please enter a valid http or https address, without credentials, query or fragment.",
+		"url_blank": "Please enter an address.",
+		"instance_name_taken": "Another instance already has this name.",
+		"activity_required": "Please select one of your activities or describe a new one.",
+		"booth_not_in_venue": "This booth does not belong to the event's venue.",
+		"cannot_change": "This value cannot be changed.",
+		"datetime_blank": "Please enter a date and time.",
+		"datetime_invalid": "This value is not a valid date and time.",
+		"email_requires_login": "An account already uses this e-mail address: please log in to continue.",
+		"email_taken": "There is already an account with this e-mail address",
+		"ends_after_starts": "The end date must be after the start date.",
+		"equipment_invalid": "Each equipment needs a name and a quantity of 0 or more.",
+		"integer_min": "This value should be {min} or more.",
+		"locale_invalid": "This value is not a valid locale.",
+		"not_found": "This item does not exist.",
+		"password_max_length": "Your password should be at most {limit} characters",
+		"password_too_weak": "The password strength is too low. Please use a stronger password.",
+		"required": "Please select a value.",
+		"starts_before_ends": "The start date must be before the end date.",
+		"token_invalid": "This link is invalid or has expired.",
+		"user_not_found": "One of the selected users does not exist.",
+		"agree_terms": "You should agree to our terms.",
+		"email_blank": "Please enter an email",
+		"email_blank_yours": "Please enter your email",
+		"email_invalid": "This value is not a valid e-mail address.",
+		"image_invalid": "Please upload a valid image (JPEG, PNG, GIF).",
+		"image_too_large": "The image is too large ({max} maximum).",
+		"integer_invalid": "This value must be a positive integer.",
+		"map_dimensions_invalid": "The map dimensions are invalid.",
+		"name_blank": "Please enter a name",
+		"password_blank": "Please enter a password",
+		"password_min_length": "Your password should be at least {limit} characters",
+		"schedule_overlap": "This schedule overlaps with another activity at the same time and place.",
+		"time_slot_outside_event": "Time slot start and end date must be included in start and end date from the associated Event.",
+		"time_slot_overlap": "This time slot overlaps with another at the same time and place.",
+		"too_long": "This value is too long ({max} characters maximum).",
+		"too_many": "Too many values ({max} maximum).",
+		"max_below_min": "The maximum must be greater than or equal to the minimum.",
+		"color_invalid": "This value is not a valid colour (#rrggbb).",
+		"availability_invalid": "Each availability needs a valid start and end, the start before the end.",
+		"time_slot_not_in_event": "This time slot does not belong to the event of the post.",
+		"check_out_before_check_in": "The departure cannot be before the arrival.",
+		"username_blank": "Please enter a username",
+		"username_taken": "There is already an account with this username"
+	},
+	"volunteering": {
+		"title": "Volunteering",
+		"team": "Team",
+		"post": "Post",
+		"posts": "Posts",
+		"shift": "Volunteer shift",
+		"shifts": "Shifts",
+		"volunteer": "Volunteer",
+		"no_event": "No event whose volunteering you manage.",
+		"registration_open": "Applications open",
+		"registration_closed": "Applications closed",
+		"public_form": "Public form",
+		"manage_links": "Manage volunteering",
+		"closed_shift": "Closed to sign-up",
+		"always_available": "Available at any time",
+		"nav": {
+			"planning": "Volunteer planning",
+			"volunteers": "Volunteers",
+			"teams": "Teams",
+			"posts": "Posts",
+			"shifts": "Shifts"
+		},
+		"tabs": {
+			"dashboard": "Dashboard",
+			"planning": "Planning",
+			"applications": "Applications",
+			"exports": "Exports"
+		},
+		"status": {
+			"pending": "Pending",
+			"accepted": "Accepted",
+			"rejected": "Rejected",
+			"withdrawn": "Withdrawn"
+		},
+		"assignment_status": {
+			"confirmed": "Confirmed",
+			"waitlisted": "Waiting list"
+		},
+		"fill": {
+			"understaffed": "Understaffed",
+			"ok": "Minimum reached",
+			"full": "Full"
+		},
+		"filters": {
+			"all_teams": "All teams",
+			"all_statuses": "All statuses"
+		},
+		"fields": {
+			"color": "Colour",
+			"color_help": "#rrggbb format, used in the planning.",
+			"leads": "Team leads",
+			"leads_help": "Team leads manage the posts, shifts, assignments and attendance of their team.",
+			"instructions": "Instructions",
+			"required_skills": "Required skills",
+			"skills": "Skills",
+			"skills_help": "Type a skill and press Enter.",
+			"no_booth": "No booth",
+			"min_volunteers": "Minimum volunteers",
+			"min_volunteers_help": "Below it, the shift is flagged as understaffed.",
+			"max_volunteers": "Maximum volunteers",
+			"max_volunteers_help": "Leave empty for a maximum equal to the minimum.",
+			"is_open": "Open sign-up",
+			"is_open_help": "Accepted volunteers can sign up for this shift themselves.",
+			"time_slot": "Linked activity slot",
+			"time_slot_help": "Optional: the activity time slot this post supports.",
+			"no_time_slot": "None",
+			"fill": "Fill",
+			"waitlisted": "On the waiting list",
+			"phone": "Phone",
+			"status": "Status",
+			"status_help": "Rejecting or withdrawing an application frees its shifts that are not checked in.",
+			"preferred_teams": "Preferred teams",
+			"message": "Message",
+			"notes": "Internal notes",
+			"notes_help": "Only visible to the organisers.",
+			"account": "Account",
+			"availabilities": "Availabilities",
+			"planned_hours": "Planned hours",
+			"worked_hours": "Hours worked"
+		},
+		"dashboard": {
+			"fill": "Fill rate",
+			"fill_of": "Fill rate of {name}",
+			"places": "{confirmed} confirmed out of {needed} needed ({capacity} places)",
+			"places_short": "Confirmed / needed (places)",
+			"understaffed": "Understaffed shifts",
+			"volunteers": "Applications",
+			"hours": "Hours",
+			"by_team": "By team",
+			"no_team": "No team yet.",
+			"missing": "{count} understaffed",
+			"understaffed_shifts": "Shifts to fill",
+			"all_staffed": "Every shift has its minimum of volunteers.",
+			"unassigned": "Accepted volunteers without a shift",
+			"everyone_assigned": "Every accepted volunteer has at least one shift."
+		},
+		"planning": {
+			"help": "One row per post, grouped by team. Click a shift to assign volunteers and check them in.",
+			"empty": "No volunteer shift for this event.",
+			"list": "All shifts",
+			"when": "When",
+			"open": "View",
+			"manage": "Manage",
+			"open_named": "Open the shift \"{name}\""
+		},
+		"assign": {
+			"title": "Assign a volunteer",
+			"choose": "Choose a volunteer…",
+			"submit": "Assign",
+			"done": "The volunteer has been assigned.",
+			"force": "Assign anyway",
+			"preferred": "preferred team",
+			"overlap": "already busy",
+			"unavailable": "outside availabilities",
+			"no_candidate": "No accepted volunteer available for this shift.",
+			"assigned": "Volunteers",
+			"nobody": "Nobody is assigned to this shift yet.",
+			"fill": "{confirmed} confirmed, minimum {min}, {capacity} places",
+			"remove": "Remove",
+			"remove_confirm": "Remove \"{name}\" from this shift?",
+			"removed": "\"{name}\" has been removed from the shift."
+		},
+		"attendance": {
+			"check_in": "Arrived",
+			"check_out": "Left",
+			"mark_no_show": "Absent",
+			"reset": "Clear attendance",
+			"checked_in": "\"{name}\" checked in.",
+			"checked_out": "\"{name}\" checked out.",
+			"marked_no_show": "\"{name}\" is marked absent.",
+			"reset_done": "The attendance of \"{name}\" has been cleared.",
+			"present": "Arrived at {in}",
+			"done": "Present from {in} to {out}",
+			"no_show": "Absent"
+		},
+		"applications": {
+			"add": "Add a volunteer",
+			"contact": "Contact",
+			"accept": "Accept",
+			"reject": "Reject",
+			"accept_named": "Accept the application of {name}",
+			"reject_named": "Reject the application of {name}",
+			"set_pending": "The application of \"{name}\" is pending.",
+			"set_accepted": "The application of \"{name}\" has been accepted.",
+			"set_rejected": "The application of \"{name}\" has been rejected.",
+			"set_withdrawn": "The application of \"{name}\" has been withdrawn."
+		},
+		"exports": {
+			"help": "CSV files generated in your browser, to open with a spreadsheet.",
+			"planning": "Planning (one row per assignment)",
+			"volunteers": "Volunteers and hours",
+			"shifts": "Shift fill rates"
+		},
+		"csv": {
+			"date": "Date",
+			"start": "Start",
+			"end": "End",
+			"assignment_status": "Assignment",
+			"checked_in_at": "Arrival",
+			"checked_out_at": "Departure",
+			"no_show": "Absent",
+			"confirmed": "Confirmed"
+		},
+		"public": {
+			"title": "Become a volunteer",
+			"become": "Become a volunteer",
+			"intro": "Join the volunteer crew! Tell us your preferred teams and availabilities: the organisers will review your application.",
+			"teams_help": "Several choices allowed.",
+			"skills_help": "Separated by commas (e.g. English, First aid).",
+			"availabilities_help": "Without any availability, you are considered available during the whole event.",
+			"add_availability": "Add an availability",
+			"remove_availability": "Remove availability {index}",
+			"submit": "Send my application",
+			"success": "Your application has been sent!",
+			"success_anonymous": "An account was created with your e-mail address: check your mailbox to choose a password, then log in to follow your application.",
+			"already_applied": "You have already applied (status: {status})."
+		},
+		"my": {
+			"title": "My volunteering",
+			"login_required": "Log in to see your volunteer space.",
+			"no_application": "You have not applied for this event yet.",
+			"application": "My application",
+			"status_help": {
+				"pending": "Your application is being reviewed by the organisers.",
+				"accepted": "Your application is accepted: pick your shifts below.",
+				"rejected": "Your application was not selected.",
+				"withdrawn": "You withdrew your application."
+			},
+			"withdraw_application": "Withdraw my application",
+			"withdraw_application_confirm": "Withdraw your application? Your shifts that are not checked in will be freed.",
+			"application_withdrawn": "Your application has been withdrawn.",
+			"shifts": "My shifts",
+			"no_shift": "No shift yet.",
+			"withdraw_shift": "Withdraw",
+			"withdraw_shift_confirm": "Withdraw from the shift \"{name}\"?",
+			"shift_withdrawn": "You withdrew from the shift.",
+			"open_shifts": "Available shifts",
+			"no_open_shift": "No open shift at the moment.",
+			"sign_up": "Sign up",
+			"join_waitlist": "Waiting list",
+			"sign_up_named": "Sign up for the shift \"{name}\" ({when})",
+			"signed_up": "You are signed up for this shift.",
+			"waitlisted": "You are on the waiting list of this shift.",
+			"overlaps": "You already have a shift at that time.",
+			"unavailable": "Outside your availabilities."
+		}
+	},
+	"venue": {
+		"copy": {
+			"confirm": "Do you really want to copy this venue?",
+			"suffix": " - Copy"
+		}
+	},
+	"theme": {
+		"auto": "Auto",
+		"dark": "Dark",
+		"label": "Theme",
+		"light": "Light"
+	},
+	"demo": {
+		"reset": {
+			"button": "Reset demo data",
+			"local_button": "Reset to demo data",
+			"confirm": "Reset the demo data? Everything you changed is lost and the demo data is restored.",
+			"confirm_local": "Replace the data of the demo events, venues and activities with the original demo data? Your changes to them are lost.",
+			"done": "The demo data was restored.",
+			"title": "Demo data",
+			"help": "Restores the events, venues and activities of the demo as they were at the start."
+		}
+	},
+	"app_instances": {
+		"title": "Instances",
+		"help": "An instance is a Conventionist workspace: local (the data stays on this device) or remote (a Conventionist server). Choosing an instance does not log you in: a remote instance uses the accounts of its server.",
+		"list": "Instances of the app",
+		"active": "Active",
+		"logged_in": "Logged in",
+		"kind": {
+			"local": "Local (this device)",
+			"remote": "Remote (server)"
+		},
+		"fields": {
+			"name": "Name",
+			"kind": "Execution mode",
+			"url": "Server address",
+			"url_help": "Address of the Conventionist website, for example https://conventionist.example.org",
+			"kind_locked": "The mode of an existing instance cannot be changed."
+		},
+		"add": "Add an instance",
+		"add_title": "New instance",
+		"edit_title": "Edit the instance \"{name}\"",
+		"edit_named": "Edit \"{name}\"",
+		"remove_named": "Delete \"{name}\"",
+		"use": "Use",
+		"use_named": "Use \"{name}\"",
+		"added": "The instance \"{name}\" has been added.",
+		"saved": "The instance \"{name}\" has been saved.",
+		"removed": "The instance \"{name}\" has been deleted.",
+		"remove_title": "Delete the instance \"{name}\"",
+		"remove_message": "The instance will be removed from this app.",
+		"delete_data": "Also delete the local data of this instance (its database on this device)",
+		"delete_data_remote": "The data of a remote instance stays on its server.",
+		"active_not_removable": "The active instance cannot be deleted.",
+		"switcher": "Instance: {name}",
+		"manage": "Manage instances",
+		"unreachable": "The server of the instance \"{name}\" cannot be reached.",
+		"unreachable_link": "Choose another instance",
+		"site_notice": {
+			"title": "Page of the instance's website",
+			"message": "This page is part of the website of the instance: open the link of the e-mail, or the address below, in your browser.",
+			"copy": "Copy the address",
+			"copied": "Address copied."
+		}
+	},
+	"password_rules": {
+		"title": "Your password must:",
+		"min_length": "have at least {count} characters",
+		"strength": "be hard to guess: mix several words, numbers and symbols",
+		"met": "(done)",
+		"unmet": "(not yet)"
+	}
+}

@@ -1,26 +1,15 @@
-###> symfony/framework-bundle ###
+# Conventionist — fichiers ignorés à la racine. Chaque application a les siens
+# (backend/.gitignore, frontend/.gitignore) ; l'ancien code garde les siens (legacy/.gitignore).
+
+# Configuration locale et de production : jamais versionnée (SEC-18).
+/.env
 /.env.local
-/.env.local.php
+/.env.prod
 /.env.*.local
-/config/secrets/prod/prod.decrypt.private.php
-/public/bundles/
-/var/
-/vendor/
-###< symfony/framework-bundle ###
 
-###> phpunit/phpunit ###
-/phpunit.xml
-.phpunit.result.cache
-###< phpunit/phpunit ###
-
-###> symfony/phpunit-bridge ###
-.phpunit.result.cache
-.phpunit.cache
-/phpunit.xml
-###< symfony/phpunit-bridge ###
-
-###> symfony/asset-mapper ###
-/public/assets/
-/assets/vendor/
-###< symfony/asset-mapper ###
-public/uploads/maps/
+# Outils et systèmes
+.DS_Store
+Thumbs.db
+/.idea/
+/.vscode/
+/.localdev/

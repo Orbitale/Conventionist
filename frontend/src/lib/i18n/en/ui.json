@@ -1,0 +1,63 @@
+{
+	"close": "Close",
+	"confirm": {
+		"confirm": "Confirm",
+		"cancel": "Cancel",
+		"delete": "Delete",
+		"deleteTitle": "Delete “{name}”?",
+		"deleteMessage": "“{name}” will be permanently deleted. This cannot be undone."
+	},
+	"unsaved": {
+		"title": "Leave without saving?",
+		"message": "Your changes are not saved. If you leave this page, they will be lost.",
+		"leave": "Leave without saving",
+		"stay": "Stay on the page"
+	},
+	"states": {
+		"loading": "Loading…",
+		"errorTitle": "This information cannot be displayed.",
+		"retry": "Try again"
+	},
+	"image": {
+		"unavailable": "Image unavailable"
+	},
+	"form": {
+		"save": "Save",
+		"optional": "(optional)",
+		"reload": "Reload",
+		"summaryTitle": "{count, plural, one {One error needs to be fixed} other {# errors need to be fixed}}",
+		"staleTitle": "This item has changed.",
+		"staleText": "Someone else changed it since it was displayed. Reload it: you will need to redo your changes on the latest version.",
+		"showPassword": "Show password",
+		"hidePassword": "Hide password"
+	},
+	"list": {
+		"search": "Search",
+		"clearSearch": "Clear search",
+		"reset": "Reset filters",
+		"allValues": "All",
+		"total": "{count, plural, =0 {No results} one {1 result} other {# results}}",
+		"empty": "Nothing to show yet.",
+		"noMatch": "No results",
+		"noMatchText": "Change the search or the filters.",
+		"actions": "Actions",
+		"sortNone": "not sorted, activate to sort ascending",
+		"sortAsc": "sorted ascending, activate to reverse",
+		"sortDesc": "sorted descending, activate to reverse",
+		"nextPage": "Next page",
+		"previousPage": "Previous page",
+		"perPage": "Results per page:",
+		"range": "{min}–{max} of {total}",
+		"pageRange": "of {total, plural, one {# page} other {# pages}}",
+		"pageSelect": "Page, of {total}"
+	},
+	"datetime": {
+		"zone": "Event time ({timeZone}).",
+		"deviceDiffers": "Your device is set to another time zone ({deviceTimeZone}).",
+		"invalid": "Enter a complete date and time.",
+		"nonexistent": "This time does not exist on that day ({timeZone}): the clock change skips it. Choose another time.",
+		"ambiguous": "This time happens twice on that day (clock change). Which one do you mean?",
+		"firstOccurrence": "The first one ({offset}, before the clock change)",
+		"secondOccurrence": "The second one ({offset}, after the clock change)"
+	}
+}

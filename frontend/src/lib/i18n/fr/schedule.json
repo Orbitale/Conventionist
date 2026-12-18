@@ -1,0 +1,235 @@
+{
+	"title": "Programme",
+	"day": "Jour",
+	"nextDay": "+1 j",
+	"count": "{count, plural, =0 {aucun créneau} one {# créneau} other {# créneaux}}",
+	"backToDay": "Voir ce jour dans le programme",
+	"noLocationTitle": "Ce lieu n’a pas encore d’emplacement.",
+	"noLocationText": "Le programme se construit sur les étages, salles et stands du lieu : ajoutez-les d’abord dans l’agencement du lieu.",
+	"nav": {
+		"planning": "Planning",
+		"activities": "Activités de l’organisation"
+	},
+	"actions": {
+		"newSlot": "Nouveau créneau",
+		"series": "Série de créneaux",
+		"export": "Exporter en CSV",
+		"print": "Version imprimable"
+	},
+	"view": {
+		"label": "Affichage",
+		"grid": "Frise",
+		"list": "Liste"
+	},
+	"filter": {
+		"location": "Emplacement",
+		"allLocations": "Tous les emplacements",
+		"state": "Créneaux",
+		"allSlots": "Tous",
+		"empty": "Vides",
+		"filled": "Pourvus",
+		"usedOnly": "Seulement les emplacements utilisés",
+		"byLocation": "Regrouper par emplacement",
+		"on": "Oui",
+		"off": "Non"
+	},
+	"empty": {
+		"title": "Aucun créneau ce jour-là.",
+		"text": "Créez un créneau, ou toute une série d’un coup.",
+		"noneEmpty": "Aucun créneau de ce type ce jour-là."
+	},
+	"grid": {
+		"label": "Programme du {day}",
+		"help": "Tracez une plage dans une colonne pour créer un créneau, glissez un créneau pour le déplacer. Au clavier, la vue liste permet tout cela par formulaire.",
+		"helpReadonly": "Lecture seule. La vue liste présente le même contenu.",
+		"collapse": "Replier les sous-emplacements",
+		"expand": "Déplier les sous-emplacements"
+	},
+	"list": {
+		"add": "Ajouter un créneau",
+		"editSlot": "Modifier le créneau"
+	},
+	"slot": {
+		"slot": "Créneau",
+		"empty": "Créneau vide",
+		"emptyPlace": "Créneau vide : placer une activité",
+		"hidden": "Masquée du public",
+		"proposable": "Proposable",
+		"shared": "Emplacement partagé",
+		"otherEvent": "Emplacement aussi utilisé par un autre évènement",
+		"otherEventTimes": "Attention : un autre évènement utilise cet emplacement ({times}).",
+		"unknownLocation": "Emplacement inconnu",
+		"session": "Séance en place",
+		"openSession": "Ouvrir la séance"
+	},
+	"gauge": {
+		"limited": "{taken} / {capacity} places",
+		"unlimited": "{count, plural, =0 {aucune place prise, sans limite} one {# place prise, sans limite} other {# places prises, sans limite}}"
+	},
+	"access": {
+		"free": "Entrée libre",
+		"open": "Inscriptions ouvertes",
+		"closed": "Inscriptions fermées"
+	},
+	"form": {
+		"location": "Emplacement",
+		"chooseLocation": "Choisissez un emplacement",
+		"locationRequired": "Choisissez un emplacement.",
+		"exclusive": "Occupe tout l’emplacement",
+		"exclusiveHelp": "Rien d’autre ne peut se tenir en même temps dans ses sous-emplacements (salles d’un étage, stands d’une salle).",
+		"proposable": "Proposable aux animateurs",
+		"proposableHelp": "Les personnes qui proposent une activité pourront suggérer ce créneau tant qu’il est vide.",
+		"equipment": "Matériel disponible",
+		"equipmentHelp": "Visible des animateurs : tables, sonorisation, vidéoprojecteur…",
+		"create": "Créer le créneau",
+		"created": "Le créneau est créé.",
+		"saved": "Le créneau est enregistré.",
+		"editTitle": "Modifier le créneau"
+	},
+	"conflict": {
+		"expected": "Ce qui gêne à ces heures :",
+		"refused": "Refusé : ces créneaux occupent déjà l’emplacement.",
+		"more": "{count, plural, one {et # autre} other {et # autres}}"
+	},
+	"impact": {
+		"title": "Personnes concernées",
+		"people": "{registrations, plural, =0 {Aucune inscription.} one {# inscription ({seats, plural, one {# personne} other {# personnes}}) : elle est conservée.} other {# inscriptions ({seats, plural, one {# personne} other {# personnes}}) : elles sont conservées.}}",
+		"shift": "Créneau bénévole lié : {post}, {time} ({count, plural, =0 {personne d’affecté} one {# bénévole affecté} other {# bénévoles affectés}})",
+		"action": {
+			"shift": "Décaler du même écart",
+			"keep": "Laisser tel quel",
+			"unlink": "Retirer le lien"
+		},
+		"notify": "Prévenir les personnes concernées",
+		"reason": "Motif, repris dans l’e-mail (facultatif)"
+	},
+	"move": {
+		"title": "Déplacer « {title} » ?",
+		"from": "De",
+		"to": "Vers",
+		"confirm": "Déplacer",
+		"done": "Le déplacement est enregistré."
+	},
+	"moveSession": {
+		"title": "Déplacer la séance",
+		"help": "Vers un autre créneau vide. Le créneau actuel redevient vide.",
+		"choose": "Créneau vide",
+		"none": "Aucun créneau vide ce jour-là.",
+		"noneText": "Choisissez un autre jour, ou modifiez l’horaire du créneau actuel.",
+		"submit": "Déplacer la séance"
+	},
+	"place": {
+		"title": "Placer une activité",
+		"mode": "D’où vient l’activité ?",
+		"modes": {
+			"proposal": "D’une proposition reçue",
+			"existing": "D’une activité de l’organisation déjà créée",
+			"new": "D’une nouvelle activité de l’organisation"
+		},
+		"noProposal": "Aucune proposition à placer.",
+		"proposalHelp": "Ouvrez une proposition pour la placer sur ce créneau.",
+		"examine": "Examiner et placer",
+		"noActivity": "Aucune activité de l’organisation.",
+		"activity": "Activité",
+		"chooseActivity": "Choisissez une activité",
+		"submit": "Placer sur ce créneau",
+		"createSubmit": "Créer et placer l’activité",
+		"done": "L’activité est placée. Ses inscriptions sont fermées pour l’instant."
+	},
+	"delete": {
+		"heading": "Supprimer le créneau",
+		"help": "Le créneau est vide : sa suppression ne concerne personne.",
+		"filled": "Ce créneau porte une séance : annulez-la ou déplacez-la d’abord.",
+		"title": "Supprimer ce créneau ?",
+		"text": "Le créneau vide {time}, {location}, sera supprimé.",
+		"action": "Supprimer",
+		"done": "Le créneau est supprimé."
+	},
+	"series": {
+		"title": "Série de créneaux",
+		"intro": "Les mêmes horaires, répétés sur plusieurs emplacements et plusieurs jours. Un aperçu s’affiche avant toute création.",
+		"locationIds": "Emplacements",
+		"locationRequired": "Choisissez au moins un emplacement.",
+		"days": "Jours",
+		"dayRequired": "Choisissez au moins un jour.",
+		"dayStart": "De",
+		"dayEnd": "À",
+		"timeRequired": "Saisissez une heure.",
+		"durationMinutes": "Durée (minutes)",
+		"durationRequired": "Saisissez une durée.",
+		"breakMinutes": "Pause (minutes)",
+		"preview": "Voir l’aperçu",
+		"willCreate": "{count, plural, =0 {Aucun créneau à créer} one {# créneau à créer} other {# créneaux à créer}}",
+		"willSkip": "{count, plural, one {# créneau ignoré : l’emplacement est déjà occupé} other {# créneaux ignorés : l’emplacement est déjà occupé}}",
+		"create": "{count, plural, =0 {Rien à créer} one {Créer # créneau} other {Créer # créneaux}}",
+		"created": "{count, plural, =0 {Aucun créneau créé.} one {# créneau est créé.} other {# créneaux sont créés.}}"
+	},
+	"print": {
+		"title": "Programme imprimable",
+		"allDays": "Tous les jours",
+		"none": "Aucune séance.",
+		"time": "Horaire",
+		"activity": "Activité"
+	},
+	"session": {
+		"title": "Séance",
+		"cancelled": "Annulée",
+		"hosts": "Animation : {hosts}",
+		"reason": "Motif de l’annulation : {reason}",
+		"proposal": "Voir la proposition",
+		"registrations": "Inscriptions",
+		"manageRegistrations": "Gérer les inscrits"
+	},
+	"settings": {
+		"title": "Réglages de la séance",
+		"saved": "Les réglages de la séance sont enregistrés.",
+		"visible": "Visible du public",
+		"visibleHelp": "Masquée, elle n’apparaît pas sur le site ; ses inscrits la voient toujours.",
+		"access": "Accès",
+		"accessFree": "Entrée libre, sans inscription",
+		"accessRegistration": "Sur inscription",
+		"registrationsOpen": "Inscriptions ouvertes",
+		"registrationsOpenHelp": "Les fermer conserve les personnes déjà inscrites.",
+		"capacity": "Jauge",
+		"capacityHelp": "{taken, plural, =0 {Nombre maximal de personnes. Vide : sans limite.} one {Nombre maximal de personnes. Vide : sans limite. # place déjà prise.} other {Nombre maximal de personnes. Vide : sans limite. # places déjà prises.}}",
+		"capacityInvalid": "Saisissez un nombre entier, ou laissez vide.",
+		"maxGroupSize": "Taille maximale d’un groupe",
+		"maxGroupSizeHelp": "Nombre de personnes qu’une même inscription peut compter.",
+		"message": "Message aux inscrits",
+		"messageHelp": "Affiché aux personnes inscrites : matériel à apporter, point de rendez-vous…",
+		"hideTitle": "Masquer cette séance ?",
+		"hideText": "{registrations, plural, one {# inscription} other {# inscriptions}} ({seats, plural, one {# personne} other {# personnes}}) : ces personnes la verront toujours, le reste du public non.",
+		"hideConfirm": "Masquer la séance"
+	},
+	"cancel": {
+		"heading": "Annuler la séance",
+		"help": "Les personnes inscrites sont prévenues. L’annulation est définitive.",
+		"open": "Annuler la séance…",
+		"title": "Annuler « {title} » ?",
+		"impact": "{registrations, plural, =0 {Aucune inscription à annuler.} one {# inscription ({seats, plural, one {# personne} other {# personnes}}) sera annulée.} other {# inscriptions ({seats, plural, one {# personne} other {# personnes}}) seront annulées.}} {shifts, plural, =0 {} one {# créneau bénévole perdra son lien avec la séance, sans être supprimé.} other {# créneaux bénévoles perdront leur lien avec la séance, sans être supprimés.}}",
+		"reason": "Motif (facultatif)",
+		"reasonHelp": "Repris dans l’e-mail et affiché sur la séance annulée.",
+		"deleteSlot": "Supprimer aussi le créneau, au lieu de le laisser vide",
+		"submit": "Annuler la séance",
+		"done": "La séance est annulée."
+	},
+	"activity": {
+		"listTitle": "Activités de l’organisation",
+		"intro": "Les activités que l’organisation porte elle-même, sans proposition. Elles se créent en pourvoyant un créneau vide.",
+		"empty": "Aucune activité de l’organisation.",
+		"emptyText": "Ouvrez un créneau vide du programme pour en créer une.",
+		"name": "Nom de l’activité",
+		"nameRequired": "Saisissez un nom.",
+		"type": "Type",
+		"description": "Description",
+		"audience": "Public visé",
+		"host": "Nom d’animateur affiché",
+		"hostHelp": "Texte libre, tel qu’il apparaîtra au public.",
+		"invite": "Inviter un animateur par e-mail",
+		"inviteHelp": "La personne devient animatrice de l’activité quand elle accepte.",
+		"sessions": "{count, plural, =0 {aucune séance} one {# séance} other {# séances}}",
+		"edit": "Modifier",
+		"saved": "« {name} » est enregistrée.",
+		"deleted": "« {name} » est supprimée."
+	}
+}

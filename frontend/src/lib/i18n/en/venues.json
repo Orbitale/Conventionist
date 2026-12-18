@@ -1,0 +1,184 @@
+{
+	"menu": "Venues",
+	"nav": {
+		"label": "Venue pages"
+	},
+	"sections": {
+		"info": "Information",
+		"locations": "Layout",
+		"maps": "Maps",
+		"managers": "Managers",
+		"organizers": "Authorised organisers",
+		"journal": "Log"
+	},
+	"list": {
+		"title": "My venues",
+		"create": "Create a venue",
+		"emptyTitle": "You do not manage any venue yet.",
+		"emptyText": "A venue appears here as soon as you become one of its managers.",
+		"emptyCreate": "Create your first venue to describe its floors, rooms and maps.",
+		"locations": "{count, plural, =0 {no location} one {# location} other {# locations}}",
+		"events": "{count, plural, =0 {no hosted event} one {# hosted event} other {# hosted events}}"
+	},
+	"form": {
+		"name": "Venue name",
+		"nameRequired": "Enter a name.",
+		"address": "Address",
+		"addressRequired": "Enter an address.",
+		"city": "City",
+		"contactDetails": "Public contact",
+		"contactDetailsHelp": "Contact details shown to the public: phone, email address, reception hours.",
+		"accessInfo": "Access information",
+		"accessInfoHelp": "Public transport, parking, which entrance to use.",
+		"accessibilityInfo": "Accessibility",
+		"accessibilityInfoHelp": "Step-free access, lift, accessible toilets, hearing loop…",
+		"saved": "“{name}” has been saved."
+	},
+	"info": {
+		"title": "Venue information"
+	},
+	"create": {
+		"title": "Create a venue",
+		"step1": "Name and address",
+		"step2": "Co-managers",
+		"step3": "Layout",
+		"submit": "Create the venue",
+		"created": "The venue “{name}” has been created: you are its first manager.",
+		"step2Help": "Optional step: invite the people who will manage “{name}” with you. You can also do it later.",
+		"openLayout": "Continue to the layout"
+	},
+	"hosted": {
+		"title": "Hosted events",
+		"empty": "This venue does not host any event.",
+		"unpublished": "An unpublished event",
+		"draft": "(unpublished)",
+		"dates": "from {start} to {end}"
+	},
+	"danger": {
+		"title": "Duplicate or delete",
+		"help": "The copy keeps the layout and the maps, without events, managers or authorised organisers. A venue used by an event cannot be deleted."
+	},
+	"delete": {
+		"button": "Delete the venue",
+		"text": "“{name}”, its layout and its maps will be permanently deleted. This cannot be undone.",
+		"done": "The venue “{name}” has been deleted.",
+		"blocked": "“{name}” cannot be deleted."
+	},
+	"duplicate": {
+		"button": "Duplicate the venue",
+		"title": "Duplicate the venue",
+		"text": "You will be the only manager of the copy.",
+		"name": "Name of the copy",
+		"defaultName": "{name} (copy)",
+		"done": "The copy “{name}” has been created."
+	},
+	"blocked": {
+		"icon": "Refused",
+		"intro": "What is blocking:",
+		"hiddenMore": "{count, plural, one {and # other item you cannot view} other {and # other items you cannot view}}.",
+		"hiddenOnly": "{count, plural, one {# item you cannot view is blocking it} other {# items you cannot view are blocking it}}.",
+		"unknown": "Other items still depend on it.",
+		"types": {
+			"other": "Item",
+			"map": "Map",
+			"event": "Event",
+			"time_slot": "Time slot",
+			"session": "Session",
+			"volunteer_post": "Volunteer post",
+			"post": "Volunteer post",
+			"location": "Location",
+			"proposal": "Proposal"
+		}
+	},
+	"conflict": {
+		"last_manager": "The last manager cannot be removed: invite someone else first.",
+		"manager_too_recent": "You have been a manager for less than 7 days: you cannot remove an older manager yet.",
+		"has_dependents": "Cannot delete: other items still depend on it.",
+		"slot_overlap": "This move would make schedule time slots overlap.",
+		"quota_exceeded": "This venue has reached its file quota: delete an unused map, then try again.",
+		"stale_object": "This location was changed by someone else: the page has been updated, please try again."
+	},
+	"members": {
+		"inviteHelp": "The person receives a link valid for 7 days. The right only exists once they accept.",
+		"manager": {
+			"intro": "Managers set up the layout, maps, managers and authorised organisers of this venue. Adding or removing a manager requires confirming your password.",
+			"listTitle": "Managers",
+			"empty": "No manager.",
+			"inviteTitle": "Invite a manager",
+			"removeTitle": "Remove {name}?",
+			"removeText": "{name} will no longer be able to manage “{venue}”. The other managers will be notified.",
+			"removed": "{name} is no longer a manager of this venue."
+		},
+		"organizer": {
+			"intro": "An authorised organiser can create events at this venue. They get no other right on the venue; removing them does not change events already created.",
+			"listTitle": "Authorised organisers",
+			"empty": "No authorised organiser.",
+			"inviteTitle": "Authorise an organiser",
+			"removeTitle": "Remove {name}?",
+			"removeText": "{name} will no longer be able to create events at “{venue}”. Their existing events do not change.",
+			"removed": "{name} is no longer an authorised organiser."
+		}
+	},
+	"journal": {
+		"empty": "The log of this venue is empty."
+	},
+	"locations": {
+		"treeLabel": "Venue locations",
+		"help": "Arrow keys to move around, left and right to collapse or expand, Alt + up or down arrow to reorder, Delete to delete. With a mouse, drag a location to move it. The order set here is the display order everywhere.",
+		"empty": "This venue has no location yet. Start by adding a floor.",
+		"selectHint": "Select a location to edit it, move it or add sub-locations.",
+		"types": {
+			"floor": "Floor",
+			"room": "Room",
+			"booth": "Booth"
+		},
+		"inactive": "deactivated",
+		"capacityTag": "{count, plural, one {# seat} other {# seats}}",
+		"newFloor": "New floor",
+		"addFloor": "Add the floor",
+		"newChild": {
+			"room": "New room in “{name}”",
+			"booth": "New booth in “{name}”"
+		},
+		"addChild": {
+			"room": "Add the room",
+			"booth": "Add the booth"
+		},
+		"added": "“{name}” has been added.",
+		"name": "Name",
+		"nameRequired": "Enter a name.",
+		"capacity": "Indicative capacity",
+		"capacityHelp": "Number of people; leave empty if unknown.",
+		"capacityInvalid": "Enter a whole number between 0 and 1,000,000.",
+		"accessibilityNotes": "Accessibility notes",
+		"equipment": "Available equipment",
+		"equipmentName": "Equipment {index}",
+		"equipmentQuantity": "Quantity",
+		"equipmentAdd": "Add equipment",
+		"equipmentRemove": "Remove",
+		"equipmentInvalid": "Each piece of equipment needs a name and a quantity between 1 and 9,999.",
+		"settingsOf": "Settings of “{name}”",
+		"saved": "“{name}” has been saved.",
+		"orderGroup": "Display order",
+		"up": "Move up",
+		"down": "Move down",
+		"alreadyFirst": "This location is already first.",
+		"alreadyLast": "This location is already last.",
+		"moved": "“{name}” is now in position {position}.",
+		"movedTo": "“{name}” has been moved into “{parent}”.",
+		"moveTo": {
+			"floor": "Move",
+			"room": "Move to floor",
+			"booth": "Move to room"
+		},
+		"moveBlocked": "Cannot move: time slots would overlap.",
+		"activate": "Reactivate",
+		"deactivate": "Deactivate",
+		"activated": "“{name}” has been reactivated.",
+		"deactivated": "“{name}” has been deactivated.",
+		"deactivateHelp": "A deactivated location is no longer offered for new time slots, posts or map elements; it stays visible wherever it is already used.",
+		"deleteWithChildren": "“{name}” and {count, plural, one {its sub-location} other {its # sub-locations}} will be permanently deleted.",
+		"deleted": "“{name}” has been deleted.",
+		"deleteBlocked": "“{name}” cannot be deleted."
+	}
+}

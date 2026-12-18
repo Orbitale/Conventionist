@@ -1,0 +1,183 @@
+{
+	"tab": "Badges",
+	"title": "Badges",
+	"intro": "One list per type of badge. Volunteers and hosts are kept up to date for you; add your own lists for everyone else.",
+	"empty": "No badge lists",
+	"kind": {
+		"volunteer": "Built-in list, kept up to date",
+		"host": "Built-in list, kept up to date",
+		"custom": "Your own list"
+	},
+	"format": {
+		"card_86x54": "Card 86 × 54 mm, 10 per A4 page",
+		"a6": "A6, 2 per A4 page"
+	},
+	"presets": {
+		"title": "Start from a preset",
+		"staff": {
+			"name": "Staff",
+			"label": "STAFF"
+		},
+		"security": {
+			"name": "Security",
+			"label": "SECURITY"
+		},
+		"info": {
+			"name": "Information",
+			"label": "INFO"
+		},
+		"press": {
+			"name": "Press",
+			"label": "PRESS"
+		},
+		"guest": {
+			"name": "Guests",
+			"label": "GUEST"
+		}
+	},
+	"type": {
+		"new": "New list",
+		"create": "Create list",
+		"created": "List “{name}” created.",
+		"edit": "Badge design",
+		"editAction": "Badge design",
+		"saved": "Design saved.",
+		"name": "List name",
+		"nameHelp": "For your reference; it is not printed.",
+		"label": "Printed label",
+		"labelHelp": "Large on the badge, 40 characters at most.",
+		"color": "Band colour",
+		"format": "Size",
+		"logo": "Logo",
+		"logoHelp": "PNG, JPEG or WebP. Optional.",
+		"logoAdd": "Add a logo",
+		"logoReplace": "Change logo",
+		"logoRemove": "Remove logo",
+		"aspect": "Approximate look",
+		"sampleName": "Alex Martin",
+		"count": "{count, plural, =0 {No badges} one {# badge} other {# badges}}",
+		"more": "Copy or delete",
+		"moreText": "The copy keeps the design and the badges of this list.",
+		"providedText": "This list is built in: it can be copied, not deleted.",
+		"duplicate": "Duplicate list",
+		"copyName": "{name} (copy)",
+		"delete": "Delete list",
+		"deleted": "List “{name}” deleted.",
+		"deleteText": "{count, plural, =0 {The list is empty.} one {Its badge will be deleted.} other {Its # badges will be deleted.}}"
+	},
+	"entries": {
+		"add": "Add names",
+		"addSubmit": "{count, plural, =0 {Add badges} one {Add # badge} other {Add # badges}}",
+		"names": "One badge per line",
+		"namesHelp": "“Name” or “Name; second line”. Pasting from a spreadsheet works.",
+		"name": "Name",
+		"secondary": "Second line",
+		"secondaryHelp": "Role, team, organisation… Optional.",
+		"edit": "Edit badge",
+		"editAction": "Edit",
+		"saved": "Badge saved.",
+		"remove": "Remove",
+		"removeTitle": "Remove the badge for {name}?",
+		"removeText": "Only the badge is removed from this list.",
+		"removed": "Badge for {name} removed.",
+		"deduplicate": "Remove duplicates",
+		"search": "Search a name",
+		"selectShown": "Select the badges shown",
+		"selected": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
+		"unselect": "Clear selection",
+		"empty": "No badges",
+		"emptyText": "Add names, import a file or start from the people in the event."
+	},
+	"flag": {
+		"all": "All",
+		"filter": "Filter badges",
+		"verify": "To check",
+		"remove": "To remove",
+		"verifyCount": "{count, plural, other {# to check}}",
+		"removeCount": "{count, plural, other {# to remove}}",
+		"help": "To check: the original name changed since your edit. To remove: the person no longer takes part.",
+		"verifyHelp": "The original name has changed. Saving confirms this badge."
+	},
+	"source": {
+		"action": "Add from the event",
+		"title": "Add people from the event",
+		"help": "People already in the list are not added twice.",
+		"label": "People",
+		"submit": "Add",
+		"volunteers": "Accepted volunteers",
+		"hosts": "Hosts",
+		"managers": "Event managers",
+		"filter": "Which ones?",
+		"all": "All",
+		"team": "Team: {name}",
+		"post": "Role: {name}"
+	},
+	"import": {
+		"title": "Import a CSV",
+		"help": "Two columns: the name, then an optional second line. UTF-8, at most 2,000 lines and 1 MB.",
+		"example": "name;role\nAlex Martin;Stage crew\nSam Small;Local press",
+		"choose": "Choose a file",
+		"change": "Change file",
+		"submit": "Import",
+		"rejected": "{count, plural, one {# line needs} other {# lines need}} fixing in the file.",
+		"line": "Line {line}: {error}",
+		"more": "{count, plural, one {And # other line.} other {And # other lines.}}"
+	},
+	"change": {
+		"refreshed": "List updated",
+		"added": "{count, plural, one {# badge added.} other {# badges added.}}",
+		"removed": "{count, plural, one {# badge removed.} other {# badges removed.}}",
+		"flagged": "{count, plural, one {# badge to review.} other {# badges to review.}}",
+		"none": "Nothing to change."
+	},
+	"pdf": {
+		"title": "Print",
+		"all": "{count, plural, =0 {No badges to print} one {PDF of the badge} other {PDF of all # badges}}",
+		"selection": "PDF of the selection ({count})",
+		"blank": "PDF of blank badges",
+		"blankCount": "Blank badges",
+		"blankInvalid": "1 to {max}",
+		"blankFile": "blank",
+		"tooMany": "A PDF holds at most {max} badges: select some of them.",
+		"withoutRemoved": "The full PDF leaves out badges marked for removal.",
+		"download": "Download PDF"
+	},
+	"preview": {
+		"title": "Preview",
+		"close": "Close preview",
+		"previous": "Previous page",
+		"next": "Next page",
+		"page": "Page {page} of {total}",
+		"label": "PDF preview, page {page} of {total}",
+		"failed": "The preview cannot be shown on this device. You can still download the PDF."
+	},
+	"conflict": {
+		"provided_type": "This list is built in: it cannot be deleted.",
+		"badge_limit": "This PDF would hold {count} badges, at most {limit} allowed: select some of them.",
+		"generation_busy": "Other PDFs are being prepared. Try again in a moment.",
+		"limit_reached": "The maximum number has been reached."
+	},
+	"violation": {
+		"label_blank": "Enter the label to print.",
+		"name_blank": "The name is missing.",
+		"name_forbidden": "The text contains characters that are not accepted (tags, web address…).",
+		"text_too_long": "The text is longer than 120 characters.",
+		"file_missing": "Choose a file.",
+		"file_unknown": "This logo is no longer available: add it again.",
+		"file_too_large": "The file is too large.",
+		"file_unsupported_type": "File type not accepted: use a PNG, JPEG or WebP image.",
+		"file_dimensions_too_large": "This image is too big.",
+		"file_invalid_image": "This file is not a readable image.",
+		"csv_not_utf8": "The file is not UTF-8: save it as “CSV UTF-8”.",
+		"csv_too_many_lines": "At most 2,000 lines.",
+		"csv_empty": "The file contains no names.",
+		"csv_unterminated_quote": "a quotation mark is not closed.",
+		"csv_too_many_columns": "more than two columns.",
+		"badge_no_entries": "There are no badges to print.",
+		"badge_entry_unknown": "A selected badge no longer exists: reload the list.",
+		"team_unknown": "This team no longer exists.",
+		"post_unknown": "This role no longer exists.",
+		"filter_volunteers_only": "The filter only applies to volunteers.",
+		"color_invalid": "Choose a colour."
+	}
+}

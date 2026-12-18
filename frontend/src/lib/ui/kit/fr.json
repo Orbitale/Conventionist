@@ -1,0 +1,65 @@
+{
+	"title": "Vitrine du socle",
+	"subtitle": "Page provisoire : chaque brique d’interface, devant une API simulée.",
+	"kinds": {
+		"conference": "Conférence",
+		"atelier": "Atelier",
+		"jeu": "Jeu"
+	},
+	"fields": {
+		"name": "Nom",
+		"nameHelp": "40 caractères au plus.",
+		"kind": "Type",
+		"capacity": "Capacité",
+		"startsAt": "Début",
+		"public": "Visible du public",
+		"publicHelp": "Décochez pour préparer l’élément sans le montrer."
+	},
+	"layout": {
+		"title": "Mise en page",
+		"fullWidth": "Mode pleine largeur"
+	},
+	"list": {
+		"title": "Liste",
+		"edit": "Modifier",
+		"deleted": "« {name} » a été supprimé."
+	},
+	"form": {
+		"createTitle": "Créer un élément",
+		"editTitle": "Modifier « {name} »",
+		"saved": "« {name} » a été enregistré.",
+		"touch": "Simuler une modification par quelqu’un d’autre"
+	},
+	"time": {
+		"title": "Date et heure de l’évènement",
+		"value": "Valeur échangée avec l’API :"
+	},
+	"states": {
+		"title": "États",
+		"emptyTitle": "Aucun élément pour l’instant",
+		"emptyText": "Créez le premier avec le formulaire."
+	},
+	"content": {
+		"title": "Contenus venus de l’API",
+		"external": "Documentation de Conventionist",
+		"imageAlt": "Image de démonstration",
+		"contacts": "{count, plural, one {# contact lu (jamais mis en cache)} other {# contacts lus (jamais mis en cache)}}"
+	},
+	"actions": {
+		"title": "Actions",
+		"write": "Aller au formulaire",
+		"download": "Télécharger un fichier"
+	},
+	"notify": {
+		"button": "Afficher une notification",
+		"info": "Ceci est une notification."
+	},
+	"reauth": {
+		"button": "Action sensible",
+		"done": "Action sensible effectuée."
+	},
+	"offline": {
+		"unguarded": "Tenter une écriture sans garde",
+		"writeSent": "Écriture envoyée."
+	}
+}

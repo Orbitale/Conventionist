@@ -1,0 +1,54 @@
+# Conventions d'API : docs/ARCHITECTURE.md §3.2. Fichier partagé : modifié par le coordinateur seulement.
+api_platform:
+    title: Conventionist
+    description: API de Conventionist
+    version: '%app.version%'
+
+    # Seuls formats activés (SEC-18) : réponses en JSON-LD (Hydra), corps de requête en JSON,
+    # multipart pour les seules opérations d'envoi de fichier (qui le déclarent explicitement),
+    # erreurs en problem+json. Aucune variante `.html`.
+    formats:
+        jsonld: ['application/ld+json']
+        json: ['application/json']
+        multipart: ['multipart/form-data']
+    error_formats:
+        jsonproblem: ['application/problem+json']
+    # Pas de PATCH : les modifications sont des PUT complets ou des POST d'opération métier.
+    patch_formats: {}
+    docs_formats:
+        jsonld: ['application/ld+json']
+        jsonopenapi: ['application/vnd.openapi+json']
+
+    enable_swagger_ui: false
+    enable_re_doc: false
+
+    mapping:
+        paths: ['%kernel.project_dir%/src/ApiResource']
+
+    defaults:
+        stateless: true
+        input_formats:
+            json: ['application/json']
+        output_formats:
+            jsonld: ['application/ld+json']
+        pagination_items_per_page: 30
+        pagination_maximum_items_per_page: 100
+        pagination_client_items_per_page: true
+        # PUT = remplacement strict d'une ressource existante (jamais de création par PUT).
+        extra_properties:
+            standard_put: true
+        cache_headers:
+            vary: ['Content-Type', 'Authorization', 'Origin', 'Cookie']
+
+    collection:
+        pagination:
+            items_per_page_parameter_name: itemsPerPage
+
+    serializer:
+        hydra_prefix: false
+
+when@prod:
+    api_platform:
+        # Documentation et point d'entrée désactivés en production (SEC-18).
+        enable_docs: false
+        enable_entrypoint: false

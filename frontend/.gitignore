@@ -1,0 +1,27 @@
+node_modules
+/.svelte-kit
+/.agents
+/build
+
+# Client d'API généré par orval (`pnpm prepare`) à partir de openapi.json : jamais versionné.
+/src/lib/api/generated/
+
+# Tests
+/test-results/
+/playwright-report/
+/blob-report/
+/coverage/
+**/__screenshots__/
+
+# Tauri
+/src-tauri/target/
+/src-tauri/gen/
+
+# Environnement
+.env
+.env.*
+!.env.example
+
+.DS_Store
+vite.config.ts.timestamp-*
+/.vitest/

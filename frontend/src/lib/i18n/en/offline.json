@@ -1,0 +1,14 @@
+{
+	"banner": {
+		"title": "You are offline.",
+		"text": "This device is not connected to the Internet: the information shown may be incomplete or out of date.",
+		"readOnly": "Changes are disabled until the connection is back.",
+		"dataFrom": "Data saved on {date}."
+	},
+	"unavailable": {
+		"title": "Not available offline",
+		"text": "This information has not been viewed with a connection on this device. It will appear when the connection is back."
+	},
+	"writeDisabled": "Unavailable offline: changes are disabled until the connection is back.",
+	"formDisabled": "You are offline: sending is disabled. What you typed is kept; you can send it when the connection is back."
+}

@@ -1,0 +1,19 @@
+# Transactional e-mails of the schedule domain (C3a). Plain text.
+# Parameters: %instance% (always), %session%, %event%, %when% (event time zone), %location%,
+# %reason% ("—" when none).
+session_moved:
+    subject: 'Session moved: %session% — %event%'
+    body: 'Hello, the session "%session%" you host at %event% has been moved. New time: %when% (event time). Location: %location%. Reason: %reason%'
+
+session_cancelled:
+    subject: 'Session cancelled: %session% — %event%'
+    body: 'Hello, the session "%session%" you host at %event%, planned on %when% (event time) at %location%, has been cancelled by the organizers. Reason: %reason%'
+
+# Event managers (NOTIF-07, EVT-13): %object% (event name), %name%, %date%.
+manager_removed:
+    subject: 'Manager removed: %object%'
+    body: 'Hello, %name% is no longer a manager of the event "%object%" on %instance%.'
+
+anonymization_notice:
+    subject: 'Upcoming anonymisation: %object%'
+    body: 'Hello, the event "%object%" ended almost two years ago. The personal data of its registrations and volunteer applications will be anonymised automatically on %date%. Counters are kept; export whatever you still need before that date.'

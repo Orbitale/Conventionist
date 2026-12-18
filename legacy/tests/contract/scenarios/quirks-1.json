@@ -1,0 +1,415 @@
+{
+	"$comment": "Backend fixes of the UX audit docs/reviews/QUIRKS-1.md (Q-03, Q-16, Q-18, Q-21, Q-23, Q-24, Q-32). Fixtures: slot 28b98eb2 (TDC, JdR 1, 09:00) has three proposals: 5d079782 (created), 449c8f33 (pending_review), 6a6ab381 (pending_review, Visitor activity); visitor is registered to the accepted schedule f166e2cf.",
+	"scenarios": [
+		{
+			"name": "preview_accept_scheduled_activity lists the proposals that accepting would reject",
+			"rules": ["QUIRKS-1 Q-24", "BR-013", "OQ-001", "OQ-014"],
+			"steps": [
+				{
+					"command": "preview_accept_scheduled_activity",
+					"params": { "scheduledActivityId": "6a6ab381-d2ab-4d54-9c70-c4beb58b5dce" },
+					"expect": {
+						"ok": true,
+						"match": [
+							{
+								"id": "5d079782-f013-4a81-9223-45670d4e102b",
+								"state": "created",
+								"activity_name": "Activité de jeu",
+								"time_slot_id": "28b98eb2-4fef-4587-9749-25af666c25e0"
+							},
+							{ "id": "449c8f33-1dc8-44d6-a9f3-d90aa2e06740", "state": "pending_review" }
+						]
+					}
+				},
+				{
+					"user": "ash",
+					"command": "preview_accept_scheduled_activity",
+					"params": { "scheduledActivityId": "5d079782-f013-4a81-9223-45670d4e102b" },
+					"expect": {
+						"ok": true,
+						"match": [
+							{ "id": "449c8f33-1dc8-44d6-a9f3-d90aa2e06740" },
+							{ "id": "6a6ab381-d2ab-4d54-9c70-c4beb58b5dce" }
+						]
+					},
+					"note": "ash owns the event"
+				},
+				{
+					"user": "visitor",
+					"command": "preview_accept_scheduled_activity",
+					"params": { "scheduledActivityId": "6a6ab381-d2ab-4d54-9c70-c4beb58b5dce" },
+					"expect": { "error": "forbidden" },
+					"note": "the submitter cannot accept, so cannot preview either"
+				},
+				{
+					"command": "preview_accept_scheduled_activity",
+					"params": { "scheduledActivityId": "00000000-0000-4000-8000-00000000dead" },
+					"expect": { "error": "not_found" }
+				},
+				{
+					"command": "preview_accept_scheduled_activity",
+					"params": { "scheduledActivityId": "27b0dc33-d685-45db-aad6-4162f8bccc94" },
+					"expect": { "ok": true, "match": [] },
+					"note": "rejected: cannot be accepted, nothing would be rejected"
+				},
+				{
+					"command": "accept_scheduled_activity",
+					"params": { "scheduledActivityId": "6a6ab381-d2ab-4d54-9c70-c4beb58b5dce" },
+					"expect": { "ok": true, "match": { "state": "accepted" } }
+				},
+				{
+					"command": "get_scheduled_activity",
+					"params": { "scheduledActivityId": "449c8f33-1dc8-44d6-a9f3-d90aa2e06740" },
+					"expect": { "ok": true, "match": { "state": "rejected" } },
+					"note": "the previewed proposals were rejected"
+				},
+				{
+					"command": "preview_accept_scheduled_activity",
+					"params": { "scheduledActivityId": "6a6ab381-d2ab-4d54-9c70-c4beb58b5dce" },
+					"expect": { "ok": true, "match": [] }
+				}
+			]
+		},
+		{
+			"name": "kept layout items and delete blockers have exactly the documented fields",
+			"rules": ["QUIRKS-1 Q-13", "QUIRKS-1 Q-23", "ARCH-types"],
+			"steps": [
+				{
+					"command": "update_room",
+					"params": {
+						"roomId": "66d67ca4-3ca9-4e34-aec6-4ee0e7fc6469",
+						"payload": {
+							"name": "Hall principal",
+							"floor_id": "2012505d-807b-48ca-b547-5c396c00399c",
+							"booths": []
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"kept": [{ "$keys": ["kind", "id", "name", "label", "reason", "time_slots_count"] }]
+						}
+					}
+				},
+				{
+					"command": "delete_booth",
+					"params": { "boothId": "89bda66f-5a81-46c5-af15-554107fc8766" },
+					"expect": {
+						"error": "conflict",
+						"match": { "blocking": [{ "$keys": ["kind", "count"] }] }
+					}
+				}
+			]
+		},
+		{
+			"name": "delete conflicts name the children that block the deletion",
+			"rules": ["QUIRKS-1 Q-23", "OQ-016", "BR-054"],
+			"steps": [
+				{
+					"command": "delete_venue",
+					"params": { "venueId": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db" },
+					"expect": {
+						"error": "conflict",
+						"match": {
+							"message": "errors.delete_has_dependents",
+							"blocking": [
+								{ "kind": "floor", "count": 4 },
+								{ "kind": "event", "count": 1 }
+							]
+						}
+					}
+				},
+				{
+					"command": "delete_booth",
+					"params": { "boothId": "89bda66f-5a81-46c5-af15-554107fc8766" },
+					"expect": {
+						"error": "conflict",
+						"match": { "blocking": [{ "kind": "time_slot", "count": 4 }] }
+					}
+				},
+				{
+					"command": "delete_event",
+					"params": { "eventId": "322c94a8-ab40-41c6-b272-d605d03e068f" },
+					"expect": {
+						"error": "conflict",
+						"match": {
+							"blocking": [
+								{ "kind": "time_slot", "count": 11 },
+								{ "kind": "volunteer_team", "count": 5 },
+								{ "kind": "volunteer", "count": 10 }
+							]
+						}
+					}
+				},
+				{
+					"command": "delete_time_slot",
+					"params": { "timeSlotId": "28b98eb2-4fef-4587-9749-25af666c25e0" },
+					"expect": {
+						"error": "conflict",
+						"match": { "blocking": [{ "kind": "scheduled_activity", "count": 3 }] }
+					}
+				},
+				{
+					"command": "delete_activity",
+					"params": { "activityId": "5b555f8d-3fbd-4ba4-97c1-dd673b5109d6" },
+					"expect": {
+						"error": "conflict",
+						"match": { "blocking": [{ "kind": "scheduled_activity", "count": 2 }] }
+					}
+				},
+				{
+					"command": "delete_room",
+					"params": { "roomId": "66d67ca4-3ca9-4e34-aec6-4ee0e7fc6469" },
+					"expect": {
+						"error": "conflict",
+						"match": { "blocking": [{ "kind": "booth", "count": 2 }] }
+					}
+				},
+				{
+					"command": "delete_venue",
+					"params": { "venueId": "00000000-0000-4000-8000-00000000dead" },
+					"expect": { "error": "not_found", "match": { "blocking": "$absent" } }
+				}
+			]
+		},
+		{
+			"name": "list searches: every word, in any searched column, case- and accent-insensitive",
+			"rules": ["QUIRKS-1 Q-16", "QUIRKS-1 Q-18", "COMMANDS-1.2"],
+			"steps": [
+				{
+					"command": "list_activities",
+					"params": { "search": "  ACTIVITE   jeu " },
+					"expect": {
+						"ok": true,
+						"match": { "total": 1, "items": [{ "name": "Activité de jeu" }] }
+					}
+				},
+				{
+					"command": "list_activities",
+					"params": { "search": "activité inexistant" },
+					"expect": { "ok": true, "match": { "total": 0 } }
+				},
+				{
+					"command": "list_floors",
+					"params": { "search": "ETAGE cpc" },
+					"expect": {
+						"ok": true,
+						"match": { "total": 2, "items": [{ "name": "1e étage" }, { "name": "2e étage" }] }
+					},
+					"note": "one word in the floor name, the other in the venue name"
+				},
+				{
+					"command": "list_time_slots",
+					"params": { "search": "pole jdr 1" },
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 4,
+							"items": {
+								"$includes": [
+									{
+										"booth_label": "CPC - RDC - Hall principal - Table face pôle JdR 1"
+									}
+								]
+							}
+						}
+					},
+					"note": "Q-18: the time slot list searches the booth label (BR-050)"
+				},
+				{
+					"command": "list_time_slots",
+					"params": { "search": "hall jeux tdc" },
+					"expect": { "ok": true, "match": { "total": 4 } },
+					"note": "booths of room Hall jeux: Hall jeux 01 (3 slots) and Stand désactivé (1)"
+				},
+				{
+					"command": "list_booths",
+					"params": { "search": "PÔLE 2" },
+					"expect": {
+						"ok": true,
+						"match": { "total": 1, "items": [{ "name": "Table face pôle JdR 2" }] }
+					}
+				},
+				{
+					"command": "list_events",
+					"params": { "search": "%" },
+					"expect": { "ok": true, "match": { "total": 0 } },
+					"note": "LIKE wildcards are literal"
+				},
+				{
+					"command": "list_venues",
+					"params": { "search": "cpc" },
+					"expect": { "ok": true, "match": { "total": 1, "items": [{ "name": "CPC" }] } }
+				},
+				{
+					"command": "list_scheduled_activities",
+					"params": { "search": "visitor activity unvalidated" },
+					"expect": { "ok": true, "match": { "total": 2 } },
+					"note": "activity name + submitter username"
+				}
+			]
+		},
+		{
+			"name": "a blank required date is reported as blank, not as invalid",
+			"rules": ["QUIRKS-1 Q-21", "BR-006"],
+			"steps": [
+				{
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "E",
+							"description": "",
+							"venue_id": "",
+							"starts_at": " ",
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{ "field": "venue_id", "message": "validators.required" },
+								{ "field": "starts_at", "message": "validators.datetime_blank" },
+								{ "field": "ends_at", "message": "validators.datetime_blank" }
+							]
+						}
+					}
+				},
+				{
+					"command": "create_time_slot_from_calendar",
+					"params": {
+						"eventId": "322c94a8-ab40-41c6-b272-d605d03e068f",
+						"boothId": "c38cf5f3-a003-42f0-ba95-90160aee52c7",
+						"startsAt": "",
+						"endsAt": "2026-04-25T15:00"
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": {
+								"$includes": [{ "field": "starts_at", "message": "validators.datetime_blank" }]
+							}
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "public pages tell whether the current user is registered",
+			"rules": ["QUIRKS-1 Q-03", "BR-031", "D-4"],
+			"steps": [
+				{
+					"user": "visitor",
+					"command": "get_public_scheduled_activity",
+					"params": { "scheduledActivityId": "f166e2cf-0f87-4aff-90d8-1a7466480238" },
+					"expect": {
+						"ok": true,
+						"match": {
+							"already_registered": true,
+							"scheduled_activity": { "user_registered": true }
+						}
+					}
+				},
+				{
+					"user": "local",
+					"command": "get_public_event",
+					"params": { "slug": "tdc" },
+					"expect": {
+						"ok": true,
+						"match": {
+							"days": {
+								"$includes": [
+									{
+										"floors": {
+											"$includes": [
+												{
+													"rooms": {
+														"$includes": [
+															{
+																"time_slots": {
+																	"$includes": [
+																		{
+																			"accepted_activity": {
+																				"id": "f166e2cf-0f87-4aff-90d8-1a7466480238",
+																				"user_registered": false
+																			}
+																		}
+																	]
+																}
+															}
+														]
+													}
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"user": "local",
+					"command": "register_attendee",
+					"params": {
+						"scheduledActivityId": "f166e2cf-0f87-4aff-90d8-1a7466480238",
+						"payload": { "name": "Organiser", "number_of_attendees": 2 }
+					},
+					"expect": { "ok": true }
+				},
+				{
+					"user": "local",
+					"command": "get_public_event",
+					"params": { "slug": "tdc" },
+					"expect": {
+						"ok": true,
+						"match": {
+							"days": {
+								"$includes": [
+									{
+										"floors": {
+											"$includes": [
+												{
+													"rooms": {
+														"$includes": [
+															{
+																"time_slots": {
+																	"$includes": [
+																		{
+																			"accepted_activity": {
+																				"id": "f166e2cf-0f87-4aff-90d8-1a7466480238",
+																				"user_registered": true,
+																				"attendees_count": 2
+																			}
+																		}
+																	]
+																}
+															}
+														]
+													}
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"user": "local",
+					"command": "register_attendee",
+					"params": {
+						"scheduledActivityId": "f166e2cf-0f87-4aff-90d8-1a7466480238",
+						"payload": { "name": "", "number_of_attendees": 0 }
+					},
+					"expect": {
+						"error": "already_registered",
+						"match": { "message": "event.error.already_registered_to_activity" }
+					},
+					"note": "checked before the form validation"
+				}
+			]
+		}
+	]
+}

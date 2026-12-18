@@ -1,0 +1,54 @@
+# Transactional e-mails for activities, proposals and requests (C3b). Plain text.
+# Parameters: %instance% (always), %event%, %object% (activity), %message% ("—" if none),
+# %session%, %when% (event time zone), %location%.
+proposal_shortlisted:
+    subject: 'Proposal shortlisted: %object% — %event%'
+    body: 'Hello, your activity "%object%" has been shortlisted for %event%. You will receive its time and location once it is placed on the schedule. Message from the organisers: %message%'
+
+proposal_declined:
+    subject: 'Proposal not selected: %object% — %event%'
+    body: 'Hello, your activity "%object%" was not selected for %event%. Message from the organisers: %message%'
+
+proposal_placed:
+    subject: 'Activity scheduled: %object% — %event%'
+    body: 'Hello, your activity "%object%" is on the schedule of %event%. Time: %when% (event time). Location: %location%.'
+
+activity_update_accepted:
+    subject: 'Update accepted: %object% — %event%'
+    body: 'Hello, your changes to the activity "%object%" have been accepted and now appear on the schedule of %event%.'
+
+activity_update_declined:
+    subject: 'Update declined: %object% — %event%'
+    body: 'Hello, your changes to the activity "%object%" were not accepted for %event%. The schedule keeps the previous content. Message from the organisers: %message%'
+
+activity_host_accepted:
+    subject: 'Co-host accepted: %object% — %event%'
+    body: 'Hello, the new co-host of the activity "%object%" has been accepted and now appears on the schedule of %event%.'
+
+activity_host_declined:
+    subject: 'Co-host declined: %object% — %event%'
+    body: 'Hello, the new co-host of the activity "%object%" was not accepted for %event%. The schedule keeps the previous hosts. Message from the organisers: %message%'
+
+cancellation_accepted:
+    subject: 'Cancellation request accepted: %session% — %event%'
+    body: 'Hello, your request to cancel the session "%session%" at %event%, planned on %when% (event time), has been accepted: the session is cancelled. Message from the organisers: %message%'
+
+cancellation_declined:
+    subject: 'Cancellation request declined: %session% — %event%'
+    body: 'Hello, your request to cancel the session "%session%" at %event%, planned on %when% (event time), has been declined: the session goes ahead. Message from the organisers: %message%'
+
+# Summary for event managers (NOTIF-06): counts only, never a name.
+digest:
+    subject: 'To review: %event%'
+    body: |-
+        Hello, here is what happened since the last summary for %event%:
+
+        - New activity proposals: %new_proposal%
+        - Withdrawn proposals: %proposal_withdrawn%
+        - Activity updates to review: %activity_update%
+        - Session cancellation requests: %cancellation_request%
+        - New volunteer applications: %new_volunteer%
+        - Volunteer withdrawals: %volunteer_resignation%
+        - Requests for volunteers: %volunteer_request%
+
+        Sign in to review them.

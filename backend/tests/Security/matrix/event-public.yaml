@@ -1,0 +1,55 @@
+# matrice de droits des lectures NON gestionnaires d'un
+# évènement (Event, chantier C3a) : site public (PUB-01, PUB-02) et contexte d'un compte lié (CPT-07, SEC-25).
+# Format : ../matrix/README.md. Objets « @… » : WORLD-NEEDS.md.
+#
+# Règle appliquée (SEC-05, SEC-25) : une opération publique n'a qu'une audience. Sur un évènement
+# brouillon ou archivé elle répond 404 à TOUT LE MONDE, gestionnaires et SA compris (ils passent par
+# getEventPreview / getEvent). Un porteur de jeton invalide reçoit 401 même sur une opération publique.
+resource: event-public
+states:
+    - default               # évènement A publié, programme publié, à venir
+    - schedule_unpublished  # évènement A publié, programme non publié (EVT-14)
+    - event_draft           # évènement A dépublié
+    - event_archived        # évènement A archivé
+    - event_finished        # évènement A publié et terminé : reste public (EVT, § 4.5)
+
+x-cells:
+    public_ok: &public_ok { 200: ['@public'], 401: ['@invalid_session'] }
+    public_hidden: &public_hidden { 404: ['@public'], 401: ['@invalid_session'] }
+    # Comptes ayant un lien avec l'évènement A (EVENT_ACCESS) : le résultat ne dépend PAS de l'état
+    # de l'évènement (SEC-25, EVT-11 : nom et dates lisibles par les intéressés, même brouillon ou archivé).
+    linked: &linked
+        200: [GE, RE, RE_OTHER, RE_VOLUNTEER, BE_ASSIGNED, BE_UNASSIGNED, BE_PENDING, AN, AN_PENDING, CO_HOST, AN_OTHER, PA_OWNER, PA_OTHER, SA]
+        # Sans lien : compte quelconque, AD, GL du lieu (un GL n'a aucun accès direct à un évènement accueilli, SEC-21),
+        # organisateur autorisé, GE d'un autre évènement (même lieu ou lieu B), bénévole de l'évènement B, ancien gestionnaire.
+        # À TRANCHER (Q-5) : BE_DECLINED (candidature refusée) et CO_HOST_PENDING (invité, non accepté) — 404 retenu.
+        404: [USER, AD, FORMER_MANAGER, AD_GL, GL, GL_OTHER, ORGANIZER, GE_OTHER, GE_OTHER_VENUE, BE_DECLINED, BE_OTHER_EVENT, CO_HOST_PENDING, SA_NO_TOTP]
+        401: ['@unauthenticated']
+
+operations:
+    listPublicEvents:
+        fs: PUB-01, SEC-25
+        # Toujours 200 : la liste ne contient que des évènements publiés (ni brouillon ni archivé) — contenu vérifié par test ciblé.
+        cells: { default: *public_ok, schedule_unpublished: *public_ok, event_draft: *public_ok, event_archived: *public_ok, event_finished: *public_ok }
+        fields: ['member', 'member[].id', 'member[].slug', 'member[].name', 'member[].startsAt', 'member[].endsAt', 'member[].timezone', 'member[].finished', 'member[].proposalsOpen', 'member[].volunteerApplicationsOpen', 'member[].venueName', 'member[].venueCity', 'member[].summary', 'member[].coverId']
+
+    getPublicEvent:
+        fs: PUB-02, EVT-06, EVT-11, EVT-14, SEC-25
+        request: { params: { slug: festival-a } }
+        cells:
+            default: *public_ok
+            schedule_unpublished: *public_ok   # la page existe, « Programme à venir »
+            event_draft: *public_hidden        # 404 y compris par URL directe, y compris pour GE
+            event_archived: *public_hidden
+            event_finished: *public_ok
+        # Lieu : nom, adresse, ville, accès (PUB-02) — jamais contactDetails ni gestionnaires.
+        # `contactEmail` : e-mail de contact public de l'évènement (EVT-04), seule adresse admise hors audience gestionnaire.
+        fields: [id, slug, name, startsAt, endsAt, timezone, finished, days, venueName, venueAddress, venueCity, venueAccessInfo, venueAccessibilityInfo, schedulePublished, proposalsOpen, registrationsOpen, volunteerApplicationsOpen, accountRequiredForRegistration, description, contactEmail, ticketingUrl, coverId]
+
+    getEventContext:
+        fs: CPT-07, CPT-09, EVT-11, SEC-25
+        request: { params: { id: '@eventA' } }
+        cells: { default: *linked, schedule_unpublished: *linked, event_draft: *linked, event_archived: *linked, event_finished: *linked }
+        # Nom, dates et rôles PROPRES du compte ; aucune donnée d'un tiers. `slug`, `status` et `schedulePublished`
+        # dépassent « nom et dates » de SEC-25 (I-3).
+        fields: [id, name, slug, timezone, startsAt, endsAt, status, schedulePublished, available, roles]

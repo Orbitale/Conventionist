@@ -1,0 +1,880 @@
+{
+	"$comment": "Events (ADM-003, BR-005, BR-006, BR-022, BR-024, BR-051, OQ-010). TDC (322c94a8, venue CPC, creator ash) 2026-04-25 08:00 → 2026-04-26 20:00; Custom event (36b1b285, venue Custom, creator visitor) 2026-08-03 08:00 → 2026-08-04 20:00, no proposals, no registrations.",
+	"scenarios": [
+		{
+			"name": "list_events is scoped to the events the user owns",
+			"rules": ["QUIRKS-1 Q-14", "BR-023", "ADM-003", "LEGACY-EventCrudControllerTest"],
+			"steps": [
+				{
+					"user": "admin",
+					"command": "list_events",
+					"expect": {
+						"ok": true,
+						"match": { "total": 2, "items": [{ "name": "Custom event" }, { "name": "TDC" }] }
+					},
+					"note": "default sort starts_at desc"
+				},
+				{
+					"user": "visitor",
+					"command": "list_events",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 1,
+							"items": [
+								{
+									"id": "36b1b285-ec34-49e4-b462-93a313995cc9",
+									"name": "Custom event",
+									"creator_ids": ["1042e551-2d75-4ff4-bdfa-4f3046041d36"],
+									"creators": [
+										{
+											"id": "1042e551-2d75-4ff4-bdfa-4f3046041d36",
+											"name": "visitor (visitor@test.localhost)"
+										}
+									]
+								}
+							]
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "list_events",
+					"expect": { "ok": true, "match": { "total": 1, "items": [{ "name": "TDC" }] } }
+				},
+				{
+					"user": "unvalidated",
+					"command": "list_events",
+					"expect": { "ok": true, "match": { "total": 0 } }
+				},
+				{
+					"user": "admin",
+					"command": "list_events",
+					"params": { "sort": "name", "direction": "asc" },
+					"expect": {
+						"ok": true,
+						"match": { "items": [{ "name": "Custom event" }, { "name": "TDC" }] }
+					}
+				},
+				{
+					"user": "admin",
+					"command": "list_events",
+					"params": { "search": "cpc" },
+					"expect": { "ok": true, "match": { "total": 1, "items": [{ "name": "TDC" }] } },
+					"note": "search on the venue name"
+				},
+				{
+					"user": "admin",
+					"command": "list_events",
+					"params": { "search": "tdc" },
+					"expect": { "ok": true, "match": { "total": 1 } }
+				},
+				{
+					"user": "admin",
+					"command": "list_events",
+					"params": { "sort": "venue" },
+					"expect": { "error": "invalid_params" }
+				}
+			]
+		},
+		{
+			"name": "get_event returns the full event",
+			"rules": ["ADM-003", "BR-023", "OQ-002"],
+			"steps": [
+				{
+					"user": "ash",
+					"command": "get_event",
+					"params": { "eventId": "322c94a8-ab40-41c6-b272-d605d03e068f" },
+					"expect": {
+						"ok": true,
+						"match": {
+							"id": "322c94a8-ab40-41c6-b272-d605d03e068f",
+							"name": "TDC",
+							"slug": "tdc",
+							"description": "$any",
+							"is_online_event": false,
+							"allow_activity_registration": true,
+							"allow_attendee_registration": true,
+							"is_published": true,
+							"locale": null,
+							"url": null,
+							"contact_name": null,
+							"contact_email": null,
+							"contact_phone": null,
+							"starts_at": "2026-04-25T08:00:00",
+							"ends_at": "2026-04-26T20:00:00",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"venue_name": "CPC",
+							"creator_ids": ["071cca41-faf6-4e7a-bc0f-a9d07d9bdb0e"],
+							"creators": [{ "id": "071cca41-faf6-4e7a-bc0f-a9d07d9bdb0e", "name": "$any" }],
+							"created_at": "2026-01-15T10:30:00",
+							"updated_at": "2026-01-15T10:30:00"
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "get_event",
+					"params": { "eventId": "322c94a8-ab40-41c6-b272-d605d03e068f" },
+					"expect": { "error": "forbidden" }
+				},
+				{
+					"user": "visitor",
+					"command": "get_event",
+					"params": { "eventId": "00000000-0000-4000-8000-00000000dead" },
+					"expect": { "error": "not_found" }
+				}
+			]
+		},
+		{
+			"name": "create_event generates a unique slug and applies the defaults",
+			"rules": ["BR-005", "BR-051", "BR-004", "LEGACY-EventCrudControllerTest"],
+			"steps": [
+				{
+					"name": "event",
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "New Event",
+							"description": "  Some description ",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-05-01T08:00",
+							"ends_at": "2026-05-02T18:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"id": "$id",
+							"name": "New Event",
+							"slug": "new-event",
+							"description": "Some description",
+							"is_online_event": false,
+							"allow_activity_registration": true,
+							"allow_attendee_registration": true,
+							"is_published": false,
+							"starts_at": "2026-05-01T08:00:00",
+							"ends_at": "2026-05-02T18:00:00",
+							"venue_name": "CPC",
+							"creator_ids": [],
+							"created_at": "2026-01-15T10:30:00",
+							"updated_at": "2026-01-15T10:30:00"
+						}
+					}
+				},
+				{
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "TDC",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-05-01T08:00:00",
+							"ends_at": "2026-05-02T18:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": { "ok": true, "match": { "slug": "tdc-1" } }
+				},
+				{
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "TDC",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-05-01T08:00:00",
+							"ends_at": "2026-05-02T18:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": { "ok": true, "match": { "slug": "tdc-2" } }
+				},
+				{
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "Évènement Spécial : œuvres & Straße!",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-05-01T08:00:00",
+							"ends_at": "2026-05-02T18:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": { "ok": true, "match": { "slug": "evenement-special-oeuvres-strasse" } }
+				},
+				{
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "!!!",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-05-01T08:00:00",
+							"ends_at": "2026-05-02T18:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": { "ok": true, "match": { "slug": "n-a" } }
+				},
+				{
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "Flags",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-05-01T08:00:00",
+							"ends_at": "2026-05-02T18:00:00",
+							"is_online_event": true,
+							"allow_activity_registration": false,
+							"allow_attendee_registration": false,
+							"is_published": true,
+							"locale": "en",
+							"url": "https://example.com",
+							"contact_name": "Jo",
+							"contact_email": "jo@example.com",
+							"contact_phone": "+33 1",
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"is_online_event": true,
+							"allow_activity_registration": false,
+							"allow_attendee_registration": false,
+							"is_published": true,
+							"locale": "en",
+							"url": "https://example.com",
+							"contact_name": "Jo",
+							"contact_email": "jo@example.com",
+							"contact_phone": "+33 1"
+						}
+					}
+				},
+				{
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "Bad flag",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-05-01T08:00:00",
+							"ends_at": "2026-05-02T18:00:00",
+							"is_published": "yes",
+							"creator_ids": []
+						}
+					},
+					"expect": { "error": "invalid_params" }
+				}
+			]
+		},
+		{
+			"name": "create_event validates the payload",
+			"rules": ["BR-002", "BR-006", "COMMANDS-4.1", "BR-055"],
+			"steps": [
+				{
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": " ",
+							"description": "",
+							"venue_id": "",
+							"starts_at": "2026-05-02T08:00:00",
+							"ends_at": "2026-05-01T08:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{ "field": "name", "message": "validators.name_blank" },
+								{ "field": "venue_id", "message": "validators.required" },
+								{ "field": "starts_at", "message": "validators.starts_before_ends" },
+								{ "field": "ends_at", "message": "validators.ends_after_starts" }
+							]
+						}
+					}
+				},
+				{
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "E",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-05-01T08:00:00",
+							"ends_at": "2026-05-01T08:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{ "field": "starts_at", "message": "validators.starts_before_ends" },
+								{ "field": "ends_at", "message": "validators.ends_after_starts" }
+							]
+						}
+					}
+				},
+				{
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "E",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "tomorrow",
+							"ends_at": "2026-05-01T25:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{ "field": "starts_at", "message": "validators.datetime_invalid" },
+								{ "field": "ends_at", "message": "validators.datetime_invalid" }
+							]
+						}
+					}
+				},
+				{
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "E",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-05-01T08:00:00",
+							"ends_at": "2026-05-02T08:00:00",
+							"locale": "de",
+							"contact_email": "nope",
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": {
+								"$unordered": [
+									{ "field": "locale", "message": "validators.locale_invalid" },
+									{ "field": "contact_email", "message": "validators.email_invalid" }
+								]
+							}
+						}
+					}
+				},
+				{
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "E",
+							"description": "",
+							"venue_id": "00000000-0000-4000-8000-00000000dead",
+							"starts_at": "2026-05-01T08:00:00",
+							"ends_at": "2026-05-02T08:00:00",
+							"creator_ids": ["00000000-0000-4000-8000-00000000beef"]
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{ "field": "venue_id", "message": "validators.not_found" },
+								{ "field": "creator_ids", "message": "validators.user_not_found" }
+							]
+						}
+					}
+				},
+				{ "command": "list_events", "expect": { "ok": true, "match": { "total": 2 } } }
+			]
+		},
+		{
+			"name": "datetimes must be real calendar dates",
+			"rules": ["COMMANDS-1.1", "BR-006"],
+			"steps": [
+				{
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "E",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-02-30T08:00:00",
+							"ends_at": "2026-04-31T08:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{ "field": "starts_at", "message": "validators.datetime_invalid" },
+								{ "field": "ends_at", "message": "validators.datetime_invalid" }
+							]
+						}
+					}
+				},
+				{
+					"command": "create_time_slot",
+					"params": {
+						"payload": {
+							"event_id": "322c94a8-ab40-41c6-b272-d605d03e068f",
+							"booth_id": "c38cf5f3-a003-42f0-ba95-90160aee52c7",
+							"starts_at": "2026-04-25T09:00:00",
+							"ends_at": "2026-04-25T09:60:00"
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [{ "field": "ends_at", "message": "validators.datetime_invalid" }]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "a non-admin can only create events in venues they own",
+			"rules": ["BR-024", "OQ-004", "D-1", "LEGACY-EventCrudControllerTest"],
+			"note": "Deliberate deviation (D-1/OQ-004): legacy let the visitor create an event in CPC, which they do not own.",
+			"steps": [
+				{
+					"user": "visitor",
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "Visitor event",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-05-01T08:00:00",
+							"ends_at": "2026-05-02T08:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": { "error": "forbidden" }
+				},
+				{
+					"name": "event",
+					"user": "visitor",
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "Visitor event",
+							"description": "",
+							"venue_id": "5bf81d94-dcec-49cb-a1d4-485b05d0c2d7",
+							"starts_at": "2026-05-01T08:00:00",
+							"ends_at": "2026-05-02T08:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"creator_ids": ["1042e551-2d75-4ff4-bdfa-4f3046041d36"],
+							"creators": [{ "id": "1042e551-2d75-4ff4-bdfa-4f3046041d36" }]
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "list_events",
+					"expect": { "ok": true, "match": { "total": 2 } }
+				},
+				{
+					"user": "admin",
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "Admin event",
+							"description": "",
+							"venue_id": "5bf81d94-dcec-49cb-a1d4-485b05d0c2d7",
+							"starts_at": "2026-05-01T08:00:00",
+							"ends_at": "2026-05-02T08:00:00",
+							"creator_ids": ["071cca41-faf6-4e7a-bc0f-a9d07d9bdb0e"]
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": { "creator_ids": ["071cca41-faf6-4e7a-bc0f-a9d07d9bdb0e"] }
+					}
+				},
+				{
+					"user": "ash",
+					"command": "list_events",
+					"expect": { "ok": true, "match": { "total": 2 } }
+				}
+			]
+		},
+		{
+			"name": "update_event regenerates the slug on rename and keeps the non-admin author",
+			"rules": ["BR-005", "BR-024", "OQ-007", "OQ-010", "BR-004", "LEGACY-EventCrudControllerTest"],
+			"steps": [
+				{
+					"user": "ash",
+					"command": "update_event",
+					"params": {
+						"eventId": "322c94a8-ab40-41c6-b272-d605d03e068f",
+						"payload": {
+							"name": "TDC edited",
+							"description": "New",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-04-25T08:00:00",
+							"ends_at": "2026-04-26T20:00:00",
+							"is_published": false,
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"name": "TDC edited",
+							"slug": "tdc-edited",
+							"description": "New",
+							"is_published": false,
+							"creator_ids": ["071cca41-faf6-4e7a-bc0f-a9d07d9bdb0e"]
+						}
+					}
+				},
+				{
+					"user": "admin",
+					"command": "update_event",
+					"params": {
+						"eventId": "322c94a8-ab40-41c6-b272-d605d03e068f",
+						"payload": {
+							"name": "TDC",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-04-25T08:00:00",
+							"ends_at": "2026-04-26T20:00:00",
+							"is_published": true,
+							"creator_ids": ["1042e551-2d75-4ff4-bdfa-4f3046041d36"]
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": { "slug": "tdc", "creator_ids": ["1042e551-2d75-4ff4-bdfa-4f3046041d36"] }
+					}
+				},
+				{
+					"user": "ash",
+					"command": "get_event",
+					"params": { "eventId": "322c94a8-ab40-41c6-b272-d605d03e068f" },
+					"expect": { "error": "forbidden" }
+				}
+			]
+		},
+		{
+			"name": "update_event keeps the regenerated slug unique and public URLs follow it",
+			"rules": ["BR-005", "D-5", "PUB-004"],
+			"user": "admin",
+			"steps": [
+				{
+					"command": "update_event",
+					"params": {
+						"eventId": "322c94a8-ab40-41c6-b272-d605d03e068f",
+						"payload": {
+							"name": "Custom event",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-04-25T08:00:00",
+							"ends_at": "2026-04-26T20:00:00",
+							"is_published": true,
+							"creator_ids": []
+						}
+					},
+					"expect": { "ok": true, "match": { "slug": "custom-event-1" } },
+					"note": "custom-event belongs to another event"
+				},
+				{
+					"command": "update_event",
+					"params": {
+						"eventId": "322c94a8-ab40-41c6-b272-d605d03e068f",
+						"payload": {
+							"name": "Custom event",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-04-25T08:00:00",
+							"ends_at": "2026-04-26T20:00:00",
+							"is_published": true,
+							"creator_ids": []
+						}
+					},
+					"expect": { "ok": true, "match": { "slug": "custom-event-1" } },
+					"note": "same name: the slug is kept"
+				},
+				{
+					"command": "update_event",
+					"params": {
+						"eventId": "322c94a8-ab40-41c6-b272-d605d03e068f",
+						"payload": {
+							"name": "Custom  Event",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-04-25T08:00:00",
+							"ends_at": "2026-04-26T20:00:00",
+							"is_published": true,
+							"creator_ids": []
+						}
+					},
+					"expect": { "ok": true, "match": { "slug": "custom-event-1" } },
+					"note": "new name, same base slug: the event's own slug is not taken"
+				},
+				{
+					"user": "anonymous",
+					"command": "get_public_event",
+					"params": { "slug": "custom-event-1" },
+					"expect": { "ok": true, "match": { "event": { "name": "Custom  Event" } } }
+				},
+				{
+					"user": "anonymous",
+					"command": "get_public_event",
+					"params": { "slug": "tdc" },
+					"expect": { "error": "not_found" }
+				}
+			]
+		},
+		{
+			"name": "update_event enforces ownership and the venue rules",
+			"rules": ["BR-023", "OQ-002", "COMMANDS-4.1"],
+			"steps": [
+				{
+					"user": "visitor",
+					"command": "update_event",
+					"params": {
+						"eventId": "322c94a8-ab40-41c6-b272-d605d03e068f",
+						"payload": {
+							"name": "X",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-04-25T08:00:00",
+							"ends_at": "2026-04-26T20:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": { "error": "forbidden" }
+				},
+				{
+					"user": "admin",
+					"command": "update_event",
+					"params": {
+						"eventId": "00000000-0000-4000-8000-00000000dead",
+						"payload": {
+							"name": "X",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-04-25T08:00:00",
+							"ends_at": "2026-04-26T20:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": { "error": "not_found" }
+				},
+				{
+					"user": "admin",
+					"command": "update_event",
+					"params": {
+						"eventId": "322c94a8-ab40-41c6-b272-d605d03e068f",
+						"payload": {
+							"name": "TDC",
+							"description": "",
+							"venue_id": "5bf81d94-dcec-49cb-a1d4-485b05d0c2d7",
+							"starts_at": "2026-04-25T08:00:00",
+							"ends_at": "2026-04-26T20:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [{ "field": "venue_id", "message": "validators.cannot_change" }]
+						}
+					},
+					"note": "the event has time slots"
+				},
+				{
+					"user": "visitor",
+					"command": "update_event",
+					"params": {
+						"eventId": "36b1b285-ec34-49e4-b462-93a313995cc9",
+						"payload": {
+							"name": "Custom event",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-08-03T08:00:00",
+							"ends_at": "2026-08-04T20:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": { "error": "forbidden" },
+					"note": "moving the event to a venue the visitor cannot view"
+				},
+				{
+					"user": "admin",
+					"command": "update_event",
+					"params": {
+						"eventId": "36b1b285-ec34-49e4-b462-93a313995cc9",
+						"payload": {
+							"name": "Custom event",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-08-03T08:00:00",
+							"ends_at": "2026-08-04T20:00:00",
+							"creator_ids": ["1042e551-2d75-4ff4-bdfa-4f3046041d36"]
+						}
+					},
+					"expect": { "ok": true, "match": { "venue_name": "CPC", "slug": "custom-event" } },
+					"note": "no time slots: the venue can change"
+				},
+				{
+					"user": "visitor",
+					"command": "update_event",
+					"params": {
+						"eventId": "36b1b285-ec34-49e4-b462-93a313995cc9",
+						"payload": {
+							"name": "Custom event",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-08-04T08:00:00",
+							"ends_at": "2026-08-03T20:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{ "field": "starts_at", "message": "validators.starts_before_ends" },
+								{ "field": "ends_at", "message": "validators.ends_after_starts" }
+							]
+						}
+					},
+					"note": "venue unchanged: no venue.view check"
+				}
+			]
+		},
+		{
+			"name": "delete_event refuses events with time slots",
+			"rules": ["BR-054", "OQ-016", "LEGACY-EventVoter"],
+			"steps": [
+				{
+					"command": "delete_event",
+					"params": { "eventId": "322c94a8-ab40-41c6-b272-d605d03e068f" },
+					"expect": { "error": "conflict", "match": { "message": "errors.delete_has_dependents" } }
+				},
+				{
+					"command": "delete_event",
+					"params": { "eventId": "36b1b285-ec34-49e4-b462-93a313995cc9" },
+					"expect": { "ok": true, "match": null }
+				},
+				{
+					"command": "get_event",
+					"params": { "eventId": "36b1b285-ec34-49e4-b462-93a313995cc9" },
+					"expect": { "error": "not_found" }
+				},
+				{
+					"command": "delete_event",
+					"params": { "eventId": "36b1b285-ec34-49e4-b462-93a313995cc9" },
+					"expect": { "error": "not_found" }
+				}
+			]
+		},
+		{
+			"name": "list_upcoming_events starts yesterday at midnight",
+			"rules": ["BR-022", "ADM-015", "LEGACY-CalendarControllerTest"],
+			"steps": [
+				{
+					"user": "admin",
+					"command": "list_upcoming_events",
+					"expect": {
+						"ok": true,
+						"match": [
+							{ "id": "322c94a8-ab40-41c6-b272-d605d03e068f", "name": "TDC" },
+							{ "id": "36b1b285-ec34-49e4-b462-93a313995cc9", "name": "Custom event" }
+						]
+					}
+				},
+				{
+					"user": "ash",
+					"command": "list_upcoming_events",
+					"expect": { "ok": true, "match": [{ "name": "TDC" }] }
+				},
+				{
+					"user": "visitor",
+					"command": "list_upcoming_events",
+					"expect": { "ok": true, "match": [{ "name": "Custom event" }] }
+				},
+				{
+					"user": "admin",
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "Yesterday",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-01-14T00:00:00",
+							"ends_at": "2026-01-14T10:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": { "ok": true }
+				},
+				{
+					"user": "admin",
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "Too old",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-01-13T23:59:59",
+							"ends_at": "2026-01-20T10:00:00",
+							"creator_ids": []
+						}
+					},
+					"expect": { "ok": true }
+				},
+				{
+					"user": "admin",
+					"command": "create_event",
+					"params": {
+						"payload": {
+							"name": "Unpublished soon",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-02-01T08:00:00",
+							"ends_at": "2026-02-01T10:00:00",
+							"is_published": false,
+							"creator_ids": []
+						}
+					},
+					"expect": { "ok": true }
+				},
+				{
+					"user": "admin",
+					"command": "list_upcoming_events",
+					"expect": {
+						"ok": true,
+						"match": [
+							{ "name": "Yesterday" },
+							{ "name": "Unpublished soon" },
+							{ "name": "TDC" },
+							{ "name": "Custom event" }
+						]
+					}
+				},
+				{
+					"user": "admin",
+					"command": "get_dashboard",
+					"expect": { "ok": true, "match": { "events": 5, "upcoming_events": 4 } }
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,65 @@
+{
+	"title": "Foundation showcase",
+	"subtitle": "Temporary page: every interface building block, in front of a simulated API.",
+	"kinds": {
+		"conference": "Talk",
+		"atelier": "Workshop",
+		"jeu": "Game"
+	},
+	"fields": {
+		"name": "Name",
+		"nameHelp": "40 characters at most.",
+		"kind": "Type",
+		"capacity": "Capacity",
+		"startsAt": "Start",
+		"public": "Visible to the public",
+		"publicHelp": "Untick to prepare the item without showing it."
+	},
+	"layout": {
+		"title": "Layout",
+		"fullWidth": "Full-width mode"
+	},
+	"list": {
+		"title": "List",
+		"edit": "Edit",
+		"deleted": "“{name}” has been deleted."
+	},
+	"form": {
+		"createTitle": "Create an item",
+		"editTitle": "Edit “{name}”",
+		"saved": "“{name}” has been saved.",
+		"touch": "Simulate a change by someone else"
+	},
+	"time": {
+		"title": "Event date and time",
+		"value": "Value exchanged with the API:"
+	},
+	"states": {
+		"title": "States",
+		"emptyTitle": "No items yet",
+		"emptyText": "Create the first one with the form."
+	},
+	"content": {
+		"title": "Content from the API",
+		"external": "Conventionist documentation",
+		"imageAlt": "Demo image",
+		"contacts": "{count, plural, one {# contact read (never cached)} other {# contacts read (never cached)}}"
+	},
+	"actions": {
+		"title": "Actions",
+		"write": "Go to the form",
+		"download": "Download a file"
+	},
+	"notify": {
+		"button": "Show a notification",
+		"info": "This is a notification."
+	},
+	"reauth": {
+		"button": "Sensitive action",
+		"done": "Sensitive action done."
+	},
+	"offline": {
+		"unguarded": "Try a write without a guard",
+		"writeSent": "Write sent."
+	}
+}

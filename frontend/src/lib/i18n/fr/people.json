@@ -1,0 +1,15 @@
+{
+	"email": "Adresse e-mail",
+	"emailInvalid": "Saisissez une adresse e-mail valide.",
+	"invite": "Envoyer l’invitation",
+	"invited": "Si l’adresse {email} est valable, une invitation vient de lui être envoyée.",
+	"since": "Depuis le {date}",
+	"remove": "Retirer",
+	"pendingTitle": "Invitations en attente",
+	"pendingEmpty": "Aucune invitation en attente.",
+	"expires": "Expire le {date}",
+	"revoke": "Annuler l’invitation",
+	"revokeTitle": "Annuler l’invitation de {email} ?",
+	"revokeText": "Le lien reçu par e-mail ne fonctionnera plus. Vous pourrez inviter cette personne de nouveau.",
+	"revoked": "L’invitation de {email} est annulée."
+}

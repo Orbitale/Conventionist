@@ -1,0 +1,162 @@
+# Matrice de droits des inscriptions PUBLIQUES et PAR
+# LIEN SIGNÉ (Registration, chantier C3b ; INS-01 à INS-04, INS-07, INS-10, SEC-17, SEC-25).
+# Format : README.md. Objets « @… » : ../matrix-drafts/WORLD-NEEDS-b.md.
+#
+# Opérations publiques : aucune session n'est exigée, mais un jeton de session invalide répond 401
+# partout (`@invalid_session`).
+#
+# Liens signés (SEC-17 : un jeton = UN objet et UN usage). Par défaut chaque acteur présente
+# @unknownLinkToken (jeton bien formé, inconnu) ; seuls changent :
+#   LINK_VALID    le bon jeton de l'objet visé ;
+#   LINK_OTHER    un jeton VALIDE mais d'un autre objet ou d'un autre usage ;
+#   LINK_EXPIRED  un jeton expiré ou révoqué du même objet.
+# Tout jeton refusé répond 400 `invalid_token`, réponse unique qui ne dit pas pourquoi
+# (App\Security\SignedLink\SignedLinks::resolve, socle C1) — aucune existence révélée.
+# Une réponse par lien ne contient jamais d'autre donnée du même e-mail, ni l'e-mail lui-même
+# (RegistrationByLink n'a pas de champ d'adresse).
+#
+# États (séance A de l'évènement A ; inscription par lien @registrationLinkA confirmée, inscription
+# à confirmer @registrationPendingA) :
+#   default               évènement et programme publiés, séance visible, sur inscription, ouverte, places libres
+#   registrations_closed  inscriptions de la séance fermées (PROG-06)
+#   session_full          jauge atteinte (les places de @registrationPendingA restent retenues)
+#   session_started       séance commencée
+#   session_hidden        séance masquée du public
+#   schedule_unpublished  programme dépublié (EVT-14)
+#   event_draft           évènement dépublié
+#   event_archived        évènement archivé
+resource: registration-public
+states: [default, registrations_closed, session_full, session_started, session_hidden, schedule_unpublished, event_draft, event_archived]
+
+x-cells:
+    bad_session: &bad_session ['@invalid_session']
+    others: &others ['@public', -LINK_VALID]
+    link_ok: &link_ok { 200: [LINK_VALID], 400: *others, 401: *bad_session }
+    link_conflict: &link_conflict { 409: [LINK_VALID], 400: *others, 401: *bad_session }
+    link_gone: &link_gone { 404: [LINK_VALID], 400: *others, 401: *bad_session }
+    public_404: &public_404 { 404: ['@public'], 401: *bad_session }
+    by_link: &by_link [purpose, sessionId, sessionTitle, eventName, eventSlug, startsAt, endsAt, timezone, locationFullName, name, partySize, companions, status, maxGroupSize, editable, seatsLeft]
+
+operations:
+    registerToSession:
+        fs: INS-01, INS-02, INS-03, INS-04, INS-11, SEC-25
+        request:
+            params: { id: '@sessionA' }
+            # `email` : obligatoire sans session, ignoré pour un compte connecté.
+            body: { name: Nouvelle Inscription, partySize: 1, companions: [], email: nouveau@matrix.test, locale: fr }
+        cells:
+            default:
+                201: ['@public', -PA_OWNER]
+                # Déjà inscrits (comptes) : 409 already_registered, renvoyé aux seuls comptes connectés (INS-04).
+                409: [PA_OWNER]
+                401: *bad_session
+            # À TRANCHER (Q-b07) : le contrat n'a aucun code 409 pour « inscriptions fermées » ni pour
+            # « séance commencée » sur cette opération ; INS-01 dit « sinon 404 ou refus ». 404 retenu.
+            registrations_closed: *public_404
+            session_full: { 409: ['@public'], 401: *bad_session }           # session_full (ou already_registered)
+            session_started: *public_404
+            session_hidden: *public_404
+            schedule_unpublished: *public_404
+            event_draft: *public_404
+            event_archived: *public_404
+        # Sans session : « confirmation envoyée », réponse identique que l'adresse soit connue ou non,
+        # jamais d'identifiant. `demoLink` n'existe pas hors démonstration (SEC-19).
+        fields: { '@anonymous': [outcome], '@authenticated': [outcome, registrationId] }
+
+    viewRegistrationByLink:
+        fs: INS-03, INS-07, SEC-13, SEC-17
+        request:
+            body: { token: '@unknownLinkToken' }
+            actors:
+                LINK_VALID: { body: { token: '@registrationManageToken' } }
+                LINK_OTHER: { body: { token: '@volunteerManageToken' } }       # lien d'une candidature
+                LINK_EXPIRED: { body: { token: '@registrationExpiredToken' } }
+        cells:
+            # Lisible par son porteur dans tous les états : « soi = porteur du lien de gestion » (annexe B),
+            # séance masquée « visible de ses inscrits » (PROG-06), évènement indisponible (SEC-25).
+            default: *link_ok
+            registrations_closed: *link_ok
+            session_full: *link_ok
+            session_started: *link_ok
+            session_hidden: *link_ok
+            schedule_unpublished: *link_ok
+            event_draft: *link_ok
+            event_archived: *link_ok
+        fields: *by_link
+
+    confirmRegistrationByLink:
+        fs: INS-03, CPT-08, SEC-14, SEC-17
+        request:
+            body: { token: '@unknownLinkToken' }
+            actors:
+                LINK_VALID: { body: { token: '@registrationConfirmToken' } }
+                LINK_OTHER: { body: { token: '@registrationManageToken' } }    # autre usage (gérer ≠ confirmer)
+                LINK_EXPIRED: { body: { token: '@registrationConfirmExpiredToken' } }
+        cells:
+            default: *link_ok
+            session_full: *link_ok                 # ses places sont retenues 15 minutes (INS-02)
+            # À TRANCHER (Q-b07) : confirmation quand l'inscription n'est plus possible. Écriture
+            # publique : SEC-25 exige évènement et programme publiés, séance visible (sinon 404).
+            registrations_closed: *link_gone
+            session_started: *link_gone
+            session_hidden: *link_gone
+            schedule_unpublished: *link_gone
+            event_draft: *link_gone
+            event_archived: *link_gone
+        fields: *by_link
+
+    updateRegistrationByLink:
+        fs: INS-07, SEC-17
+        request:
+            body: { token: '@unknownLinkToken', name: Inscription modifiée, partySize: 2, companions: [Camille] }
+            actors:
+                LINK_VALID: { body: { token: '@registrationManageToken', name: Inscription modifiée, partySize: 2, companions: [Camille] } }
+                LINK_OTHER: { body: { token: '@volunteerManageToken', name: Inscription modifiée, partySize: 2, companions: [Camille] } }
+                LINK_EXPIRED: { body: { token: '@registrationRevokedToken', name: Inscription modifiée, partySize: 2, companions: [Camille] } }
+        cells:
+            default: *link_ok
+            registrations_closed: *link_ok         # fermer conserve les inscrits ; modifiable jusqu'au début (INS-07)
+            session_full: *link_ok                 # effectif inchangé (2)
+            session_started: *link_conflict        # session_started
+            session_hidden: *link_ok
+            # À TRANCHER (Q-b08) : modifier ou annuler SA PROPRE inscription quand le programme ou
+            # l'évènement n'est plus public. Refus retenu (409, l'objet est connu de son porteur).
+            schedule_unpublished: *link_conflict
+            event_draft: *link_conflict
+            event_archived: *link_conflict
+        fields: *by_link
+
+    cancelRegistrationByLink:
+        fs: INS-07, SEC-17
+        request:
+            body: { token: '@unknownLinkToken' }
+            actors:
+                LINK_VALID: { body: { token: '@registrationManageToken' } }
+                LINK_OTHER: { body: { token: '@volunteerManageToken' } }
+                LINK_EXPIRED: { body: { token: '@registrationRevokedToken' } }
+        cells:
+            default: *link_ok
+            registrations_closed: *link_ok
+            session_full: *link_ok
+            session_started: *link_conflict        # session_started
+            session_hidden: *link_ok
+            schedule_unpublished: *link_conflict   # À TRANCHER (Q-b08)
+            event_draft: *link_conflict            # À TRANCHER (Q-b08)
+            event_archived: *link_conflict         # À TRANCHER (Q-b08)
+        # Après annulation le lien est révoqué (SEC-17) : la réponse est la dernière vue de l'objet.
+        fields: *by_link
+
+    recoverRegistrationLinks:
+        fs: INS-10, INS-04, SEC-29
+        request: { body: { email: link-valid@matrix.test, locale: fr } }
+        cells:
+            # Réponse identique que l'adresse soit connue ou non, dans tous les états.
+            default: &ack { 202: ['@public'], 401: *bad_session }
+            registrations_closed: *ack
+            session_full: *ack
+            session_started: *ack
+            session_hidden: *ack
+            schedule_unpublished: *ack
+            event_draft: *ack
+            event_archived: *ack
+        fields: [accepted]

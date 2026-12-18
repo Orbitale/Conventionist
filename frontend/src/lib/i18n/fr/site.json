@@ -1,0 +1,128 @@
+{
+	"home": {
+		"title": "Accueil",
+		"subtitle": "Évènements, programmes et inscriptions",
+		"upcoming": "Évènements à venir",
+		"past": "Évènements passés",
+		"finished": "Évènement terminé",
+		"empty": "Aucun évènement annoncé pour l’instant",
+		"emptyText": "Revenez bientôt : les prochains évènements s’afficheront ici.",
+		"more": "Afficher plus d’évènements",
+		"registered": "Déjà inscrit à une séance ?",
+		"recover": "Retrouver mes inscriptions"
+	},
+	"zone": {
+		"text": "Heures locales de l’évènement : {city} ({timeZone}).",
+		"differs": "Attention : votre appareil est à l’heure de {device}."
+	},
+	"nav": {
+		"label": "Rubriques de « {event} »",
+		"info": "Infos pratiques",
+		"schedule": "Programme",
+		"maps": "Plans",
+		"volunteer": "Devenir bénévole"
+	},
+	"event": {
+		"all": "Voir tous les évènements",
+		"back": "Retour à l’évènement",
+		"notFound": "Évènement introuvable",
+		"notFoundText": "Cet évènement n’existe pas ou n’est pas public.",
+		"finished": "Cet évènement est terminé.",
+		"seeSchedule": "Voir le programme",
+		"volunteer": "Devenir bénévole",
+		"practical": "Infos pratiques",
+		"dates": "Dates",
+		"hours": "Ouverture à {start} le premier jour, fin à {end} le dernier jour",
+		"venue": "Lieu",
+		"access": "Venir",
+		"accessibility": "Accessibilité",
+		"accessibilityMissing": "Non renseignée. Écrivez aux organisateurs pour toute question.",
+		"ticketing": "Billetterie",
+		"ticketingLink": "Ouvrir la billetterie",
+		"contact": "Contact",
+		"propose": "Proposer une activité"
+	},
+	"schedule": {
+		"title": "Programme",
+		"days": "Jours de l’évènement",
+		"today": "Aujourd’hui",
+		"live": "En direct",
+		"now": "En ce moment",
+		"next": "À suivre",
+		"emptyDay": "Aucune séance ce jour-là",
+		"count": "{count, plural, =0 {Aucune séance} one {1 séance} other {# séances}}",
+		"noMatch": "Aucune séance ne correspond",
+		"noMatchText": "Modifiez les filtres ou choisissez un autre jour.",
+		"unpublished": "Le programme n’est pas encore publié",
+		"unpublishedText": "Les organisateurs y travaillent. Revenez bientôt.",
+		"soon": "Programme à venir",
+		"otherDays": "Choisir un autre jour",
+		"excerpt": "Voir toutes les séances de ce jour ({count})"
+	},
+	"filters": {
+		"label": "Filtrer le programme",
+		"show": "Filtrer",
+		"hide": "Masquer les filtres",
+		"search": "Chercher une séance ou une personne",
+		"type": "Type d’activité",
+		"audience": "Public",
+		"location": "Lieu",
+		"available": "Avec des places disponibles"
+	},
+	"types": {
+		"role_playing_game": "Jeu de rôle",
+		"board_game": "Jeu de société",
+		"concert": "Concert",
+		"talk": "Conférence",
+		"workshop": "Atelier",
+		"other": "Autre"
+	},
+	"state": {
+		"seatsLeft": "{count, plural, =0 {Plus de place} one {1 place restante} other {# places restantes}}",
+		"open": "Inscriptions ouvertes",
+		"closed": "Inscriptions fermées",
+		"full": "Complet",
+		"free": "Entrée libre",
+		"cancelled": "Annulée",
+		"finished": "Terminée",
+		"ongoing": "Commencée"
+	},
+	"session": {
+		"with": "avec {hosts}",
+		"nextDay": "{range} le lendemain",
+		"hosts": "Animation",
+		"seats": "Places",
+		"map": "Où est-ce ?",
+		"notFound": "Séance introuvable",
+		"notFoundText": "Cette séance n’existe pas ou n’est plus au programme."
+	},
+	"location": {
+		"title": "Programme du lieu",
+		"wholePlace": "Concerne tout l’espace « {place} »",
+		"empty": "Aucune séance prévue ici",
+		"all": "Voir tout le programme"
+	},
+	"maps": {
+		"title": "Plans",
+		"choose": "Choisir un plan",
+		"help": "Choisissez un étage, une salle ou un stand pour voir son programme.",
+		"empty": "Aucun plan disponible",
+		"emptyText": "Les organisateurs n’ont pas encore publié de plan.",
+		"see": "Voir sur le plan"
+	},
+	"legal": {
+		"title": "Mentions légales",
+		"empty": "Mentions légales non renseignées",
+		"emptyText": "L’administration de ce site n’a pas encore rédigé ce texte."
+	},
+	"privacy": {
+		"title": "Politique de confidentialité",
+		"empty": "Politique de confidentialité non renseignée"
+	},
+	"contact": {
+		"title": "Contact",
+		"text": "Pour toute question sur ce site, écrivez à :",
+		"none": "Ce site n’a pas indiqué d’adresse de contact générale.",
+		"event": "Pour une question sur un évènement, utilisez le contact indiqué sur sa page."
+	}
+}

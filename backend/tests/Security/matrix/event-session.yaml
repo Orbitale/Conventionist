@@ -1,0 +1,157 @@
+# matrice de droits des séances (Schedule, chantier C3a) :
+# gestion par les gestionnaires, page « Ma séance » de l'animateur, « Mon programme ».
+# Nom de fichier : `session.yaml` est déjà pris par les sessions d'authentification (C1) → `event-session`.
+# Format : ../matrix/README.md. Objets « @… » : WORLD-NEEDS.md. Chaîne de propriété : séance → évènement (SEC-02).
+# Toutes les versions de référence valent 1.
+#
+# `@sessionA` : séance de l'activité A (animateurs validés : AN et CO_HOST), placée sur l'évènement A,
+# sur inscription, inscriptions OUVERTES, inscrit : PA_OWNER. `@sessionClosedA` : autre séance animée
+# par AN et CO_HOST, inscriptions FERMÉES. AN_OTHER anime une AUTRE séance du même évènement (ROL-01).
+# AN_PENDING (proposition non placée) et CO_HOST_PENDING (invité non accepté) n'animent aucune séance.
+resource: event-session
+states:
+    - default               # évènement A publié, programme publié, « les animateurs gèrent les inscriptions » = oui
+    - event_draft           # évènement A dépublié
+    - event_archived        # évènement A archivé : lecture seule (EVT-11) — À TRANCHER (Q-1) : écritures en 404
+    - host_management_off   # réglage EVT-05 « les animateurs gèrent les inscriptions de leurs séances » = non
+
+x-cells:
+    ok_200: &ok_200 { 200: [GE, SA], 404: ['@members', -GE, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    ok_201: &ok_201 { 201: [GE, SA], 404: ['@members', -GE, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    nobody: &nobody { 404: ['@authenticated'], 401: ['@unauthenticated'] }
+    # Gestionnaires seulement ; un animateur ne lit jamais la vue gestionnaire de sa séance (404).
+    read: &read { default: *ok_200, event_draft: *ok_200, event_archived: *ok_200, host_management_off: *ok_200 }
+    write: &write { default: *ok_200, event_draft: *ok_200, event_archived: *nobody, host_management_off: *ok_200 }
+    write_201: &write_201 { default: *ok_201, event_draft: *ok_201, event_archived: *nobody, host_management_off: *ok_201 }
+    own_list_cell: &own_list_cell { 200: ['@authenticated'], 401: ['@unauthenticated'] }
+    own_list: &own_list { default: *own_list_cell, event_draft: *own_list_cell, event_archived: *own_list_cell, host_management_off: *own_list_cell }
+    hosts_200: &hosts_200 { 200: [GE, SA, AN, CO_HOST], 404: ['@members', -GE, -AN, -CO_HOST, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    # SESSION_ATTENDEES_MANAGE : GE, SA ; animateurs validés seulement si le réglage EVT-05 est actif (PROP-10).
+    attendees_manage: &attendees_manage
+        default: *hosts_200
+        # À TRANCHER (Q-6) : animateur sur un évènement dépublié — 404 retenu (SEC-25 ne lui laisse que sa proposition).
+        event_draft: *ok_200
+        event_archived: *nobody
+        host_management_off: *ok_200
+
+    session_fields: &session [id, eventId, activityId, proposalId, timeSlotId, title, activityType, description, audience, hosts, startsAt, endsAt, locationId, locationFullName, access, registrationsOpen, capacity, maxGroupSize, attendeeMessage, visible, status, seatsTaken, registrationCount, version]
+    # Séance d'une activité de l'organisation tout juste placée : ni proposition, ni jauge, ni message.
+    new_session_fields: &new_session [id, eventId, activityId, timeSlotId, title, activityType, description, audience, hosts, startsAt, endsAt, locationId, locationFullName, access, registrationsOpen, maxGroupSize, visible, status, seatsTaken, registrationCount, version]
+    host_fields: &host_view [id, eventId, eventName, eventSlug, eventAvailable, title, startsAt, endsAt, timezone, locationId, locationFullName, access, registrationsOpen, capacity, seatsTaken, status, canManageAttendees, volunteerCount, slotEquipment, requiredEquipment, version]
+
+operations:
+    # ---- Gestionnaires (GE, SA) ----
+    listEventSessions:
+        fs: PROG-01, PROG-06, PROG-11, INS-08
+        request: { params: { id: '@eventA' } }
+        cells: *read
+        # `hosts` : noms affichés seulement (annexe B) ; aucune coordonnée d'animateur ni d'inscrit.
+        # La liste contient une séance annulée (`@sessionCancelledA`) : `cancellationReason` présent.
+        fields: ['member', 'member[].id', 'member[].eventId', 'member[].activityId', 'member[].proposalId', 'member[].timeSlotId', 'member[].title', 'member[].activityType', 'member[].description', 'member[].audience', 'member[].hosts', 'member[].startsAt', 'member[].endsAt', 'member[].locationId', 'member[].locationFullName', 'member[].access', 'member[].registrationsOpen', 'member[].capacity', 'member[].maxGroupSize', 'member[].attendeeMessage', 'member[].visible', 'member[].status', 'member[].seatsTaken', 'member[].registrationCount', 'member[].cancellationReason', 'member[].version']
+
+    getSession:
+        fs: PROG-06
+        request: { params: { id: '@sessionA' } }
+        # AN et CO_HOST (animateurs de cette séance) : 404 — leur lecture est getSessionForHost.
+        cells: *read
+        fields: *session
+
+    createOrganizationSession:
+        fs: PROG-05, PROG-R6, RT-02
+        # Sans `inviteHostEmail` (l'invitation d'un animateur suit ROL-04 : test ciblé).
+        request:
+            params: { id: '@timeSlotEmptyA' }
+            body: { name: Tournoi de l'organisation, type: board_game, description: '<p>Ouvert à tous</p>', audience: Tout public, hostDisplayName: L'équipe du festival }
+        cells: *write_201
+        fields: *new_session
+
+    placeOrganizationActivity:
+        fs: PROG-05, SEC-07
+        # Activité de l'organisation de l'évènement A. Activité d'un autre évènement : test ciblé SEC-07.
+        request: { params: { id: '@timeSlotEmptyA' }, body: { activityId: '@organizationActivityA' } }
+        cells: *write_201
+        fields: *new_session
+
+    updateSessionSettings:
+        fs: PROG-06, PROG-07
+        # Jauge et réglages : jamais l'animateur (PROP-10 : « il ne modifie ni la jauge ni les autres réglages »).
+        request:
+            params: { id: '@sessionA' }
+            body: { visible: true, access: registration, registrationsOpen: true, capacity: 12, maxGroupSize: 4, attendeeMessage: 'Rendez-vous à l''accueil', confirm: false, version: 1 }
+        cells: *write
+        fields: *session
+
+    moveSession:
+        fs: PROG-08, PROG-R5, SEC-07
+        request: { params: { id: '@sessionA' }, body: { timeSlotId: '@timeSlotEmptyA', linkedShifts: [], notify: false, version: 1 } }
+        cells: *write
+        fields: *session
+
+    cancelSession:
+        fs: PROG-09, PROG-R5
+        request: { params: { id: '@sessionA' }, body: { reason: 'Animateur indisponible', deleteSlot: false, version: 1 } }
+        cells: *write
+        # Séance annulée : plus de `timeSlotId`, `cancellationReason` présent.
+        fields: [id, eventId, activityId, proposalId, title, activityType, description, audience, hosts, startsAt, endsAt, locationId, locationFullName, access, registrationsOpen, capacity, maxGroupSize, attendeeMessage, visible, status, seatsTaken, registrationCount, cancellationReason, version]
+
+    openSessionRegistrations:
+        fs: PROG-06, PROP-10, EVT-05
+        request: { params: { id: '@sessionClosedA' }, body: { version: 1 } }
+        # AN_OTHER (autre séance du même évènement), AN_PENDING, CO_HOST_PENDING, PA_OWNER : 404.
+        cells: *attendees_manage
+        # Sortie `SessionForHost` pour tous, gestionnaire compris : l'animateur y a droit (SEC-05).
+        fields: *host_view
+
+    closeSessionRegistrations:
+        fs: PROG-06, PROP-10, EVT-05
+        request: { params: { id: '@sessionA' }, body: { version: 1 } }
+        cells: *attendees_manage
+        fields: *host_view
+
+    exportEventSchedule:
+        fs: PROG-11, SEC-08
+        request: { params: { id: '@eventA' } }
+        # Flux text/csv (OUTILLAGE O-1 : l'exécuteur ne lit pas un corps non JSON). Contenu et neutralisation
+        # des formules (SEC-08) : test ciblé. Aucune coordonnée dans cet export (programme seulement).
+        cells: *read
+
+    openRegistrationsForSessions:
+        fs: PROG-06, SEC-07
+        # Séances d'un autre évènement dans la sélection : test ciblé SEC-07 (ignorées ou refusées, jamais modifiées).
+        request: { params: { id: '@eventA' }, body: { sessionIds: ['@sessionClosedA'] } }
+        cells: *write
+        fields: [updated]
+
+    getSessionChangeImpact:
+        fs: PROG-04, PROG-08, PROG-09
+        request: { params: { id: '@sessionA' } }
+        cells: *read
+        # Compteurs et créneaux bénévoles liés : aucun nom d'inscrit ni de bénévole.
+        fields: [registrationCount, attendeeCount, linkedShifts, 'linkedShifts[].shiftId', 'linkedShifts[].postName', 'linkedShifts[].startsAt', 'linkedShifts[].endsAt', 'linkedShifts[].assignedCount']
+
+    # ---- Compte connecté : ses propres objets ----
+    listMySchedule:
+        fs: PUB-08, SEC-03, SEC-25
+        # Filtrée à la source : inscriptions, séances animées et créneaux bénévoles DU compte (liste vide sinon).
+        cells: *own_list
+        fields: ['member', 'member[].kind', 'member[].id', 'member[].eventId', 'member[].eventName', 'member[].title', 'member[].startsAt', 'member[].endsAt', 'member[].status', 'member[].timezone', 'member[].locationFullName']
+
+    listMySessions:
+        fs: PROP-01, PROP-09, SEC-03
+        # Filtrée à la source : séances dont le compte est animateur validé (AN, CO_HOST, AN_OTHER) ; vide pour les autres.
+        cells: *own_list
+        # « Ma séance » : places prises / jauge et nombre de bénévoles — jamais d'identité d'inscrit ou de bénévole.
+        fields: ['member', 'member[].id', 'member[].eventId', 'member[].eventName', 'member[].eventSlug', 'member[].eventAvailable', 'member[].title', 'member[].startsAt', 'member[].endsAt', 'member[].timezone', 'member[].locationId', 'member[].locationFullName', 'member[].access', 'member[].registrationsOpen', 'member[].capacity', 'member[].seatsTaken', 'member[].status', 'member[].canManageAttendees', 'member[].volunteerCount', 'member[].slotEquipment', 'member[].requiredEquipment', 'member[].version']
+
+    getSessionForHost:
+        fs: PROP-09, ROL-01, SEC-25
+        request: { params: { id: '@sessionA' } }
+        cells:
+            # Animateurs validés de CETTE séance, GE de son évènement, SA.
+            default: *hosts_200
+            # À TRANCHER (Q-6) : « Ma séance » sur un évènement dépublié ou archivé — SEC-25 ne cite que
+            # « inscription, candidature, proposition » parmi les objets propres encore lisibles. 404 retenu pour AN et CO_HOST.
+            event_draft: *ok_200
+            event_archived: *ok_200
+            host_management_off: *hosts_200
+        fields: *host_view

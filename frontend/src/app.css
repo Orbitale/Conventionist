@@ -1,0 +1,61 @@
+/* Compléments globaux à Carbon (docs/FUNCTIONAL-SPECS.md A11Y-01, A11Y-07). */
+
+/* Le lien d'évitement de Carbon passe au-dessus de l'en-tête quand il reçoit le focus. */
+.bx--skip-to-content:focus {
+	z-index: 9999;
+}
+
+/* Cibles d'au moins 24 × 24 px (WCAG 2.5.8) pour les liens isolés dans une cellule ou une liste. */
+td > a,
+td > button {
+	display: inline-block;
+	min-width: 1.5rem;
+	min-height: 1.5rem;
+}
+
+/* Respect de « réduire les animations ». */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* Réagencement à 320 px : aucun mot long ne force un défilement horizontal. */
+body {
+	overflow-wrap: break-word;
+}
+
+/* Cible du lien d'évitement : elle reçoit le focus par programme, sans anneau autour de la page. */
+#main-content:focus {
+	outline: none;
+}
+
+/*
+ * Écran étroit : une infobulle en portail de Carbon (boutons de l'en-tête) peut dépasser du bord
+ * droit ; sans cette règle, la page s'élargit, l'ancre bouge, l'infobulle se repositionne… en
+ * boucle (l'en-tête tremble). Les contenus larges défilent dans leur propre zone (FS P-7).
+ */
+html,
+body {
+	overflow-x: clip;
+}
+
+/*
+ * En-tête sur petit écran : le bouton de menu et les actions gardent leur taille de cible (48 px) ;
+ * c'est le nom du site qui cède la place.
+ */
+.bx--header__menu-trigger,
+.bx--header__global {
+	flex-shrink: 0;
+}
+.bx--header__name {
+	flex-shrink: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+}

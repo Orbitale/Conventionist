@@ -1,0 +1,87 @@
+# Matrice de droits — comptes (chantier C1). Format : README.md de ce dossier.
+resource: account
+states: [default]
+
+operations:
+    register:
+        fs: CPT-01
+        request: { body: { displayName: Nouvelle Personne, email: nouvelle@matrix.test, password: '@password' } }
+        cells: { default: { 202: ['@public'], 401: ['@invalid_session'] } }
+    verifyEmail:
+        fs: CPT-01
+        request: { body: { token: '@verifyToken', password: '@verifyPassword' } }
+        cells: { default: { 204: ['@public'], 401: ['@invalid_session'] } }
+    resendVerification:
+        fs: CPT-01
+        request: { body: { email: unverified@matrix.test } }
+        cells: { default: { 202: ['@public'], 401: ['@invalid_session'] } }
+    forgotPassword:
+        fs: CPT-03
+        request: { body: { email: pa-other@matrix.test } }
+        cells: { default: { 202: ['@public'], 401: ['@invalid_session'] } }
+    resetPassword:
+        fs: CPT-03
+        request: { body: { token: '@resetToken', password: 'Nouvelle-Phrase-Secrete-73' } }
+        cells: { default: { 204: ['@public'], 401: ['@invalid_session'] } }
+    acceptAccountInvitation:
+        fs: INST-04
+        request: { body: { token: '@accountInvitationToken', password: 'Nouvelle-Phrase-Secrete-73' } }
+        cells: { default: { 204: ['@public'], 401: ['@invalid_session'] } }
+    confirmEmailChange:
+        fs: CPT-04
+        request: { body: { token: '@emailChangeConfirmToken' } }
+        cells: { default: { 204: ['@public'], 401: ['@invalid_session'] } }
+    cancelEmailChange:
+        fs: CPT-04
+        request: { body: { token: '@emailChangeCancelToken' } }
+        cells: { default: { 204: ['@public'], 401: ['@invalid_session'] } }
+    blockEmails:
+        fs: SEC-29
+        request: { body: { token: '@unsubscribeToken' } }
+        cells: { default: { 204: ['@public'], 401: ['@invalid_session'] } }
+
+    getMe:
+        fs: CPT-04
+        cells: { default: { 200: ['@authenticated'], 401: ['@unauthenticated'] } }
+        fields: &me [id, ownEmail, displayName, locale, roles, totpEnabled, totpSetupRequired, demoLocked, recentAuthUntil, version, superAdmin, canCreateVenue, canCreateEvent, managesVenue, managesEvent, leadsTeam]
+    updateMe:
+        fs: CPT-04
+        request: { body: { displayName: Nom Modifié, locale: en, version: 1 } }
+        cells: { default: { 200: ['@authenticated'], 401: ['@unauthenticated'] } }
+        fields: *me
+    changeMyEmail:
+        fs: CPT-04
+        request: { body: { email: autre-adresse@matrix.test } }
+        cells: { default: { 202: ['@authenticated'], 401: ['@unauthenticated'] } }
+    changeMyPassword:
+        fs: CPT-04
+        request: { body: { password: 'Nouvelle-Phrase-Secrete-73' } }
+        cells: { default: { 204: ['@authenticated'], 401: ['@unauthenticated'] } }
+    deleteMyAccount:
+        fs: CPT-06
+        # 409 : dernier gestionnaire d'un évènement, seul responsable d'une équipe, seul animateur
+        # d'une séance à venir (`has_dependents`).
+        cells:
+            default:
+                204: ['@authenticated', -GE, -GE_OTHER, -GE_OTHER_VENUE, -RE_OTHER, -AN_OTHER]
+                409: [GE, GE_OTHER, GE_OTHER_VENUE, RE_OTHER, AN_OTHER]
+                401: ['@unauthenticated']
+    exportMyData:
+        fs: CPT-06
+        cells: { default: { 200: ['@authenticated'], 401: ['@unauthenticated'] } }
+        fields: ['data.*']
+
+    setupTotp:
+        fs: CPT-10
+        # SA a déjà un second facteur actif : conflit.
+        cells: { default: { 200: ['@members', SA_NO_TOTP], 409: [SA], 401: ['@unauthenticated'] } }
+        fields: [secret, uri, recoveryCodes]
+    enableTotp:
+        fs: CPT-10
+        # Aucune configuration en cours dans le monde de référence : le code est refusé (422) ; SA : déjà actif.
+        request: { body: { code: '000000' } }
+        cells: { default: { 422: ['@members', SA_NO_TOTP], 409: [SA], 401: ['@unauthenticated'] } }
+    disableTotp:
+        fs: CPT-10, SEC-11
+        # Sans second facteur, la désactivation est sans effet ; un super-administrateur ne peut pas le retirer.
+        cells: { default: { 204: ['@members'], 409: [SA, SA_NO_TOTP], 401: ['@unauthenticated'] } }

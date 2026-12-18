@@ -1,0 +1,26 @@
+{
+	"appName": "Conventionist",
+	"skipToContent": "Aller au contenu",
+	"zones": {
+		"site": "Site public",
+		"account": "Mon espace",
+		"manage": "Organisation"
+	},
+	"placeholder": {
+		"site": "Accueil provisoire du site public",
+		"account": "Accueil provisoire de « Mon espace »"
+	},
+	"instance": {
+		"loading": "Chargement des informations de l’instance…",
+		"name": "Instance",
+		"version": "Version de l’API",
+		"locales": "Langues",
+		"demo": "Démonstration",
+		"yes": "oui",
+		"no": "non"
+	},
+	"demo": {
+		"title": "Démonstration.",
+		"text": "Les données de ce site sont fictives et réinitialisées chaque jour."
+	}
+}

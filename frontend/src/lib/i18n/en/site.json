@@ -1,0 +1,128 @@
+{
+	"home": {
+		"title": "Home",
+		"subtitle": "Events, schedules and registrations",
+		"upcoming": "Upcoming events",
+		"past": "Past events",
+		"finished": "This event is over",
+		"empty": "No event announced yet",
+		"emptyText": "Come back soon: upcoming events will be shown here.",
+		"more": "Show more events",
+		"registered": "Already registered for a session?",
+		"recover": "Find my registrations"
+	},
+	"zone": {
+		"text": "Times are local to the event: {city} ({timeZone}).",
+		"differs": "Note: your device is set to {device} time."
+	},
+	"nav": {
+		"label": "Sections of “{event}”",
+		"info": "Practical info",
+		"schedule": "Schedule",
+		"maps": "Maps",
+		"volunteer": "Volunteer"
+	},
+	"event": {
+		"all": "See all events",
+		"back": "Back to the event",
+		"notFound": "Event not found",
+		"notFoundText": "This event does not exist or is not public.",
+		"finished": "This event is over.",
+		"seeSchedule": "See the schedule",
+		"volunteer": "Become a volunteer",
+		"practical": "Practical info",
+		"dates": "Dates",
+		"hours": "Opens at {start} on the first day, ends at {end} on the last day",
+		"venue": "Venue",
+		"access": "Getting there",
+		"accessibility": "Accessibility",
+		"accessibilityMissing": "Not provided. Write to the organisers with any question.",
+		"ticketing": "Tickets",
+		"ticketingLink": "Open the ticket shop",
+		"contact": "Contact",
+		"propose": "Suggest an activity"
+	},
+	"schedule": {
+		"title": "Schedule",
+		"days": "Event days",
+		"today": "Today",
+		"live": "Live",
+		"now": "Happening now",
+		"next": "Up next",
+		"emptyDay": "No session on this day",
+		"count": "{count, plural, =0 {No session} one {1 session} other {# sessions}}",
+		"noMatch": "No matching session",
+		"noMatchText": "Change the filters or pick another day.",
+		"unpublished": "The schedule is not published yet",
+		"unpublishedText": "The organisers are working on it. Come back soon.",
+		"soon": "Schedule coming soon",
+		"otherDays": "Choose another day",
+		"excerpt": "See all sessions that day ({count})"
+	},
+	"filters": {
+		"label": "Filter the schedule",
+		"show": "Filter",
+		"hide": "Hide filters",
+		"search": "Search for a session or a person",
+		"type": "Activity type",
+		"audience": "Audience",
+		"location": "Place",
+		"available": "With seats available"
+	},
+	"types": {
+		"role_playing_game": "Role-playing game",
+		"board_game": "Board game",
+		"concert": "Concert",
+		"talk": "Talk",
+		"workshop": "Workshop",
+		"other": "Other"
+	},
+	"state": {
+		"seatsLeft": "{count, plural, =0 {No seat left} one {1 seat left} other {# seats left}}",
+		"open": "Registration open",
+		"closed": "Registration closed",
+		"full": "Full",
+		"free": "Free entry",
+		"cancelled": "Cancelled",
+		"finished": "Over",
+		"ongoing": "Started"
+	},
+	"session": {
+		"with": "with {hosts}",
+		"nextDay": "{range} the next day",
+		"hosts": "Hosted by",
+		"seats": "Seats",
+		"map": "Where is it?",
+		"notFound": "Session not found",
+		"notFoundText": "This session does not exist or is no longer on the schedule."
+	},
+	"location": {
+		"title": "Schedule of this place",
+		"wholePlace": "Takes place in the whole “{place}” area",
+		"empty": "No session planned here",
+		"all": "See the full schedule"
+	},
+	"maps": {
+		"title": "Maps",
+		"choose": "Choose a map",
+		"help": "Choose a floor, a room or a booth to see its schedule.",
+		"empty": "No map available",
+		"emptyText": "The organisers have not published any map yet.",
+		"see": "See on the map"
+	},
+	"legal": {
+		"title": "Legal notice",
+		"empty": "No legal notice provided",
+		"emptyText": "The administrators of this site have not written this text yet."
+	},
+	"privacy": {
+		"title": "Privacy policy",
+		"empty": "No privacy policy provided"
+	},
+	"contact": {
+		"title": "Contact",
+		"text": "For any question about this site, write to:",
+		"none": "This site has not provided a general contact address.",
+		"event": "For a question about an event, use the contact shown on its page."
+	}
+}

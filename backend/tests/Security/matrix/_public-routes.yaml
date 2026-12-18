@@ -1,0 +1,10 @@
+# Liste FERMÉE des routes qui ne sont pas des opérations d'API de l'application et qui n'ont donc
+# pas de ligne dans la matrice (docs/SECURITY.md §3). Clé : nom de route (motif `*` admis) ;
+# valeur : la justification. Une route du routeur absente d'ici ET de la matrice fait échouer
+# `make test-matrix` ; une entrée d'ici sans route aussi.
+routes:
+    api_doc: "Document OpenAPI : décrit des opérations, n'expose aucune donnée ; désactivé en production (SEC-18)."
+    api_entrypoint: "Point d'entrée Hydra : liste de liens, aucune donnée ; désactivé en production (SEC-18)."
+    api_jsonld_context: "Contextes JSON-LD : noms de champs seulement, déjà publics dans le client."
+    "_api_errors*": "Ressource d'erreur d'API Platform : description générique d'un code d'erreur."
+    "_api_validation_errors*": "Ressource d'erreur de validation d'API Platform : description générique."

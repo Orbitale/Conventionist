@@ -1,0 +1,68 @@
+# Transactional e-mails for registrations (C3b). Plain text.
+# Account: %instance% (always), %session%, %event%, %when% (event time zone), %location%, %reason%
+# ("—" if none). "_link" keys: address without an account, %session% and %event% only (SEC-29).
+confirm_registration_link:
+    subject: 'Confirm your registration: %session% — %event%'
+    body: 'Hello, a registration for the session "%session%" at %event% was requested with this address. Your seats are held for 15 minutes: open this link, then confirm. After that, the link still works for 24 hours if seats remain. If you did not make this request, ignore this message.'
+    action: 'Review and confirm my registration:'
+
+registration_confirmed:
+    subject: 'Registration confirmed: %session% — %event%'
+    body: 'Hello, your registration for the session "%session%" at %event% is confirmed. Time: %when% (event time). Location: %location%. You can change or cancel it until the session starts.'
+    action: 'My registrations:'
+
+registration_confirmed_link:
+    subject: 'Registration confirmed: %session% — %event%'
+    body: 'Hello, your registration for the session "%session%" at %event% is confirmed. Keep this message: its link lets you view, change or cancel your registration until the session starts. Do not share it.'
+    action: 'Manage my registration:'
+
+already_registered:
+    subject: 'You are already registered: %session% — %event%'
+    body: 'Hello, a new registration for the session "%session%" at %event% was requested with your address, but your account is already registered. Time: %when% (event time). Nothing has changed.'
+    action: 'View or change my registration:'
+
+already_registered_link:
+    subject: 'You are already registered: %session% — %event%'
+    body: 'Hello, a new registration for the session "%session%" at %event% was requested with this address, which is already registered. Nothing has changed. This new link replaces the previous one.'
+    action: 'Manage my registration:'
+
+registration_limit_link:
+    subject: 'Registration not possible: %session% — %event%'
+    body: 'Hello, a registration for the session "%session%" at %event% was requested with this address, but it already has too many seats at the same time or too many registrations for this event. Cancel or reduce another registration, then try again.'
+
+manage_link:
+    subject: 'Your management link: %session% — %event%'
+    body: 'Hello, here is a new link to manage your registration for the session "%session%" at %event%. It replaces the previous one. Do not share it.'
+    action: 'Manage my registration:'
+
+find_in_account:
+    subject: 'Find your registrations — %event%'
+    body: 'Hello, your registrations for %event% belong to your account: sign in to find them.'
+    action: 'My registrations:'
+
+registration_cancelled:
+    subject: 'Registration cancelled: %session% — %event%'
+    body: 'Hello, your registration for the session "%session%" at %event%, planned on %when% (event time), was cancelled by the organisers. Reason: %reason%'
+    action: 'My registrations:'
+
+registration_cancelled_link:
+    subject: 'Registration cancelled: %session% — %event%'
+    body: 'Hello, your registration for the session "%session%" at %event% was cancelled by the organisers.'
+
+session_moved:
+    subject: 'Session moved: %session% — %event%'
+    body: 'Hello, the session "%session%" at %event%, for which you are registered, has been moved. New time: %when% (event time). Location: %location%. Reason: %reason%'
+    action: 'My registrations:'
+
+session_moved_link:
+    subject: 'Session moved: %session% — %event%'
+    body: 'Hello, the session "%session%" at %event%, for which you are registered, has a new time or location. Check the schedule, or the management link you received when you registered.'
+
+session_cancelled:
+    subject: 'Session cancelled: %session% — %event%'
+    body: 'Hello, the session "%session%" at %event%, for which you were registered, planned on %when% (event time), has been cancelled. Reason: %reason%'
+    action: 'My registrations:'
+
+session_cancelled_link:
+    subject: 'Session cancelled: %session% — %event%'
+    body: 'Hello, the session "%session%" at %event%, for which you were registered, has been cancelled.'

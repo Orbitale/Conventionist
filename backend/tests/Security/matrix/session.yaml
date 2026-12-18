@@ -1,0 +1,36 @@
+# Matrice de droits — sessions (chantier C1). Format : README.md de ce dossier.
+resource: session
+states: [default]
+
+operations:
+    login:
+        fs: CPT-02
+        request: { body: { email: pa-other@matrix.test, password: '@password' } }
+        # Déjà connecté : conflit. Sans session valide : connexion.
+        cells: { default: { 200: ['@anonymous'], 409: ['@authenticated'], 401: ['@invalid_session'] } }
+        fields: [token, expiresAt, userId]
+    logout:
+        fs: CPT-02
+        cells: { default: { 204: ['@authenticated'], 401: ['@unauthenticated'] } }
+    reauthenticate:
+        fs: SEC-24
+        request:
+            body: { password: '@password' }
+            actors: { SA: { body: { password: '@password', totpCode: '@totpCode' } } }
+        cells: { default: { 204: ['@authenticated'], 401: ['@unauthenticated'] } }
+    revokeSessionByFingerprint:
+        fs: SEC-15
+        request: { body: { tokenHash: '@spareSessionFingerprint' } }
+        cells: { default: { 204: ['@public'], 401: ['@invalid_session'] } }
+    listMyAuthSessions:
+        fs: CPT-05
+        cells: { default: { 200: ['@authenticated'], 401: ['@unauthenticated'] } }
+        fields: ['member[].id', 'member[].transport', 'member[].device', 'member[].createdAt', 'member[].lastActiveAt', 'member[].expiresAt', 'member[].current', member]
+    revokeMyAuthSession:
+        fs: CPT-05
+        # La session d'un autre compte est introuvable (SEC-03).
+        request: { params: { id: '@spareSessionOfUSER' } }
+        cells: { default: { 204: [USER], 404: ['@authenticated', -USER], 401: ['@unauthenticated'] } }
+    revokeMyOtherAuthSessions:
+        fs: CPT-05
+        cells: { default: { 204: ['@authenticated'], 401: ['@unauthenticated'] } }

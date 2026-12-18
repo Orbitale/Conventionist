@@ -1,0 +1,1633 @@
+{
+	"$comment": "Activities (ADM-010, BR-024, BR-036, BR-037, OQ-008), scheduled activities (ADM-012..014, BR-009..BR-011, BR-013, BR-014, OQ-001, OQ-014) and attendees (OQ-009). Slot 28b98eb2 holds jeuCreated (5d079782, created), jeuPending (449c8f33, pending_review) and visitorPending (6a6ab381, pending_review); slot 1d508edc holds the accepted f166e2cf (1 attendee: visitor); 27b0dc33 is rejected.",
+	"scenarios": [
+		{
+			"name": "list_activities is scoped to the activities the user created",
+			"rules": ["QUIRKS-1 Q-14", "BR-023", "ADM-010", "LEGACY-ActivityCrudControllerTest"],
+			"steps": [
+				{
+					"user": "admin",
+					"command": "list_activities",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 3,
+							"items": [
+								{
+									"name": "Activité de jeu"
+								},
+								{
+									"name": "Concert"
+								},
+								{
+									"name": "Visitor activity"
+								}
+							]
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "list_activities",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 2,
+							"items": [
+								{
+									"name": "Activité de jeu",
+									"creator_ids": ["1042e551-2d75-4ff4-bdfa-4f3046041d36"],
+									"creators": [
+										{
+											"id": "1042e551-2d75-4ff4-bdfa-4f3046041d36",
+											"name": "visitor (visitor@test.localhost)"
+										}
+									]
+								},
+								{
+									"name": "Visitor activity"
+								}
+							]
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "list_activities",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 0
+						}
+					}
+				},
+				{
+					"user": "admin",
+					"command": "list_activities",
+					"params": {
+						"sort": "max_number_of_participants",
+						"direction": "desc",
+						"perPage": 1
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"items": [
+								{
+									"name": "Concert",
+									"max_number_of_participants": 180
+								}
+							]
+						}
+					}
+				},
+				{
+					"user": "admin",
+					"command": "list_activities",
+					"params": {
+						"search": "VISITOR"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 1
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "create_activity adds a non-admin author to the creators",
+			"rules": ["BR-024", "BR-003", "BR-037", "BR-004", "LEGACY-ActivityCrudControllerTest"],
+			"steps": [
+				{
+					"user": "admin",
+					"command": "create_activity",
+					"params": {
+						"payload": {
+							"name": "New Activity",
+							"description": "",
+							"max_number_of_participants": null,
+							"needed_equipment": {
+								"dice": 6
+							},
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"id": "$id",
+							"name": "New Activity",
+							"description": "",
+							"max_number_of_participants": null,
+							"needed_equipment": {
+								"dice": 6
+							},
+							"creator_ids": [],
+							"creators": [],
+							"created_at": "2026-01-15T10:30:00",
+							"updated_at": "2026-01-15T10:30:00"
+						}
+					}
+				},
+				{
+					"name": "visitorActivity",
+					"user": "visitor",
+					"command": "create_activity",
+					"params": {
+						"payload": {
+							"name": "New Activity",
+							"description": " Fun ",
+							"max_number_of_participants": 4,
+							"needed_equipment": {},
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"description": "Fun",
+							"max_number_of_participants": 4,
+							"creator_ids": ["1042e551-2d75-4ff4-bdfa-4f3046041d36"],
+							"creators": [
+								{
+									"id": "1042e551-2d75-4ff4-bdfa-4f3046041d36"
+								}
+							]
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "list_activities",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 3
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "list_my_activities",
+					"expect": {
+						"ok": true,
+						"match": {
+							"$length": 3
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "create_activity validates the payload",
+			"rules": ["BR-002", "BR-037", "COMMANDS-5.1"],
+			"steps": [
+				{
+					"command": "create_activity",
+					"params": {
+						"payload": {
+							"name": "",
+							"description": "",
+							"max_number_of_participants": null,
+							"needed_equipment": {},
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{
+									"field": "name",
+									"message": "validators.name_blank"
+								}
+							]
+						}
+					}
+				},
+				{
+					"command": "create_activity",
+					"params": {
+						"payload": {
+							"name": "A",
+							"description": "",
+							"max_number_of_participants": -3,
+							"needed_equipment": {
+								"x": 1.5
+							},
+							"creator_ids": ["00000000-0000-4000-8000-00000000beef"]
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": {
+								"$unordered": [
+									{
+										"field": "max_number_of_participants",
+										"message": "validators.integer_invalid"
+									},
+									{
+										"field": "needed_equipment",
+										"message": "validators.equipment_invalid"
+									},
+									{
+										"field": "creator_ids",
+										"message": "validators.user_not_found"
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"command": "create_activity",
+					"params": {
+						"payload": {
+							"name": "A",
+							"needed_equipment": "dice"
+						}
+					},
+					"expect": {
+						"error": "invalid_params"
+					}
+				},
+				{
+					"command": "list_activities",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 3
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "get and update activities enforce ownership",
+			"rules": ["BR-023", "OQ-002", "OQ-007", "LEGACY-ActivityCrudControllerTest"],
+			"steps": [
+				{
+					"user": "visitor",
+					"command": "get_activity",
+					"params": {
+						"activityId": "5b555f8d-3fbd-4ba4-97c1-dd673b5109d6"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"name": "Activité de jeu",
+							"max_number_of_participants": 5,
+							"needed_equipment": {},
+							"creators": [
+								{
+									"id": "1042e551-2d75-4ff4-bdfa-4f3046041d36"
+								}
+							]
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "get_activity",
+					"params": {
+						"activityId": "d5ca41b2-72ac-4b48-b999-4689bee45d5f"
+					},
+					"expect": {
+						"error": "forbidden"
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "get_activity",
+					"params": {
+						"activityId": "00000000-0000-4000-8000-00000000dead"
+					},
+					"expect": {
+						"error": "not_found"
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "update_activity",
+					"params": {
+						"activityId": "5b555f8d-3fbd-4ba4-97c1-dd673b5109d6",
+						"payload": {
+							"name": "Activité de jeu édité",
+							"description": "",
+							"max_number_of_participants": 6,
+							"needed_equipment": {
+								"dés": 2
+							},
+							"creator_ids": ["071cca41-faf6-4e7a-bc0f-a9d07d9bdb0e"]
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"name": "Activité de jeu édité",
+							"max_number_of_participants": 6,
+							"needed_equipment": {
+								"dés": 2
+							},
+							"creator_ids": {
+								"$unordered": [
+									"071cca41-faf6-4e7a-bc0f-a9d07d9bdb0e",
+									"1042e551-2d75-4ff4-bdfa-4f3046041d36"
+								]
+							}
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "list_my_activities",
+					"expect": {
+						"ok": true,
+						"match": [
+							{
+								"id": "5b555f8d-3fbd-4ba4-97c1-dd673b5109d6",
+								"name": "Activité de jeu édité"
+							}
+						]
+					}
+				},
+				{
+					"user": "ash",
+					"command": "update_activity",
+					"params": {
+						"activityId": "d5ca41b2-72ac-4b48-b999-4689bee45d5f",
+						"payload": {
+							"name": "Mine",
+							"description": "",
+							"max_number_of_participants": null,
+							"needed_equipment": {},
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"error": "forbidden"
+					}
+				},
+				{
+					"user": "admin",
+					"command": "update_activity",
+					"params": {
+						"activityId": "d5ca41b2-72ac-4b48-b999-4689bee45d5f",
+						"payload": {
+							"name": "",
+							"description": "",
+							"max_number_of_participants": null,
+							"needed_equipment": {},
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{
+									"field": "name",
+									"message": "validators.name_blank"
+								}
+							]
+						}
+					}
+				},
+				{
+					"user": "admin",
+					"command": "update_activity",
+					"params": {
+						"activityId": "00000000-0000-4000-8000-00000000dead",
+						"payload": {
+							"name": "X",
+							"description": "",
+							"max_number_of_participants": null,
+							"needed_equipment": {},
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"error": "not_found"
+					}
+				}
+			]
+		},
+		{
+			"name": "delete_activity refuses scheduled activities",
+			"rules": ["OQ-008", "BR-054", "OQ-016"],
+			"steps": [
+				{
+					"command": "delete_activity",
+					"params": {
+						"activityId": "d5ca41b2-72ac-4b48-b999-4689bee45d5f"
+					},
+					"expect": {
+						"error": "conflict",
+						"match": {
+							"message": "errors.delete_has_dependents"
+						}
+					}
+				},
+				{
+					"name": "activity",
+					"user": "visitor",
+					"command": "create_activity",
+					"params": {
+						"payload": {
+							"name": "Tmp",
+							"description": "",
+							"max_number_of_participants": null,
+							"needed_equipment": {},
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"ok": true
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "delete_activity",
+					"params": {
+						"activityId": "$ref:activity.id"
+					},
+					"expect": {
+						"error": "forbidden"
+					}
+				},
+				{
+					"command": "delete_activity",
+					"params": {
+						"activityId": "$ref:activity.id"
+					},
+					"expect": {
+						"ok": true,
+						"match": null
+					}
+				},
+				{
+					"command": "get_activity",
+					"params": {
+						"activityId": "$ref:activity.id"
+					},
+					"expect": {
+						"error": "not_found"
+					}
+				},
+				{
+					"command": "delete_activity",
+					"params": {
+						"activityId": "$ref:activity.id"
+					},
+					"expect": {
+						"error": "not_found"
+					}
+				}
+			]
+		},
+		{
+			"name": "list_my_activities returns the activities the user created",
+			"rules": ["BR-036"],
+			"steps": [
+				{
+					"user": "visitor",
+					"command": "list_my_activities",
+					"expect": {
+						"ok": true,
+						"match": [
+							{
+								"id": "5b555f8d-3fbd-4ba4-97c1-dd673b5109d6",
+								"name": "Activité de jeu"
+							},
+							{
+								"id": "6d443a40-6c42-4ced-bb1c-a285e415a768",
+								"name": "Visitor activity"
+							}
+						]
+					}
+				},
+				{
+					"user": "ash",
+					"command": "list_my_activities",
+					"expect": {
+						"ok": true,
+						"match": []
+					}
+				},
+				{
+					"user": "admin",
+					"command": "list_my_activities",
+					"expect": {
+						"ok": true,
+						"match": []
+					}
+				}
+			]
+		},
+		{
+			"name": "list_scheduled_activities shows submitted schedules and those of owned events",
+			"rules": ["ADM-012", "BR-023", "LEGACY-ScheduledActivityCrudControllerTest"],
+			"steps": [
+				{
+					"user": "admin",
+					"command": "list_scheduled_activities",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 8
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "list_scheduled_activities",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 4,
+							"items": {
+								"$unordered": [
+									{
+										"id": "6a6ab381-d2ab-4d54-9c70-c4beb58b5dce"
+									},
+									{
+										"id": "27b0dc33-d685-45db-aad6-4162f8bccc94"
+									},
+									{
+										"id": "f166e2cf-0f87-4aff-90d8-1a7466480238"
+									},
+									{
+										"id": "e0c60354-7a9f-4a5a-93b2-66f6892008e9"
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "list_scheduled_activities",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 8
+						}
+					}
+				},
+				{
+					"user": "unvalidated",
+					"command": "list_scheduled_activities",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 2
+						}
+					}
+				},
+				{
+					"user": "admin",
+					"command": "list_scheduled_activities",
+					"params": {
+						"state": "accepted"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 2
+						}
+					}
+				},
+				{
+					"user": "admin",
+					"command": "list_scheduled_activities",
+					"params": {
+						"timeSlotId": "28b98eb2-4fef-4587-9749-25af666c25e0"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 3
+						}
+					}
+				},
+				{
+					"user": "admin",
+					"command": "list_scheduled_activities",
+					"params": {
+						"activityId": "6d443a40-6c42-4ced-bb1c-a285e415a768"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 5
+						}
+					}
+				},
+				{
+					"user": "admin",
+					"command": "list_scheduled_activities",
+					"params": {
+						"eventId": "36b1b285-ec34-49e4-b462-93a313995cc9"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 0
+						}
+					}
+				},
+				{
+					"user": "admin",
+					"command": "list_scheduled_activities",
+					"params": {
+						"search": "concert"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 1
+						}
+					}
+				},
+				{
+					"user": "admin",
+					"command": "list_scheduled_activities",
+					"params": {
+						"sort": "activity_name",
+						"direction": "asc",
+						"perPage": 1
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"items": [
+								{
+									"activity_name": "Activité de jeu"
+								}
+							]
+						}
+					}
+				},
+				{
+					"user": "admin",
+					"command": "list_scheduled_activities",
+					"params": {
+						"state": "finished"
+					},
+					"expect": {
+						"error": "invalid_params"
+					}
+				}
+			]
+		},
+		{
+			"name": "get_scheduled_activity is visible to its submitter and the event creators",
+			"rules": ["BR-023", "BR-010", "BR-050", "OQ-009"],
+			"steps": [
+				{
+					"user": "ash",
+					"command": "get_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "f166e2cf-0f87-4aff-90d8-1a7466480238"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"id": "f166e2cf-0f87-4aff-90d8-1a7466480238",
+							"state": "accepted",
+							"activity_id": "6d443a40-6c42-4ced-bb1c-a285e415a768",
+							"activity_name": "Visitor activity",
+							"time_slot_id": "1d508edc-2963-4014-b822-32bb771d2245",
+							"event_id": "322c94a8-ab40-41c6-b272-d605d03e068f",
+							"event_name": "TDC",
+							"booth_id": "89bda66f-5a81-46c5-af15-554107fc8766",
+							"booth_name": "Table face pôle JdR 1",
+							"booth_label": "CPC - RDC - Hall principal - Table face pôle JdR 1",
+							"starts_at": "2026-04-25T12:00:00",
+							"ends_at": "2026-04-25T13:00:00",
+							"submitted_by_id": "1042e551-2d75-4ff4-bdfa-4f3046041d36",
+							"submitted_by_username": "visitor",
+							"can_change_state": false,
+							"attendees_count": 1,
+							"created_at": "$datetime",
+							"updated_at": "$datetime"
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "get_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "f166e2cf-0f87-4aff-90d8-1a7466480238"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"attendees_count": 1
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "get_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "5d079782-f013-4a81-9223-45670d4e102b"
+					},
+					"expect": {
+						"error": "forbidden"
+					}
+				},
+				{
+					"user": "ash",
+					"command": "get_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "5d079782-f013-4a81-9223-45670d4e102b"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "created",
+							"can_change_state": true,
+							"attendees_count": 0
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "get_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "27b0dc33-d685-45db-aad6-4162f8bccc94"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "rejected",
+							"can_change_state": false
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "get_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "00000000-0000-4000-8000-00000000dead"
+					},
+					"expect": {
+						"error": "not_found"
+					}
+				}
+			]
+		},
+		{
+			"name": "create_scheduled_activity submits for review when the author is confirmed",
+			"rules": ["ADM-012", "BR-011", "BR-051", "LEGACY-ScheduledActivityCrudControllerTest"],
+			"steps": [
+				{
+					"user": "admin",
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "5b555f8d-3fbd-4ba4-97c1-dd673b5109d6",
+							"time_slot_id": "ed52861f-3cfd-47df-ac1d-ffaedf6910e8"
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"id": "$id",
+							"state": "pending_review",
+							"activity_name": "Activité de jeu",
+							"submitted_by_id": "41f63479-09b0-41a6-b411-2ec5a5f98895",
+							"submitted_by_username": "admin",
+							"can_change_state": true,
+							"attendees_count": 0,
+							"starts_at": "2026-04-25T14:00:00"
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "6d443a40-6c42-4ced-bb1c-a285e415a768",
+							"time_slot_id": "ed52861f-3cfd-47df-ac1d-ffaedf6910e8"
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "pending_review",
+							"activity_name": "Visitor activity",
+							"submitted_by_username": "visitor"
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "list_scheduled_activities",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 5
+						}
+					}
+				},
+				{
+					"user": "local",
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "d5ca41b2-72ac-4b48-b999-4689bee45d5f",
+							"time_slot_id": "11cca5a1-57f5-408c-bb2d-27cd0631fc5c"
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "pending_review",
+							"submitted_by_id": "00000000-0000-4000-8000-000000000001"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "an unconfirmed author leaves the schedule in the created state",
+			"rules": ["BR-011", "BR-010"],
+			"steps": [
+				{
+					"name": "activity",
+					"user": "unvalidated",
+					"command": "create_activity",
+					"params": {
+						"payload": {
+							"name": "Unvalidated activity",
+							"description": "",
+							"max_number_of_participants": null,
+							"needed_equipment": {},
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"ok": true
+					}
+				},
+				{
+					"user": "unvalidated",
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "$ref:activity.id",
+							"time_slot_id": "ed52861f-3cfd-47df-ac1d-ffaedf6910e8"
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "created",
+							"can_change_state": true
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "create_scheduled_activity validates the activity and the slot",
+			"rules": ["BR-009", "OQ-004", "ADM-012"],
+			"steps": [
+				{
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "",
+							"time_slot_id": ""
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{
+									"field": "activity_id",
+									"message": "validators.required"
+								},
+								{
+									"field": "time_slot_id",
+									"message": "validators.required"
+								}
+							]
+						}
+					}
+				},
+				{
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "00000000-0000-4000-8000-00000000dead",
+							"time_slot_id": "00000000-0000-4000-8000-00000000beef"
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": {
+								"$unordered": [
+									{
+										"field": "activity_id",
+										"message": "validators.not_found"
+									},
+									{
+										"field": "time_slot_id",
+										"message": "validators.not_found"
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "d5ca41b2-72ac-4b48-b999-4689bee45d5f",
+							"time_slot_id": "ed52861f-3cfd-47df-ac1d-ffaedf6910e8"
+						}
+					},
+					"expect": {
+						"error": "forbidden"
+					}
+				},
+				{
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "5b555f8d-3fbd-4ba4-97c1-dd673b5109d6",
+							"time_slot_id": "1d508edc-2963-4014-b822-32bb771d2245"
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{
+									"field": "activity_id",
+									"message": "validators.schedule_overlap"
+								},
+								{
+									"field": "time_slot_id",
+									"message": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"command": "list_scheduled_activities",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 8
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "accepting a schedule rejects the other open proposals of its slot",
+			"rules": ["BR-013", "OQ-014", "BR-010", "ADM-013", "BR-004"],
+			"steps": [
+				{
+					"user": "ash",
+					"command": "accept_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "6a6ab381-d2ab-4d54-9c70-c4beb58b5dce"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"id": "6a6ab381-d2ab-4d54-9c70-c4beb58b5dce",
+							"state": "accepted",
+							"can_change_state": false,
+							"updated_at": "2026-01-15T10:30:00"
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "get_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "5d079782-f013-4a81-9223-45670d4e102b"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "rejected"
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "get_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "449c8f33-1dc8-44d6-a9f3-d90aa2e06740"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "rejected"
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "get_time_slot",
+					"params": {
+						"timeSlotId": "28b98eb2-4fef-4587-9749-25af666c25e0"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"closed_for_planning": true
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "accept_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "5d079782-f013-4a81-9223-45670d4e102b"
+					},
+					"expect": {
+						"error": "conflict",
+						"match": {
+							"message": "errors.schedule_state_final"
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "accept_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "6a6ab381-d2ab-4d54-9c70-c4beb58b5dce"
+					},
+					"expect": {
+						"error": "conflict",
+						"match": {
+							"message": "errors.schedule_state_final"
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "get_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "27b0dc33-d685-45db-aad6-4162f8bccc94"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "rejected"
+						}
+					},
+					"note": "schedules of other slots are untouched"
+				},
+				{
+					"user": "admin",
+					"command": "list_scheduled_activities",
+					"params": {
+						"state": "accepted"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 3
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "accepting compares proposals by id, not by activity",
+			"rules": ["OQ-014", "BR-013"],
+			"note": "jeuCreated and jeuPending share the same activity on the same slot: legacy findAtSameTimeSlot skipped the sibling with the same activity.",
+			"steps": [
+				{
+					"user": "admin",
+					"command": "accept_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "449c8f33-1dc8-44d6-a9f3-d90aa2e06740"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "accepted"
+						}
+					}
+				},
+				{
+					"user": "admin",
+					"command": "get_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "5d079782-f013-4a81-9223-45670d4e102b"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "rejected"
+						}
+					}
+				},
+				{
+					"user": "admin",
+					"command": "get_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "6a6ab381-d2ab-4d54-9c70-c4beb58b5dce"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "rejected"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "accept and reject are restricted to the event creators",
+			"rules": ["OQ-001", "BR-052", "D-1", "ADM-013", "ADM-014"],
+			"steps": [
+				{
+					"user": "visitor",
+					"command": "accept_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "6a6ab381-d2ab-4d54-9c70-c4beb58b5dce"
+					},
+					"expect": {
+						"error": "forbidden"
+					},
+					"note": "even the submitter cannot accept their own proposal"
+				},
+				{
+					"user": "visitor",
+					"command": "reject_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "6a6ab381-d2ab-4d54-9c70-c4beb58b5dce"
+					},
+					"expect": {
+						"error": "forbidden"
+					}
+				},
+				{
+					"user": "ash",
+					"command": "accept_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "00000000-0000-4000-8000-00000000dead"
+					},
+					"expect": {
+						"error": "not_found"
+					}
+				},
+				{
+					"user": "ash",
+					"command": "reject_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "00000000-0000-4000-8000-00000000dead"
+					},
+					"expect": {
+						"error": "not_found"
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "get_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "6a6ab381-d2ab-4d54-9c70-c4beb58b5dce"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "pending_review"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "rejecting a schedule",
+			"rules": ["BR-014", "BR-010", "ADM-014"],
+			"steps": [
+				{
+					"user": "ash",
+					"command": "reject_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "f166e2cf-0f87-4aff-90d8-1a7466480238"
+					},
+					"expect": {
+						"error": "conflict",
+						"match": {
+							"message": "errors.schedule_already_accepted"
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "reject_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "27b0dc33-d685-45db-aad6-4162f8bccc94"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "rejected"
+						}
+					},
+					"note": "already rejected: legacy no-op"
+				},
+				{
+					"user": "ash",
+					"command": "reject_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "449c8f33-1dc8-44d6-a9f3-d90aa2e06740"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "rejected",
+							"can_change_state": false
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "get_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "5d079782-f013-4a81-9223-45670d4e102b"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "created"
+						}
+					},
+					"note": "rejecting does not touch the siblings"
+				},
+				{
+					"user": "ash",
+					"command": "accept_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "449c8f33-1dc8-44d6-a9f3-d90aa2e06740"
+					},
+					"expect": {
+						"error": "conflict",
+						"match": {
+							"message": "errors.schedule_state_final"
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "get_scheduled_activity",
+					"params": {
+						"scheduledActivityId": "f166e2cf-0f87-4aff-90d8-1a7466480238"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"state": "accepted"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "list_attendees is read-only and scoped to the event creators",
+			"rules": ["OQ-009", "D-3", "BR-023"],
+			"steps": [
+				{
+					"user": "admin",
+					"command": "list_attendees",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 1,
+							"items": [
+								{
+									"id": "7f10eb24-e82d-4f0d-890a-c9cda56b0905",
+									"name": "Alex Doe",
+									"number_of_attendees": 1,
+									"scheduled_activity_id": "f166e2cf-0f87-4aff-90d8-1a7466480238",
+									"registered_by_id": "1042e551-2d75-4ff4-bdfa-4f3046041d36",
+									"registered_by_username": "visitor"
+								}
+							]
+						}
+					}
+				},
+				{
+					"user": "ash",
+					"command": "list_attendees",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 1
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "list_attendees",
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 0
+						}
+					},
+					"note": "visitor registered, but does not own the event"
+				},
+				{
+					"user": "admin",
+					"command": "list_attendees",
+					"params": {
+						"scheduledActivityId": "e0c60354-7a9f-4a5a-93b2-66f6892008e9"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 0
+						}
+					}
+				},
+				{
+					"user": "admin",
+					"command": "list_attendees",
+					"params": {
+						"search": "visitor"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 1
+						}
+					},
+					"note": "search on the registrant username"
+				},
+				{
+					"user": "admin",
+					"command": "list_attendees",
+					"params": {
+						"sort": "number_of_attendees",
+						"direction": "desc"
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"total": 1
+						}
+					}
+				},
+				{
+					"user": "anonymous",
+					"command": "list_attendees",
+					"expect": {
+						"error": "unauthenticated"
+					}
+				}
+			]
+		},
+		{
+			"name": "back-office proposals follow the public slot rules for non-owners",
+			"rules": ["F-04", "BR-017", "OQ-026", "OQ-010", "BR-009", "D-1"],
+			"note": "REVIEW-1 F-04: a non-admin who does not own the event may only use an open slot of a published event allowing proposals (same rule as list_time_slot_options). Unpublished events answer validators.not_found without leaking the event.",
+			"steps": [
+				{
+					"name": "closed slot (BR-017)",
+					"user": "visitor",
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "6d443a40-6c42-4ced-bb1c-a285e415a768",
+							"time_slot_id": "cf377cb5-31b4-421f-85b6-31c44086aef3"
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{
+									"field": "time_slot_id",
+									"message": "event.error.cannot_submit_activity_to_slot"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "BR-009 is reported before the slot rule",
+					"user": "visitor",
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "6d443a40-6c42-4ced-bb1c-a285e415a768",
+							"time_slot_id": "1d508edc-2963-4014-b822-32bb771d2245"
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{
+									"field": "activity_id",
+									"message": "validators.schedule_overlap"
+								},
+								{
+									"field": "time_slot_id",
+									"message": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "admins use any slot",
+					"user": "admin",
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "5b555f8d-3fbd-4ba4-97c1-dd673b5109d6",
+							"time_slot_id": "cf377cb5-31b4-421f-85b6-31c44086aef3"
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"time_slot_id": "cf377cb5-31b4-421f-85b6-31c44086aef3",
+							"state": "pending_review"
+						}
+					}
+				},
+				{
+					"name": "proposals closed (OQ-026)",
+					"user": "ash",
+					"command": "update_event",
+					"params": {
+						"eventId": "322c94a8-ab40-41c6-b272-d605d03e068f",
+						"payload": {
+							"name": "TDC",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-04-25T08:00:00",
+							"ends_at": "2026-04-26T20:00:00",
+							"is_published": true,
+							"allow_activity_registration": false,
+							"allow_attendee_registration": true,
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"is_published": true,
+							"allow_activity_registration": false
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "6d443a40-6c42-4ced-bb1c-a285e415a768",
+							"time_slot_id": "ed52861f-3cfd-47df-ac1d-ffaedf6910e8"
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{
+									"field": "time_slot_id",
+									"message": "event.error.cannot_submit_activity_to_slot"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "unpublished (OQ-010)",
+					"user": "ash",
+					"command": "update_event",
+					"params": {
+						"eventId": "322c94a8-ab40-41c6-b272-d605d03e068f",
+						"payload": {
+							"name": "TDC",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-04-25T08:00:00",
+							"ends_at": "2026-04-26T20:00:00",
+							"is_published": false,
+							"allow_activity_registration": true,
+							"allow_attendee_registration": true,
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"is_published": false,
+							"allow_activity_registration": true
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "6d443a40-6c42-4ced-bb1c-a285e415a768",
+							"time_slot_id": "ed52861f-3cfd-47df-ac1d-ffaedf6910e8"
+						}
+					},
+					"expect": {
+						"error": "validation_failed",
+						"match": {
+							"violations": [
+								{
+									"field": "time_slot_id",
+									"message": "validators.not_found"
+								}
+							],
+							"message": "$any"
+						}
+					}
+				},
+				{
+					"name": "open again",
+					"user": "ash",
+					"command": "update_event",
+					"params": {
+						"eventId": "322c94a8-ab40-41c6-b272-d605d03e068f",
+						"payload": {
+							"name": "TDC",
+							"description": "",
+							"venue_id": "ae58fc80-cf97-49b4-a7ec-6fba881dd1db",
+							"starts_at": "2026-04-25T08:00:00",
+							"ends_at": "2026-04-26T20:00:00",
+							"is_published": true,
+							"allow_activity_registration": true,
+							"allow_attendee_registration": true,
+							"creator_ids": []
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"is_published": true,
+							"allow_activity_registration": true
+						}
+					}
+				},
+				{
+					"user": "visitor",
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "6d443a40-6c42-4ced-bb1c-a285e415a768",
+							"time_slot_id": "ed52861f-3cfd-47df-ac1d-ffaedf6910e8"
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"time_slot_id": "ed52861f-3cfd-47df-ac1d-ffaedf6910e8",
+							"state": "pending_review",
+							"submitted_by_id": "1042e551-2d75-4ff4-bdfa-4f3046041d36"
+						}
+					}
+				},
+				{
+					"name": "the local admin is unrestricted",
+					"user": "local",
+					"command": "create_scheduled_activity",
+					"params": {
+						"payload": {
+							"activity_id": "5b555f8d-3fbd-4ba4-97c1-dd673b5109d6",
+							"time_slot_id": "cf377cb5-31b4-421f-85b6-31c44086aef3"
+						}
+					},
+					"expect": {
+						"ok": true,
+						"match": {
+							"time_slot_id": "cf377cb5-31b4-421f-85b6-31c44086aef3",
+							"state": "pending_review"
+						}
+					}
+				}
+			]
+		}
+	]
+}

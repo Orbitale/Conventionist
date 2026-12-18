@@ -1,0 +1,123 @@
+# Matrice de droits des lieux (Venue, chantier C2) :
+# lieu, lecture bornée, évènements accueillis, gestionnaires, organisateurs autorisés.
+# Format : README.md. Objets « @… » : tests/Venue/World/VenueWorldContributor.php. Emplacements : location.yaml ; plans : map.yaml.
+#
+# Acteurs (monde de référence) : GL et AD_GL gèrent le lieu A ; ORGANIZER y est organisateur autorisé
+# (sans ROLE_ADMIN) ; GE gère l'évènement A et GE_OTHER l'évènement A2, tous deux sur le lieu A ;
+# GL_OTHER et GE_OTHER_VENUE sont l'association B ; FORMER_MANAGER a été retiré du lieu A.
+# Refus : 404 partout où l'opération porte sur un lieu (existence confidentielle, SEC-03) ; 403 pour
+# la création (ressource globale). Toutes les versions de référence valent 1.
+resource: venue
+states: [default]
+
+x-cells:
+    venue_manage_200: &venue_manage_200 { default: { 200: [GL, AD_GL, SA], 404: ['@members', -GL, -AD_GL, SA_NO_TOTP], 401: ['@unauthenticated'] } }
+    venue_manage_204: &venue_manage_204 { default: { 204: [GL, AD_GL, SA], 404: ['@members', -GL, -AD_GL, SA_NO_TOTP], 401: ['@unauthenticated'] } }
+    own_list: &own_list { default: { 200: ['@authenticated'], 401: ['@unauthenticated'] } }
+
+operations:
+    listMyVenues:
+        fs: LIEU-01, SEC-03
+        # Collection filtrée à la source : chacun ne reçoit que les lieux qu'il gère (liste vide sinon).
+        # `all=true` (INST-06, SA seulement) : test ciblé — code du refus à trancher (QUESTIONS.md, Q-3).
+        cells: *own_list
+        fields: &venue_list ['member', 'member[].id', 'member[].name', 'member[].address', 'member[].city', 'member[].contactDetails', 'member[].accessInfo', 'member[].accessibilityInfo', 'member[].locationCount', 'member[].eventCount', 'member[].version']
+
+    createVenue:
+        fs: LIEU-02, ROL-02
+        request: { body: { name: Salle des fêtes, address: '3 place du Marché, Ville A', city: Ville A } }
+        cells:
+            default:
+                201: [AD, AD_GL, SA]
+                # À TRANCHER (Q-2) : SA sans TOTP — 403 retenu (le plus restrictif).
+                403: ['@members', -AD, -AD_GL, SA_NO_TOTP]
+                401: ['@unauthenticated']
+        fields: [id, name, address, city, locationCount, eventCount, version]
+
+    getVenue:
+        fs: LIEU-03
+        request: { params: { id: '@venueA' } }
+        # ORGANIZER, GE, GE_OTHER : 404 — leur lecture du lieu passe par getVenueOverview (SEC-21).
+        cells: *venue_manage_200
+        fields: &venue [id, name, address, city, contactDetails, accessInfo, accessibilityInfo, locationCount, eventCount, version]
+
+    updateVenue:
+        fs: LIEU-03
+        request:
+            params: { id: '@venueA' }
+            body: { name: Maison des associations A, address: '1 rue de la Paix, Ville A', city: Ville A, contactDetails: 'Accueil : du lundi au vendredi', accessInfo: 'Tram B, arrêt Paix', accessibilityInfo: 'Rampe côté cour', version: 1 }
+        cells: *venue_manage_200
+        fields: *venue
+
+    deleteVenue:
+        fs: LIEU-09, RT-03
+        # Lieu sans évènement, géré par GL et AD_GL (le lieu A accueille des évènements : 409 has_dependents,
+        # test fonctionnel ; le refus ne doit nommer que les évènements lisibles par le demandeur, SEC-21).
+        request: { params: { id: '@venueSpareA' } }
+        cells: *venue_manage_204
+
+    duplicateVenue:
+        fs: LIEU-08
+        request: { params: { id: '@venueA' }, body: { name: Maison des associations A (copie) } }
+        cells:
+            default:
+                201: [AD_GL, SA]
+                # GL sans ROLE_ADMIN : refusé. L'opération porte `Deny::AS_NOT_FOUND` → 404, bien que GL connaisse le lieu (I-9).
+                404: ['@members', -AD_GL, SA_NO_TOTP]
+                401: ['@unauthenticated']
+        fields: *venue
+
+    listOrganizableVenues:
+        fs: EVT-02, ROL-03, LIEU-11
+        # Filtrée à la source : lieux dont le compte est GL ou organisateur autorisé (liste vide sinon).
+        cells: *own_list
+        fields: ['member', 'member[].id', 'member[].name', 'member[].address', 'member[].city', 'member[].accessInfo', 'member[].accessibilityInfo']
+
+    getVenueOverview:
+        fs: SEC-21, EVT-04, LIEU-11
+        request: { params: { id: '@venueA' } }
+        cells:
+            default:
+                # Lecture bornée : GL, organisateur autorisé, GE d'un évènement du lieu (publié ou brouillon), SA.
+                200: [GL, AD_GL, ORGANIZER, GE, GE_OTHER, SA]
+                404: ['@members', -GL, -AD_GL, -ORGANIZER, -GE, -GE_OTHER, SA_NO_TOTP]
+                401: ['@unauthenticated']
+        # SEC-21 : nom, adresse, accès. Jamais : contactDetails, gestionnaires, organisateurs, compteurs, version.
+        fields: [id, name, address, city, accessInfo, accessibilityInfo]
+
+    listVenueHostedEvents:
+        fs: LIEU-01, SEC-21
+        request: { params: { id: '@venueA' } }
+        # GE et ORGANIZER : 404 (« jamais les autres évènements », SEC-21).
+        cells: *venue_manage_200
+        # Aucun des acteurs autorisés n'est GE d'un évènement du lieu : `eventId` (« seulement si managed »)
+        # ne doit JAMAIS sortir ; un évènement non publié ne donne que published/managed.
+        # À TRANCHER (Q-4) : pour SA, `managed` et `eventId` — sans `eventId` retenu (le plus restrictif).
+        fields: ['member', 'member[].published', 'member[].managed', 'member[].name', 'member[].startsAt', 'member[].endsAt', 'member[].timezone']
+
+    listVenueManagers:
+        fs: LIEU-07
+        request: { params: { id: '@venueA' } }
+        cells: *venue_manage_200
+        # Annexe B : e-mail des gestionnaires d'un lieu lisible par GL (et SA) seulement.
+        fields: &venue_member ['member', 'member[].id', 'member[].userId', 'member[].displayName', 'member[].email', 'member[].addedAt']
+
+    removeVenueManager:
+        fs: LIEU-07, ROL-04, SEC-24
+        # Gestionnaire supplémentaire du lieu A (compte hors acteurs), ajouté en dernier : retirable par
+        # GL et AD_GL (ROL-04 : ancienneté). Ré-authentification : sessions du monde récentes.
+        request: { params: { id: '@venueManagerSpareA' } }
+        cells: *venue_manage_204
+
+    listVenueAuthorizedOrganizers:
+        fs: LIEU-11
+        request: { params: { id: '@venueA' } }
+        # ORGANIZER ne lit pas la liste où il figure (SEC-21) : 404.
+        cells: *venue_manage_200
+        fields: *venue_member
+
+    removeVenueAuthorizedOrganizer:
+        fs: LIEU-11
+        # Ligne d'organisateur autorisé de ORGANIZER sur le lieu A : lui-même ne peut pas se retirer (404).
+        request: { params: { id: '@venueOrganizerA' } }
+        cells: *venue_manage_204

@@ -1,0 +1,202 @@
+# matrice de droits des évènements, côté gestionnaires
+# (Event, chantier C3a). Lectures publiques et `getEventContext` : event-public.yaml.
+# Format : ../matrix/README.md. Objets « @… » : WORLD-NEEDS.md. Toutes les versions de référence valent 1.
+#
+# Évènements du lieu A : `@eventA` (publié, programme publié, GE), `@eventA2` (brouillon, GE_OTHER),
+# `@eventUnscheduledA` (publié, programme non publié, GE), `@eventPastA` (publié, terminé, GE),
+# `@eventArchivedA` (archivé, GE). GL et AD_GL gèrent le LIEU A mais aucun évènement : 404 partout
+# (un GL ne lit un évènement accueilli que par listVenueHostedEvents, SEC-21). GE_OTHER_VENUE gère
+# l'évènement B (lieu B) : 404 partout ici. Chaque opération vise l'évènement sur lequel sa
+# transition est valide dans l'état `default`.
+#
+# À TRANCHER (QUESTIONS.md, Q-1) — écriture sur un évènement archivé : API-CONTRACT §2.2 dit que le
+# voter EVENT_MANAGE refuse (→ 404 par Deny::AS_NOT_FOUND), §2.1 dit « 409 avec code » (aucun code
+# dans §5). Valeur retenue : 404 (la plus restrictive, et la seule dont l'exécuteur vérifie
+# l'absence d'effet).
+resource: event
+states:
+    - default          # monde tel quel
+    - event_archived   # @eventA, @eventA2 et @eventUnscheduledA archivés (lecture seule, EVT-11) ; @eventPastA et @eventArchivedA inchangés
+
+x-cells:
+    a_ok: &a_ok { 200: [GE, SA], 404: ['@members', -GE, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    a_ok_204: &a_ok_204 { 204: [GE, SA], 404: ['@members', -GE, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    a2_ok: &a2_ok { 200: [GE_OTHER, SA], 404: ['@members', -GE_OTHER, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    a2_ok_204: &a2_ok_204 { 204: [GE_OTHER, SA], 404: ['@members', -GE_OTHER, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    nobody: &nobody { 404: ['@authenticated'], 401: ['@unauthenticated'] }
+    # Lecture par les gestionnaires : identique archivé ou non (EVENT_READ).
+    a_read: &a_read { default: *a_ok, event_archived: *a_ok }
+    # Écriture : refusée à tous sur un évènement archivé — À TRANCHER (Q-1) : 404 retenu.
+    a_write: &a_write { default: *a_ok, event_archived: *nobody }
+    a2_write: &a2_write { default: *a2_ok, event_archived: *nobody }
+    own_list: &own_list { 200: ['@authenticated'], 401: ['@unauthenticated'] }
+    create_event: &create_event { 201: [AD_GL, SA], 404: [AD], 403: ['@members', -AD, -AD_GL, SA_NO_TOTP], 401: ['@unauthenticated'] }
+
+operations:
+    listMyEvents:
+        fs: EVT-01, SEC-03
+        # Filtrée à la source sur les évènements gérés (GL : liste vide). `all=true` (SA) et `scope` : tests ciblés (Q-3).
+        cells: { default: *own_list, event_archived: *own_list }
+        fields: ['member', 'member[].id', 'member[].name', 'member[].slug', 'member[].status', 'member[].schedulePublished', 'member[].finished', 'member[].startsAt', 'member[].endsAt', 'member[].timezone', 'member[].venueName', 'member[].pendingProposals', 'member[].pendingVolunteers', 'member[].understaffedShifts', 'member[].openRequests']
+
+    createEvent:
+        fs: EVT-02, ROL-02, ROL-03, SEC-07
+        request:
+            body: { name: Nouvelle édition, venueId: '@venueA', startsAt: '@newEventStartsAt', endsAt: '@newEventEndsAt', timezone: Europe/Paris, description: '<p>Présentation</p>', proposalsOpen: false, registrationsOpen: false, volunteerApplicationsOpen: false }
+        # ROL-03 : AD (ou SA) ET (GL ou organisateur autorisé) du lieu cible → 201 pour AD_GL et SA seulement.
+        # AD sans lien avec le lieu A : le lieu « n'existe pas » → 404 (ROL-03, SEC-07).
+        # Sans ROLE_ADMIN : 403, y compris GL (gestionnaire du lieu) et ORGANIZER (autorisé mais pas AD).
+        # À TRANCHER (Q-2) : SA sans TOTP — 403 retenu. Cas « AD + organisateur autorisé » : aucun acteur (I-6).
+        # L'archivage d'autres évènements ne change rien à la création.
+        cells: { default: *create_event, event_archived: *create_event }
+        fields: [id, venueId, venueName, name, slug, startsAt, endsAt, timezone, status, schedulePublished, finished, proposalsOpen, registrationsOpen, volunteerApplicationsOpen, hostsManageRegistrations, accountRequiredForRegistration, description, version]
+
+    getEvent:
+        fs: EVT-04, EVT-05, EVT-11
+        request: { params: { id: '@eventA' } }
+        cells: *a_read
+        # `contactEmail` = e-mail de contact PUBLIC de l'évènement (EVT-04), pas une donnée de compte. `anonymizedAt` absent (non anonymisé).
+        fields: &event [id, venueId, venueName, name, slug, startsAt, endsAt, timezone, status, schedulePublished, finished, proposalsOpen, registrationsOpen, volunteerApplicationsOpen, hostsManageRegistrations, accountRequiredForRegistration, description, ticketingUrl, coverId, contactEmail, proposalsDeadline, registrationsOpenAt, volunteerApplicationsDeadline, maxConcurrentSeats, version]
+
+    updateEvent:
+        fs: EVT-04, RT-02, SEC-07
+        request:
+            params: { id: '@eventA' }
+            body: { name: Festival A, slug: festival-a, description: '<p>Le festival</p>', ticketingUrl: 'https://billetterie.example.org/festival-a', coverId: '@eventCoverA', contactEmail: contact@festival-a.example.org, version: 1 }
+        cells: *a_write
+        fields: *event
+
+    updateEventSettings:
+        fs: EVT-05
+        request:
+            params: { id: '@eventA' }
+            body: { proposalsOpen: true, registrationsOpen: true, volunteerApplicationsOpen: true, hostsManageRegistrations: true, accountRequiredForRegistration: false, proposalsDeadline: '@eventAStartsAt', registrationsOpenAt: '@eventAOpensAt', volunteerApplicationsDeadline: '@eventAStartsAt', maxConcurrentSeats: 4, version: 1 }
+        cells: *a_write
+        fields: *event
+
+    changeEventVenue:
+        fs: EVT-09, ROL-03, SEC-07
+        # Brouillon A2 (sans créneau, poste localisé ni plan affiché) vers le lieu B.
+        request: { params: { id: '@eventA2' }, body: { venueId: '@venueB', version: 1 } }
+        cells:
+            default:
+                200: [SA]
+                # GE_OTHER gère A2 mais n'est ni GL ni organisateur autorisé du lieu B : le lieu cible répond 404 (ROL-03).
+                # GL_OTHER gère le lieu B mais pas A2 : 404. Aucun acteur n'est à la fois GE et GL/organisateur d'un autre lieu (I-6).
+                404: ['@members', SA_NO_TOTP]
+                401: ['@unauthenticated']
+            event_archived: *nobody
+        fields: *event
+
+    publishEvent:
+        fs: EVT-06, SEC-25
+        request: { params: { id: '@eventA2' }, body: { version: 1 } }
+        # GE (gestionnaire d'un AUTRE évènement du même lieu) : 404.
+        cells: *a2_write
+        fields: *event
+
+    unpublishEvent:
+        fs: EVT-06
+        request: { params: { id: '@eventA' }, body: { version: 1, confirm: true } }
+        cells: *a_write
+        fields: *event
+
+    publishEventSchedule:
+        fs: EVT-14
+        request: { params: { id: '@eventUnscheduledA' }, body: { version: 1 } }
+        cells: *a_write
+        fields: *event
+
+    unpublishEventSchedule:
+        fs: EVT-14
+        request: { params: { id: '@eventA' }, body: { version: 1, confirm: true } }
+        cells: *a_write
+        fields: *event
+
+    archiveEvent:
+        fs: EVT-11
+        request: { params: { id: '@eventA' }, body: { version: 1 } }
+        # Déjà archivé : EVENT_MANAGE refuse (Q-1).
+        cells: *a_write
+        fields: *event
+
+    unarchiveEvent:
+        fs: EVT-11
+        # Seule écriture permise sur un évènement archivé (EVENT_READ) ; cible archivée dans tous les états.
+        request: { params: { id: '@eventArchivedA' }, body: { version: 1 } }
+        cells: *a_read
+        fields: *event
+
+    anonymizeEvent:
+        fs: EVT-13, SEC-24
+        # Évènement terminé. Ré-authentification : sessions du monde récentes.
+        request: { params: { id: '@eventPastA' }, body: { version: 1, confirm: true } }
+        cells: *a_read
+        fields: [id, venueId, venueName, name, slug, startsAt, endsAt, timezone, status, schedulePublished, finished, proposalsOpen, registrationsOpen, volunteerApplicationsOpen, hostsManageRegistrations, accountRequiredForRegistration, description, ticketingUrl, coverId, contactEmail, proposalsDeadline, registrationsOpenAt, volunteerApplicationsDeadline, maxConcurrentSeats, anonymizedAt, version]
+
+    deleteEvent:
+        fs: EVT-11, RT-03
+        # Brouillon sans inscription, candidature ni proposition.
+        request: { params: { id: '@eventA2' } }
+        cells: { default: *a2_ok_204, event_archived: *nobody }
+
+    rescheduleEvent:
+        fs: EVT-09, EVT-04, RT-01
+        # Mêmes dates et même fuseau (évènement publié : fuseau verrouillé) : aucun créneau ne sort des dates.
+        request: { params: { id: '@eventA' }, body: { startsAt: '@eventAStartsAt', endsAt: '@eventAEndsAt', timezone: Europe/Paris, version: 1 } }
+        cells: *a_write
+        fields: [applied, shiftWarnings, 'shiftWarnings[].shiftId', 'shiftWarnings[].postName', 'shiftWarnings[].startsAt', 'shiftWarnings[].endsAt']
+
+    getEventPublicationChecklist:
+        fs: EVT-06, EVT-14
+        request: { params: { id: '@eventA' } }
+        cells: *a_read
+        fields: [eventItems, 'eventItems[].code', 'eventItems[].ok', scheduleItems, 'scheduleItems[].code', 'scheduleItems[].ok', registrationCount, volunteerCount]
+
+    getEventDashboard:
+        fs: EVT-03
+        request: { params: { id: '@eventA' } }
+        cells: *a_read
+        # Compteurs seulement : aucune identité.
+        fields: [status, schedulePublished, emptySlots, filledSlots, pendingProposals, shortlistedProposals, seatsTaken, totalCapacity, unlimitedSessions, understaffedShifts, hoursToFill, pendingVolunteers, openCancellationRequests, openVolunteerRequests, pendingActivityUpdates, alertCount]
+
+    listEventAlerts:
+        fs: EVT-10
+        request: { params: { id: '@eventA' } }
+        cells: *a_read
+        # `subjects[].label` peut nommer un compte (host_overlap) : audience gestionnaire seulement (annexe B, nom affiché).
+        fields: ['member', 'member[].code', 'member[].subjects', 'member[].subjects[].type', 'member[].subjects[].id', 'member[].subjects[].label']
+
+    getEventDisplayedMaps:
+        fs: EVT-07
+        request: { params: { id: '@eventA' } }
+        cells: *a_read
+        fields: &displayed_maps [id, mapIds, version]
+
+    setEventDisplayedMaps:
+        fs: EVT-07, PLAN-11, SEC-07
+        # Plan publié du lieu de l'évènement. Plan brouillon ou plan du lieu B : test ciblé SEC-07 (422/404, jamais d'acceptation).
+        request: { params: { id: '@eventA' }, body: { mapIds: ['@mapA'], version: 1 } }
+        cells: *a_write
+        fields: *displayed_maps
+
+    listEventManagers:
+        fs: EVT-08
+        request: { params: { id: '@eventA' } }
+        # Annexe B : e-mail des gestionnaires d'un évènement lisible par GE (et SA) seulement — pas par le GL du lieu.
+        cells: *a_read
+        fields: ['member', 'member[].id', 'member[].userId', 'member[].displayName', 'member[].email', 'member[].addedAt']
+
+    removeEventManager:
+        fs: EVT-08, ROL-04, SEC-24
+        # Gestionnaire supplémentaire de l'évènement A (compte hors acteurs), ajouté en dernier.
+        request: { params: { id: '@eventManagerSpareA' } }
+        # À TRANCHER (Q-8) : retrait d'un gestionnaire d'un évènement archivé — 404 retenu (lecture seule).
+        cells: { default: *a_ok_204, event_archived: *nobody }
+
+    getEventPreview:
+        fs: EVT-06
+        # Aperçu de la page publique d'un BROUILLON : gestionnaires seulement (GE_OTHER gère A2).
+        request: { params: { id: '@eventA2' } }
+        cells: { default: *a2_ok, event_archived: *a2_ok }
+        fields: [id, slug, name, startsAt, endsAt, timezone, finished, days, venueName, venueAddress, venueCity, venueAccessInfo, venueAccessibilityInfo, schedulePublished, proposalsOpen, registrationsOpen, volunteerApplicationsOpen, accountRequiredForRegistration, description, contactEmail, ticketingUrl, coverId]

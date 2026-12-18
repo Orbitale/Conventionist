@@ -1,0 +1,114 @@
+{
+	"title": "Propositions d’activités",
+	"search": "Rechercher une activité ou un animateur",
+	"empty": "Aucune proposition reçue.",
+	"emptyOpen": "Les propositions sont ouvertes : elles arriveront ici dès que l’évènement est publié.",
+	"emptyClosed": "Les propositions sont fermées. Ouvrez-les dans Réglages, Ouvertures.",
+	"allStatuses": "Tous les états",
+	"nav": {
+		"queue": "File des propositions",
+		"requests": "Demandes des animateurs"
+	},
+	"columns": {
+		"activity": "Activité",
+		"hosts": "Animation",
+		"status": "État",
+		"sessions": "Séances placées",
+		"date": "Reçue le"
+	},
+	"status": {
+		"submitted": "À traiter",
+		"shortlisted": "Retenue",
+		"placed": "Placée",
+		"declined": "Refusée",
+		"withdrawn": "Retirée"
+	},
+	"detail": {
+		"title": "Proposition",
+		"content": "L’activité proposée",
+		"received": "Reçue le {date}",
+		"hosts": "Animation",
+		"duration": "Durée habituelle",
+		"minutes": "{count, plural, one {# minute} other {# minutes}}",
+		"participants": "Nombre de participants",
+		"audience": "Public visé",
+		"equipment": "Matériel nécessaire",
+		"needs": "Besoins particuliers",
+		"message": "Message à l’organisation",
+		"answer": "Votre réponse",
+		"sessions": "Séances",
+		"wanted": "{count, plural, one {# séance souhaitée} other {# séances souhaitées}}, {remaining, plural, =0 {toutes placées} other {# à placer}}."
+	},
+	"decision": {
+		"message": "Message (facultatif)",
+		"messageHelp": "Repris dans l’e-mail envoyé aux animateurs.",
+		"shortlist": {
+			"action": "Retenir",
+			"title": "Retenir « {name} » ?",
+			"text": "Les animateurs apprennent que leur activité est retenue, et que l’horaire viendra ensuite.",
+			"done": "« {name} » est retenue : vous pouvez la placer."
+		},
+		"decline": {
+			"action": "Refuser",
+			"title": "Refuser « {name} » ?",
+			"text": "Les animateurs reçoivent votre réponse. Vous pourrez remettre la proposition en attente.",
+			"done": "« {name} » est refusée."
+		},
+		"reopen": {
+			"action": "Remettre en attente",
+			"done": "« {name} » est de nouveau à traiter."
+		}
+	},
+	"place": {
+		"title": "Placer au programme",
+		"suggestions": "Suggestions des animateurs",
+		"suggestionsHelp": "De simples indications : elles ne réservent rien et vous restez libre de votre choix.",
+		"noSuggestion": "Aucune suggestion : l’activité peut être placée où vous voulez.",
+		"noLocation": "Sans emplacement précis",
+		"free": "Libre pour l’instant",
+		"conflict": "Déjà occupé à ces heures",
+		"toLocate": "Emplacement à choisir",
+		"use": "Partir de cette suggestion",
+		"choice": "Votre choix",
+		"where": "Où placer la séance ?",
+		"modeSlot": "Dans un créneau vide",
+		"modeNew": "Dans un nouveau créneau",
+		"noEmptySlot": "Aucun créneau vide ce jour-là.",
+		"noEmptySlotText": "Choisissez un autre jour, ou « nouveau créneau ».",
+		"shortlistFirst": "Retenez d’abord la proposition : le placement se débloque ensuite.",
+		"duration": "Durée : {minutes} minutes.",
+		"submit": "Placer la séance",
+		"done": "« {name} » est au programme. Ses inscriptions sont fermées pour l’instant.",
+		"gridHelp": "En pointillés, les suggestions des animateurs. Cliquez un créneau vide ou tracez une plage pour choisir.",
+		"chosen": "Créneau choisi",
+		"suggested": "Suggestion",
+		"suggestedConflict": "Suggestion (déjà occupé)"
+	},
+	"requests": {
+		"title": "Demandes des animateurs",
+		"history": "Afficher aussi les demandes traitées",
+		"accepted": "Acceptée",
+		"cancellations": "Annulations de séance",
+		"noCancellation": "Aucune demande d’annulation.",
+		"askedBy": "Demandée par {name} le {date}",
+		"acceptCancellation": "Accepter et annuler la séance",
+		"acceptText": "La demande est acceptée et la séance annulée ; les personnes inscrites sont prévenues.",
+		"decline": "Refuser",
+		"declineTitle": "Refuser cette demande ?",
+		"declineText": "Rien ne change au programme ; votre message est envoyé aux animateurs.",
+		"declined": "Refusée",
+		"updates": "Modifications d’activité",
+		"updatesHelp": "Les séances déjà placées gardent leur texte d’origine tant que vous n’acceptez pas la modification.",
+		"noUpdate": "Aucune modification à valider.",
+		"updateMeta": "{count, plural, =0 {aucune séance concernée} one {# séance concernée} other {# séances concernées}}, demandée le {date}",
+		"hostAdded": "Ajout de {name} à l’animation.",
+		"newDescription": "Nouvelle description",
+		"fields": {
+			"name": "Nom",
+			"type": "Type",
+			"audience": "Public visé"
+		},
+		"acceptUpdate": "Accepter la modification",
+		"updateAccepted": "La modification de « {name} » est appliquée."
+	}
+}

@@ -1,0 +1,135 @@
+# Volunteering e-mails (C4). Plain text.
+# `<key>`: account; `<key>_guest`: address without an account, only %object% and %event% are allowed (SEC-29).
+application_confirm:
+    subject: 'Confirm your volunteer application: %event%'
+    body: 'Hello, a volunteer application for %event% was made with this address. It will only be sent to the organizers once you confirm it, within 7 days. If you did not make it, ignore this message: it will be deleted.'
+    action: 'Confirm my application:'
+
+application_exists:
+    subject: 'Your volunteer application: %event%'
+    body: 'Hello, you already have an ongoing application for %event%. You can change it from your account.'
+    action: 'See my volunteering:'
+
+application_exists_guest:
+    subject: 'Your volunteer application: %event%'
+    body: 'Hello, there is already an ongoing application for %event% with this address. This link lets you view and change it; it replaces any earlier one.'
+    action: 'Manage my volunteering (personal link, do not forward it):'
+
+application_received:
+    subject: 'Volunteer application received: %event%'
+    body: 'Hello, your volunteer application for %event% has been received. The organizers will review it.'
+    action: 'See my volunteering:'
+
+application_received_guest:
+    subject: 'Volunteer application received: %event%'
+    body: 'Hello, your volunteer application for %event% is confirmed. The organizers will review it. This link lets you view and change it.'
+    action: 'Manage my volunteering (personal link, do not forward it):'
+
+application_accepted:
+    subject: 'Application accepted: %event%'
+    body: 'Hello, your volunteer application for %event% has been accepted. Thank you!'
+    action: 'See my volunteering:'
+
+application_accepted_message:
+    subject: 'Application accepted: %event%'
+    body: 'Hello, your volunteer application for %event% has been accepted. Thank you! Message from the organizers: %message%'
+    action: 'See my volunteering:'
+
+application_accepted_guest:
+    subject: 'Application accepted: %event%'
+    body: 'Hello, your volunteer application for %event% has been accepted. Thank you!'
+    action: 'Manage my volunteering (personal link, do not forward it):'
+
+application_declined:
+    subject: 'Application declined: %event%'
+    body: 'Hello, your volunteer application for %event% was not accepted. Message from the organizers: %message%'
+    action: 'See my volunteering:'
+
+application_declined_guest:
+    subject: 'Application declined: %event%'
+    body: 'Hello, your volunteer application for %event% was not accepted.'
+    action: 'Manage my volunteering (personal link, do not forward it):'
+
+application_reset:
+    subject: 'Application pending again: %event%'
+    body: 'Hello, your volunteer application for %event% is pending again; your upcoming assignments have been removed. Message from the organizers: %message%'
+    action: 'See my volunteering:'
+
+application_reset_guest:
+    subject: 'Application pending again: %event%'
+    body: 'Hello, your volunteer application for %event% is pending again; your upcoming assignments have been removed.'
+    action: 'Manage my volunteering (personal link, do not forward it):'
+
+assignment_created:
+    subject: 'New assignment: %object% — %event%'
+    body: 'Hello, you have been assigned to “%object%” at %event%, on %when% (event time).'
+    action: 'See my volunteering:'
+
+assignment_created_guest:
+    subject: 'New assignment: %object% — %event%'
+    body: 'Hello, you have been assigned to “%object%” at %event%. The time is on your page.'
+    action: 'Manage my volunteering (personal link, do not forward it):'
+
+assignment_changed:
+    subject: 'Assignment changed: %object% — %event%'
+    body: 'Hello, your shift at %event% has changed. Post: %object%. New time: %when% (event time).'
+    action: 'See my volunteering:'
+
+assignment_changed_guest:
+    subject: 'Assignment changed: %object% — %event%'
+    body: 'Hello, your “%object%” shift at %event% has changed. The new time is on your page.'
+    action: 'Manage my volunteering (personal link, do not forward it):'
+
+assignment_removed:
+    subject: 'Assignment removed: %object% — %event%'
+    body: 'Hello, you are no longer assigned to “%object%” at %event%, on %when% (event time).'
+    action: 'See my volunteering:'
+
+assignment_removed_guest:
+    subject: 'Assignment removed: %object% — %event%'
+    body: 'Hello, one of your “%object%” assignments at %event% has been removed.'
+    action: 'Manage my volunteering (personal link, do not forward it):'
+
+wish_declined:
+    subject: 'Wish declined: %object% — %event%'
+    body: 'Hello, your wish for “%object%” at %event%, on %when%, was not accepted. Message from the organizers: %message%'
+    action: 'See my volunteering:'
+
+wish_declined_guest:
+    subject: 'Wish declined: %object% — %event%'
+    body: 'Hello, one of your wishes for “%object%” at %event% was not accepted.'
+    action: 'Manage my volunteering (personal link, do not forward it):'
+
+manual_sheet:
+    subject: 'Volunteer record created: %event%'
+    body: 'Hello, the organizers of %event% hold a volunteer record for you.'
+    action: 'See my volunteering:'
+
+manual_sheet_guest:
+    subject: 'Volunteer record created: %event%'
+    body: 'Hello, the organizers of %event% created a volunteer record with this address. This link lets you view it, attach it to your account or ask for its deletion.'
+    action: 'Manage my volunteering (personal link, do not forward it):'
+
+volunteer_request_accepted:
+    subject: 'Volunteer request accepted: %session%'
+    body: 'Hello, your request for volunteers for “%session%” at %event% has been accepted: a volunteer shift was created.'
+
+volunteer_request_declined:
+    subject: 'Volunteer request declined: %session%'
+    body: 'Hello, your request for volunteers for “%session%” at %event% has been declined. Message from the organizers: %message%'
+
+resignation_urgent:
+    subject: 'Last-minute withdrawal: %object% — %event%'
+    body: 'Hello, %volunteer% has withdrawn from “%object%” at %event%, on %when% (event time).'
+
+volunteer_renamed:
+    subject: 'Name changed: %volunteer% — %event%'
+    body: 'Hello, an accepted volunteer of %event% changed their name: “%previous%” is now “%volunteer%”. Their badge needs checking.'
+
+deletion_requested:
+    subject: 'Record deletion requested: %event%'
+    body: 'Hello, %volunteer% is asking for their volunteer record at %event% to be deleted. Remove their assignments, then delete the record.'
+
+shifts_unlinked:
+    subject: 'Volunteer shifts to review: %session% — %event%'
+    body: 'Hello, the session “%session%” of %event% has been cancelled. Volunteer shifts that were linked to it and are kept without a link: %count%.'

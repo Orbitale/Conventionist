@@ -1,0 +1,35 @@
+{
+	"unknown": "An unexpected error occurred. Try again; if the problem persists, reload the page.",
+	"network": "The server did not respond. Check your connection; your change may not have been saved.",
+	"accountChanged": "Nothing was sent: the signed-in account changed in another tab. Copy what you typed, then reload the page.",
+	"offlineWrite": "You are offline: this action will be possible when the connection is back.",
+	"offlineUnavailable": "This information is not available offline.",
+	"server": "The server encountered an error. Try again in a moment.",
+	"badRequest": "The request could not be processed. Reload the page, then try again.",
+	"unauthorized": "Your session has ended. Sign in again to continue.",
+	"forbidden": "You are not allowed to do this.",
+	"reauthentication": "This action requires confirming your password.",
+	"notFound": "This item cannot be found: it may have been deleted.",
+	"validation": "Some information needs to be corrected.",
+	"staleObject": "This item was changed by someone else since it was displayed. Reload it before saving.",
+	"rateLimited": "Too many attempts. Wait a few minutes, then try again.",
+	"rateLimitedRetry": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+	"conflict": {
+		"generic": "This action is not possible in the current state. Reload the page to see the latest situation.",
+		"conflict": "This action is not possible in the current state. Reload the page to see the latest situation.",
+		"has_dependents": "Cannot delete: other items still depend on it."
+	},
+	"violation": {
+		"generic": "This value is not valid.",
+		"is_blank": "This field is required.",
+		"too_long": "This text is too long.",
+		"kit_capacity_min": "Capacity must be at least 1."
+	},
+	"page": {
+		"title": "An error occurred",
+		"text": "The page could not be displayed. Reload it or go back to the home page.",
+		"notFoundTitle": "Page not found",
+		"notFoundText": "This address does not match any page. It may have been moved or deleted.",
+		"home": "Back to the home page"
+	}
+}

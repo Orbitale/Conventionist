@@ -1,0 +1,77 @@
+# Matrice de droits des entrées de badge (Badge,
+# chantier C5 ; BADGE-02, BADGE-03, SEC-16). Format : README.md. Objets : ../../Badge/World/BadgeWorldContributor.php.
+#
+# Annexe B : « Entrées de badge (nom, ligne secondaire) » = GE seulement (et SA). 404 pour tout
+# autre compte, y compris le bénévole ou l'animateur dont le nom figure sur l'entrée.
+# Objets : @badgeTypeA (liste libre) et son entrée @badgeEntryA ; @badgeTypeVolunteerA (type fourni
+# « Bénévole », alimenté automatiquement).
+#
+# États : `default` ; `event_archived` (À TRANCHER Q-b02 : 404 en écriture).
+resource: badge-entry
+states: [default, event_archived]
+
+x-cells:
+    mgr: &mgr [GE, SA]
+    not_mgr: &not_mgr ['@members', -GE, SA_NO_TOTP]
+    anon: &anon ['@unauthenticated']
+    nobody: &nobody { 404: ['@authenticated'], 401: *anon }
+    write_200: &write_200
+        default: { 200: *mgr, 404: *not_mgr, 401: *anon }
+        event_archived: *nobody
+    change: &change [added, removed, flagged]
+    # INCOHÉRENCE (I-b05) : `lastGeneratedAt` relève de BADGE-07 (suivi d'impression, R2) : exclu en R1.
+    entry: &entry [id, badgeTypeId, source, name, toRemove, toVerify, version, secondaryLine]
+
+operations:
+    listBadgeEntries:
+        fs: BADGE-02, BADGE-03
+        request: { params: { id: '@badgeTypeA' } }
+        cells:
+            default: { 200: *mgr, 404: *not_mgr, 401: *anon }
+            event_archived: { 200: *mgr, 404: *not_mgr, 401: *anon }
+        fields: [member, 'member[].id', 'member[].badgeTypeId', 'member[].source', 'member[].name', 'member[].toRemove', 'member[].toVerify', 'member[].version', 'member[].secondaryLine']
+
+    updateBadgeEntry:
+        fs: BADGE-03, BADGE-02
+        request: { params: { id: '@badgeEntryA' }, body: { name: Camille Martin, version: 1, secondaryLine: Régie } }
+        cells: *write_200
+        fields: *entry
+
+    deleteBadgeEntry:
+        fs: BADGE-03
+        request: { params: { id: '@badgeEntryA' } }
+        cells:
+            default: { 204: *mgr, 404: *not_mgr, 401: *anon }
+            event_archived: *nobody
+
+    refreshBadgeEntries:
+        fs: BADGE-02
+        # Recalcul d'un type fourni (API-CONTRACT §8.11 : opération explicite, aucun GET ne modifie d'état).
+        request: { params: { id: '@badgeTypeVolunteerA' } }
+        cells: *write_200
+        fields: *change
+
+    addBadgeEntries:
+        fs: BADGE-03
+        request: { params: { id: '@badgeTypeA' }, body: { entries: [{ name: Zoé Ÿann-Noëlle Œuvrard, secondaryLine: Presse locale }, { name: Sacha Durand }] } }
+        cells: *write_200
+        fields: *change
+
+    addBadgeEntriesFromSource:
+        fs: BADGE-03
+        request: { params: { id: '@badgeTypeA' }, body: { source: volunteers, teamId: '@teamA' } }
+        # `teamId` / `postId` d'un autre évènement : refusé (SEC-07, test ciblé).
+        cells: *write_200
+        fields: *change
+
+    deduplicateBadgeEntries:
+        fs: BADGE-03
+        request: { params: { id: '@badgeTypeA' } }
+        cells: *write_200
+        fields: *change
+
+    importBadgeEntries:
+        fs: BADGE-03, SEC-16
+        request: { params: { id: '@badgeTypeA' }, files: { file: "text:Zoé Ÿann-Noëlle Œuvrard;Presse locale\nSacha Durand\n" } }
+        cells: *write_200
+        fields: *change

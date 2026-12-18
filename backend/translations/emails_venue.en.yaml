@@ -1,0 +1,7 @@
+manager_removed:
+    subject: 'Manager removed — %instance%'
+    body: 'Hello, %name% is no longer a manager of “%object%” on %instance%.'
+
+organizer_removed:
+    subject: 'Authorized organizer removed — %instance%'
+    body: 'Hello, %name% is no longer an authorized organizer of “%object%” on %instance%. Events that already exist are not affected.'

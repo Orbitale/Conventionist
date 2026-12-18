@@ -1,0 +1,82 @@
+# BROUILLON (agent MX-b, auteur indépendant) — matrice de droits des postes bénévoles (Volunteer,
+# chantier C4 ; BENO-01, BENO-R1, BENO-R4). Format : ../matrix/README.md. Objets : WORLD-NEEDS-b.md.
+#
+# Poste de référence : @postA (équipe A, proposé au public, localisé, avec consignes).
+# « Responsable de l'équipe A sur l'équipe A2 du même évènement » : RE_OTHER mène A2 et reçoit 404
+# sur tout objet de l'équipe A — et inversement (cas symétrique @postA2 : test ciblé).
+# Consignes (`instructions`) : GE, RE de l'équipe et bénévoles AFFECTÉS seulement (BENO-R4) ; la
+# collection d'un RE est restreinte aux postes de son équipe.
+#
+# États : `default` ; `event_archived` (Q-b02 : 404 en écriture ; Q-b06 : lecture des RE à 404).
+resource: volunteer-post
+states: [default, event_archived]
+
+x-cells:
+    lead: &lead [GE, RE, RE_VOLUNTEER, SA]
+    not_lead: &not_lead ['@members', -GE, -RE, -RE_VOLUNTEER, SA_NO_TOTP]
+    mgr: &mgr [GE, SA]
+    not_mgr: &not_mgr ['@members', -GE, SA_NO_TOTP]
+    readers: &readers [GE, RE, RE_OTHER, RE_VOLUNTEER, SA]
+    not_readers: &not_readers ['@members', -GE, -RE, -RE_OTHER, -RE_VOLUNTEER, SA_NO_TOTP]
+    anon: &anon ['@unauthenticated']
+    nobody: &nobody { 404: ['@authenticated'], 401: *anon }
+    lead_200: &lead_200
+        default: { 200: *lead, 404: *not_lead, 401: *anon }
+        event_archived: *nobody
+    post: &post [id, eventId, name, public, position, shiftCount, version, teamId, publicDescription, instructions, desiredSkills, locationId, locationFullName]
+
+operations:
+    listVolunteerPosts:
+        fs: BENO-01, BENO-R1, BENO-R4
+        request: { params: { id: '@eventA' } }
+        cells:
+            default: { 200: *readers, 404: *not_readers, 401: *anon }
+            event_archived: { 200: *mgr, 404: *not_mgr, 401: *anon }
+        fields: [member, 'member[].id', 'member[].eventId', 'member[].name', 'member[].public', 'member[].position', 'member[].shiftCount', 'member[].version', 'member[].teamId', 'member[].publicDescription', 'member[].instructions', 'member[].desiredSkills', 'member[].locationId', 'member[].locationFullName', 'member[].freeLocation']
+
+    listVolunteerLocations:
+        fs: BENO-01, BENO-R1
+        request: { params: { id: '@eventA' } }
+        # De quoi situer un poste : ni capacité, ni matériel, ni notes, ni emplacement désactivé.
+        cells:
+            default: { 200: *readers, 404: *not_readers, 401: *anon }
+            event_archived: { 200: *mgr, 404: *not_mgr, 401: *anon }
+        fields: [member, 'member[].id', 'member[].type', 'member[].fullName']
+
+    createVolunteerPost:
+        fs: BENO-01, SEC-07
+        request:
+            params: { id: '@eventA' }
+            body: { name: Vestiaire, teamId: '@teamA', publicDescription: Tenir le vestiaire., instructions: Ne jamais laisser le vestiaire sans surveillance., desiredSkills: Sens de l'accueil, locationId: '@locationRoomA', public: false }
+        cells:
+            default:
+                201: *lead
+                # RE_OTHER est RE de l'évènement (le voter passe) mais vise l'équipe A : refus du processor.
+                # À TRANCHER (Q-b11) : 404 retenu (l'équipe d'autrui n'est pas lisible par lui) plutôt que 403.
+                404: *not_lead
+                401: *anon
+            event_archived: *nobody
+        fields: *post
+
+    updateVolunteerPost:
+        fs: BENO-01, SEC-07
+        request:
+            params: { id: '@postA' }
+            # Même équipe : un RE ne peut pas changer l'équipe d'un poste (409 ou 422 : test ciblé).
+            body: { name: Accueil principal, version: 1, teamId: '@teamA', publicDescription: Accueillir le public., instructions: Badge obligatoire., desiredSkills: Sourire, locationId: '@locationRoomA', public: true }
+        cells: *lead_200
+        fields: *post
+
+    moveVolunteerPost:
+        fs: BENO-01
+        request: { params: { id: '@postA' }, body: { position: 0, version: 1 } }
+        cells: *lead_200
+        fields: *post
+
+    deleteVolunteerPost:
+        fs: BENO-01, RT-03
+        # Poste de l'équipe A sans créneau (le poste A en a : 409 has_dependents, test fonctionnel).
+        request: { params: { id: '@postEmptyA' } }
+        cells:
+            default: { 204: *lead, 404: *not_lead, 401: *anon }
+            event_archived: *nobody

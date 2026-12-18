@@ -1,0 +1,64 @@
+# Conventionist — origine unique (docs/ARCHITECTURE.md §3.6) : le même serveur sert le site
+# statique et `/api`. HTTPS automatique dès que SERVER_NAME est un nom de domaine public.
+#
+# https://frankenphp.dev/docs/config — https://caddyserver.com/docs/caddyfile
+{
+	# Processus sans privilège : pas d'installation du certificat local dans le magasin du système.
+	skip_install_trust
+
+	{$CADDY_GLOBAL_OPTIONS}
+
+	frankenphp {
+		{$FRANKENPHP_CONFIG}
+	}
+}
+
+{$CADDY_EXTRA_CONFIG}
+
+{$SERVER_NAME:localhost} {
+	encode zstd br gzip
+
+	# En-têtes de sécurité (SEC-18). `frame-ancestors` ne peut pas être porté par la balise <meta>
+	# du site : il est posé ici. `?` : seulement si la réponse n'a pas déjà sa CSP — l'API en pose une
+	# plus stricte (`default-src 'none'; sandbox`) sur les fichiers envoyés (SEC-10), à ne pas écraser ;
+	# X-Frame-Options, lui, est posé partout.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		?Content-Security-Policy "frame-ancestors 'none'"
+		X-Frame-Options "DENY"
+		-Server
+		-X-Powered-By
+	}
+
+	{$CADDY_SERVER_EXTRA_DIRECTIVES}
+
+	# Canal de signalement des failles (SEC-18).
+	handle /.well-known/security.txt {
+		header Content-Type "text/plain; charset=utf-8"
+		respond "Contact: {$SECURITY_CONTACT:mailto:security@invalid}
+Preferred-Languages: fr, en
+"
+	}
+
+	# API : tout `/api` est traité par Symfony, jamais par le site statique.
+	@api path /api /api/*
+	handle @api {
+		root * /app/backend/public
+		php_server
+	}
+
+	# Site statique : fichiers construits, puis page de repli de l'application monopage.
+	handle {
+		root * /app/site
+
+		@immutable path /_app/immutable/*
+		header @immutable Cache-Control "public, max-age=31536000, immutable"
+		@revalidated not path /_app/immutable/*
+		header @revalidated Cache-Control "no-cache"
+
+		try_files {path} /200.html
+		file_server
+	}
+}

@@ -1,0 +1,184 @@
+{
+	"menu": "Lieux",
+	"nav": {
+		"label": "Pages du lieu"
+	},
+	"sections": {
+		"info": "Informations",
+		"locations": "Agencement",
+		"maps": "Plans",
+		"managers": "Gestionnaires",
+		"organizers": "Organisateurs autorisés",
+		"journal": "Journal"
+	},
+	"list": {
+		"title": "Mes lieux",
+		"create": "Créer un lieu",
+		"emptyTitle": "Vous ne gérez aucun lieu pour l’instant.",
+		"emptyText": "Un lieu apparaît ici dès que vous en devenez gestionnaire.",
+		"emptyCreate": "Créez votre premier lieu pour décrire ses étages, ses salles et ses plans.",
+		"locations": "{count, plural, =0 {aucun emplacement} one {# emplacement} other {# emplacements}}",
+		"events": "{count, plural, =0 {aucun évènement accueilli} one {# évènement accueilli} other {# évènements accueillis}}"
+	},
+	"form": {
+		"name": "Nom du lieu",
+		"nameRequired": "Saisissez un nom.",
+		"address": "Adresse",
+		"addressRequired": "Saisissez une adresse.",
+		"city": "Ville",
+		"contactDetails": "Contact public",
+		"contactDetailsHelp": "Coordonnées affichées au public : téléphone, adresse e-mail, horaires de l’accueil.",
+		"accessInfo": "Informations d’accès",
+		"accessInfoHelp": "Transports, stationnement, entrée à utiliser.",
+		"accessibilityInfo": "Accessibilité",
+		"accessibilityInfoHelp": "Accès de plain-pied, ascenseur, toilettes adaptées, boucle magnétique…",
+		"saved": "« {name} » est enregistré."
+	},
+	"info": {
+		"title": "Informations du lieu"
+	},
+	"create": {
+		"title": "Créer un lieu",
+		"step1": "Nom et adresse",
+		"step2": "Co-gestionnaires",
+		"step3": "Agencement",
+		"submit": "Créer le lieu",
+		"created": "Le lieu « {name} » est créé : vous en êtes le premier gestionnaire.",
+		"step2Help": "Étape facultative : invitez les personnes qui géreront « {name} » avec vous. Vous pourrez aussi le faire plus tard.",
+		"openLayout": "Continuer vers l’agencement"
+	},
+	"hosted": {
+		"title": "Évènements accueillis",
+		"empty": "Ce lieu n’accueille aucun évènement.",
+		"unpublished": "Un évènement non publié",
+		"draft": "(non publié)",
+		"dates": "du {start} au {end}"
+	},
+	"danger": {
+		"title": "Dupliquer ou supprimer",
+		"help": "La copie reprend l’agencement et les plans, sans les évènements, les gestionnaires ni les organisateurs autorisés. Un lieu utilisé par un évènement ne peut pas être supprimé."
+	},
+	"delete": {
+		"button": "Supprimer le lieu",
+		"text": "« {name} », son agencement et ses plans seront supprimés définitivement. Cette action ne peut pas être annulée.",
+		"done": "Le lieu « {name} » est supprimé.",
+		"blocked": "« {name} » ne peut pas être supprimé."
+	},
+	"duplicate": {
+		"button": "Dupliquer le lieu",
+		"title": "Dupliquer le lieu",
+		"text": "Vous deviendrez le seul gestionnaire de la copie.",
+		"name": "Nom de la copie",
+		"defaultName": "{name} (copie)",
+		"done": "La copie « {name} » est créée."
+	},
+	"blocked": {
+		"icon": "Refus",
+		"intro": "Ce qui bloque :",
+		"hiddenMore": "{count, plural, one {et # autre élément que vous ne pouvez pas consulter} other {et # autres éléments que vous ne pouvez pas consulter}}.",
+		"hiddenOnly": "{count, plural, one {# élément que vous ne pouvez pas consulter le bloque} other {# éléments que vous ne pouvez pas consulter le bloquent}}.",
+		"unknown": "D’autres éléments en dépendent encore.",
+		"types": {
+			"other": "Élément",
+			"map": "Plan",
+			"event": "Évènement",
+			"time_slot": "Créneau",
+			"session": "Séance",
+			"volunteer_post": "Poste bénévole",
+			"post": "Poste bénévole",
+			"location": "Emplacement",
+			"proposal": "Proposition"
+		}
+	},
+	"conflict": {
+		"last_manager": "Impossible de retirer le dernier gestionnaire : invitez d’abord quelqu’un d’autre.",
+		"manager_too_recent": "Vous êtes gestionnaire depuis moins de 7 jours : vous ne pouvez pas encore retirer un gestionnaire plus ancien.",
+		"has_dependents": "Suppression impossible : d’autres éléments en dépendent encore.",
+		"slot_overlap": "Ce déplacement ferait se chevaucher des créneaux du programme.",
+		"quota_exceeded": "Le quota de fichiers de ce lieu est atteint : supprimez un plan inutilisé, puis réessayez.",
+		"stale_object": "Cet emplacement a été modifié par quelqu’un d’autre : la page a été mise à jour, recommencez."
+	},
+	"members": {
+		"inviteHelp": "La personne reçoit un lien valable 7 jours. Le droit n’existe qu’après son acceptation.",
+		"manager": {
+			"intro": "Les gestionnaires règlent l’agencement, les plans, les gestionnaires et les organisateurs autorisés de ce lieu. Ajouter ou retirer un gestionnaire demande de confirmer votre mot de passe.",
+			"listTitle": "Gestionnaires",
+			"empty": "Aucun gestionnaire.",
+			"inviteTitle": "Inviter un gestionnaire",
+			"removeTitle": "Retirer {name} ?",
+			"removeText": "{name} ne pourra plus gérer « {venue} ». Les autres gestionnaires en seront informés.",
+			"removed": "{name} n’est plus gestionnaire de ce lieu."
+		},
+		"organizer": {
+			"intro": "Un organisateur autorisé peut créer des évènements sur ce lieu. Il n’obtient aucun autre droit sur le lieu ; le retirer ne change rien aux évènements déjà créés.",
+			"listTitle": "Organisateurs autorisés",
+			"empty": "Aucun organisateur autorisé.",
+			"inviteTitle": "Autoriser un organisateur",
+			"removeTitle": "Retirer {name} ?",
+			"removeText": "{name} ne pourra plus créer d’évènement sur « {venue} ». Ses évènements existants ne changent pas.",
+			"removed": "{name} n’est plus organisateur autorisé."
+		}
+	},
+	"journal": {
+		"empty": "Le journal de ce lieu est vide."
+	},
+	"locations": {
+		"treeLabel": "Emplacements du lieu",
+		"help": "Flèches pour parcourir, gauche et droite pour replier ou déplier, Alt + flèche haut ou bas pour réordonner, Suppr pour supprimer. À la souris, glissez un emplacement pour le déplacer. L’ordre défini ici est l’ordre d’affichage partout.",
+		"empty": "Ce lieu n’a pas encore d’emplacement. Commencez par ajouter un étage.",
+		"selectHint": "Sélectionnez un emplacement pour le régler, le déplacer ou lui ajouter des sous-emplacements.",
+		"types": {
+			"floor": "Étage",
+			"room": "Salle",
+			"booth": "Stand"
+		},
+		"inactive": "désactivé",
+		"capacityTag": "{count, plural, one {# place} other {# places}}",
+		"newFloor": "Nouvel étage",
+		"addFloor": "Ajouter l’étage",
+		"newChild": {
+			"room": "Nouvelle salle dans « {name} »",
+			"booth": "Nouveau stand dans « {name} »"
+		},
+		"addChild": {
+			"room": "Ajouter la salle",
+			"booth": "Ajouter le stand"
+		},
+		"added": "« {name} » est ajouté.",
+		"name": "Nom",
+		"nameRequired": "Saisissez un nom.",
+		"capacity": "Capacité indicative",
+		"capacityHelp": "Nombre de personnes ; laissez vide si elle est inconnue.",
+		"capacityInvalid": "Saisissez un nombre entier entre 0 et 1 000 000.",
+		"accessibilityNotes": "Notes d’accessibilité",
+		"equipment": "Matériel disponible",
+		"equipmentName": "Matériel {index}",
+		"equipmentQuantity": "Quantité",
+		"equipmentAdd": "Ajouter du matériel",
+		"equipmentRemove": "Retirer",
+		"equipmentInvalid": "Chaque matériel doit avoir un nom et une quantité entre 1 et 9 999.",
+		"settingsOf": "Réglages de « {name} »",
+		"saved": "« {name} » est enregistré.",
+		"orderGroup": "Ordre d’affichage",
+		"up": "Monter",
+		"down": "Descendre",
+		"alreadyFirst": "Cet emplacement est déjà le premier.",
+		"alreadyLast": "Cet emplacement est déjà le dernier.",
+		"moved": "« {name} » est maintenant en position {position}.",
+		"movedTo": "« {name} » est déplacé dans « {parent} ».",
+		"moveTo": {
+			"floor": "Déplacer",
+			"room": "Déplacer vers l’étage",
+			"booth": "Déplacer vers la salle"
+		},
+		"moveBlocked": "Déplacement impossible : des créneaux se chevaucheraient.",
+		"activate": "Réactiver",
+		"deactivate": "Désactiver",
+		"activated": "« {name} » est réactivé.",
+		"deactivated": "« {name} » est désactivé.",
+		"deactivateHelp": "Un emplacement désactivé n’est plus proposé pour de nouveaux créneaux, postes ou éléments de plan ; il reste affiché là où il est déjà utilisé.",
+		"deleteWithChildren": "« {name} » et {count, plural, one {son sous-emplacement} other {ses # sous-emplacements}} seront supprimés définitivement.",
+		"deleted": "« {name} » est supprimé.",
+		"deleteBlocked": "« {name} » ne peut pas être supprimé."
+	}
+}

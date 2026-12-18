@@ -1,0 +1,26 @@
+{
+	"home": {
+		"title": "Organisation",
+		"subtitle": "Your events, your venues and what needs your attention",
+		"todo": "To do",
+		"nothing": "Nothing needs your attention.",
+		"publishEvent": "Put the event page online",
+		"publishSchedule": "Put the schedule online",
+		"wishes": "{count, plural, one {# volunteer request to review} other {# volunteer requests to review}}",
+		"events": "Current and upcoming events",
+		"allEvents": "All my events",
+		"noEvent": "No current or upcoming event.",
+		"teams": "My volunteer teams",
+		"venues": "My venues",
+		"allVenues": "See the list of venues",
+		"start": "Where to start",
+		"venueStep": "Create a venue",
+		"venueStepText": "The building or site, with its rooms and tables. You can use it again for later editions.",
+		"eventStep": "Create an event",
+		"eventStepText": "Its dates, schedule, registrations and volunteers. It takes place in a venue you manage or that allows you to.",
+		"empty": "You do not manage anything at the moment. Ask the organiser for an invitation.",
+		"instance": "Instance",
+		"instanceText": "Settings, accounts, audit log, and supervision of every venue and event.",
+		"instanceOpen": "Open the instance area"
+	}
+}

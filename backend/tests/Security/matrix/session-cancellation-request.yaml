@@ -1,0 +1,81 @@
+# Matrice de droits des demandes d'annulation de séance
+# (Proposal, chantier C3b ; PROP-13). Format : README.md. Objets « @… » : ../matrix-drafts/WORLD-NEEDS-b.md.
+#
+# Séance de référence : @sessionA (activité A, évènement A). Animateurs validés (SessionHost) : AN,
+# CO_HOST. CO_HOST_PENDING (co-animateur non validé, PROP-14), AN_OTHER (autre séance du même
+# évènement) et AN_PENDING n'ont AUCUN accès : 404. SESSION_HOST accorde aussi GE et SA.
+# Décision : GE, SA seulement — l'animateur ne décide jamais de sa propre demande.
+#
+# États :
+#   default          @cancellationRequestA ouverte sur @sessionA (demandée par AN), séance à venir
+#   decided          @cancellationRequestA refusée (la séance reste planifiée, plus aucune demande ouverte)
+#   session_started  la séance A a commencé (PROG-R5), demande toujours ouverte
+#   event_archived   évènement A archivé
+resource: session-cancellation-request
+states: [default, decided, session_started, event_archived]
+
+x-cells:
+    hosts: &hosts [AN, CO_HOST, GE, SA]
+    not_hosts: &not_hosts ['@members', -AN, -CO_HOST, -GE, SA_NO_TOTP]
+    mgr: &mgr [GE, SA]
+    not_mgr: &not_mgr ['@members', -GE, SA_NO_TOTP]
+    anon: &anon ['@unauthenticated']
+    all: &all ['@authenticated']
+    mgr_ok: &mgr_ok { 200: *mgr, 404: *not_mgr, 401: *anon }
+    mgr_conflict: &mgr_conflict { 409: *mgr, 404: *not_mgr, 401: *anon }
+    nobody: &nobody { 404: *all, 401: *anon }
+
+operations:
+    listMySessionCancellationRequests:
+        fs: PROP-13
+        request: { params: { id: '@sessionA' } }
+        cells:
+            default: &host_ok { 200: *hosts, 404: *not_hosts, 401: *anon }
+            decided: *host_ok
+            session_started: *host_ok
+            # À TRANCHER (Q-b06) : espace animateur d'un évènement archivé. SEC-25 : l'animateur n'y lit
+            # que sa proposition, avec nom et dates de l'évènement → 404 retenu pour AN et CO_HOST.
+            event_archived: *mgr_ok
+        # `decisionMessage`, `decidedAt` : fournis par la demande déjà refusée @cancellationRequestOldA.
+        fields: [member, 'member[].id', 'member[].sessionId', 'member[].status', 'member[].createdAt', 'member[].reason', 'member[].decisionMessage', 'member[].decidedAt']
+
+    requestSessionCancellation:
+        fs: PROP-13, PROP-06, NOTIF-06
+        request: { params: { id: '@sessionA' }, body: { reason: Indisponible ce jour-là. } }
+        cells:
+            default: { 409: *hosts, 404: *not_hosts, 401: *anon }           # request_exists
+            decided: { 201: *hosts, 404: *not_hosts, 401: *anon }
+            session_started: { 409: *hosts, 404: *not_hosts, 401: *anon }   # session_started
+            event_archived: *nobody                                          # À TRANCHER (Q-b02)
+        fields: [id, sessionId, status, createdAt, reason]
+
+    listSessionCancellationRequests:
+        fs: PROP-13, EVT-03
+        request: { params: { id: '@eventA' } }
+        cells:
+            default: *mgr_ok
+            decided: *mgr_ok
+            session_started: *mgr_ok
+            event_archived: *mgr_ok
+        # `requestedByName` = nom affiché de l'animateur (annexe B) ; aucune coordonnée.
+        fields: [member, 'member[].id', 'member[].sessionId', 'member[].sessionTitle', 'member[].startsAt', 'member[].endsAt', 'member[].requestedByName', 'member[].status', 'member[].createdAt', 'member[].reason']
+
+    acceptSessionCancellation:
+        fs: PROP-13, PROG-09, NOTIF-09
+        request: { params: { id: '@cancellationRequestA' }, body: { deleteSlot: false, message: Annulation acceptée. } }
+        cells:
+            default: *mgr_ok                 # déclenche l'annulation de la séance (PROG-09)
+            decided: *mgr_conflict           # invalid_state
+            session_started: *mgr_conflict   # session_started
+            event_archived: *nobody          # À TRANCHER (Q-b02)
+        fields: [id, sessionId, sessionTitle, startsAt, endsAt, requestedByName, status, createdAt, reason]
+
+    declineSessionCancellation:
+        fs: PROP-13, NOTIF-09
+        request: { params: { id: '@cancellationRequestA' }, body: { message: La séance est maintenue. } }
+        cells:
+            default: *mgr_ok
+            decided: *mgr_conflict           # invalid_state
+            session_started: *mgr_ok         # seul conflit prévu par le contrat : invalid_state
+            event_archived: *nobody          # À TRANCHER (Q-b02)
+        fields: [id, sessionId, sessionTitle, startsAt, endsAt, requestedByName, status, createdAt, reason]

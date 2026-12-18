@@ -1,0 +1,90 @@
+# Matrice de droits — instance (chantier C1). Format : README.md de ce dossier.
+resource: instance
+states: [default, registration_closed]
+
+operations:
+    getInstance:
+        fs: INST-08
+        cells:
+            default: { 200: ['@public'], 401: ['@invalid_session'] }
+            registration_closed: { 200: ['@public'], 401: ['@invalid_session'] }
+        fields: [name, version, minClientVersion, locales, demo, logo, registrationOpen, serviceWorker, contactEmail, demoAccounts, demoResetAt]
+    getInstanceLegal:
+        fs: INST-02
+        cells:
+            default: { 200: ['@public'], 401: ['@invalid_session'] }
+            registration_closed: { 200: ['@public'], 401: ['@invalid_session'] }
+        fields: [legalNotice, privacyPolicy]
+    getInstanceSettings:
+        fs: INST-02
+        cells: &sa_only_200
+            default: { 200: [SA], 403: ['@members', SA_NO_TOTP], 401: ['@unauthenticated'] }
+            registration_closed: { 200: [SA], 403: ['@members', SA_NO_TOTP], 401: ['@unauthenticated'] }
+        fields: &settings [name, contactEmail, defaultLocale, legalNotice, privacyPolicy, registrationOpen, serviceWorkerEnabled, readOnly, version]
+    updateInstanceSettings:
+        fs: INST-02
+        request: { body: { name: Les Ludophiles, contactEmail: null, defaultLocale: fr, legalNotice: '', privacyPolicy: '', registrationOpen: true, serviceWorkerEnabled: true, version: 1 } }
+        cells: *sa_only_200
+        fields: *settings
+    uploadInstanceLogo:
+        fs: INST-02, SEC-10
+        request: { files: { file: 'png:16x16' } }
+        cells:
+            default: { 204: [SA], 403: ['@members', SA_NO_TOTP], 401: ['@unauthenticated'] }
+            registration_closed: { 204: [SA], 403: ['@members', SA_NO_TOTP], 401: ['@unauthenticated'] }
+    removeInstanceLogo:
+        fs: INST-02
+        cells: &sa_only_204
+            default: { 204: [SA], 403: ['@members', SA_NO_TOTP], 401: ['@unauthenticated'] }
+            registration_closed: { 204: [SA], 403: ['@members', SA_NO_TOTP], 401: ['@unauthenticated'] }
+
+    listUsers:
+        fs: INST-03
+        cells: *sa_only_200
+        fields: [member, 'member[].id', 'member[].email', 'member[].displayName', 'member[].roles', 'member[].verified', 'member[].disabled', 'member[].totpEnabled', 'member[].createdAt', 'member[].lastLoginAt']
+    getUser:
+        fs: INST-05
+        request: { params: { id: '@userPA_OWNER' } }
+        cells: *sa_only_200
+        fields: &user_detail [id, email, displayName, locale, roles, verified, disabled, totpEnabled, activeSessions, createdAt, lastLoginAt, relations, 'relations[].kind', 'relations[].objectType', 'relations[].objectId', 'relations[].label']
+    inviteUser:
+        fs: INST-04
+        request: { body: { email: nouvelle@matrix.test, displayName: Nouvelle Personne, role: none } }
+        cells:
+            default: { 202: [SA], 403: ['@members', SA_NO_TOTP], 401: ['@unauthenticated'] }
+            registration_closed: { 202: [SA], 403: ['@members', SA_NO_TOTP], 401: ['@unauthenticated'] }
+    grantUserRole:
+        fs: ROL-05
+        request: { params: { id: '@userPA_OWNER' }, body: { role: ROLE_ADMIN } }
+        cells: *sa_only_200
+        fields: *user_detail
+    revokeUserRole:
+        fs: ROL-05
+        request: { params: { id: '@userAD' }, body: { role: ROLE_ADMIN } }
+        cells: *sa_only_200
+        fields: *user_detail
+    resendUserVerification:
+        fs: INST-04
+        request: { params: { id: '@userUNVERIFIED' } }
+        cells: *sa_only_200
+        fields: *user_detail
+    forceUserPasswordReset:
+        fs: INST-04
+        request: { params: { id: '@userPA_OWNER' } }
+        cells: *sa_only_200
+        fields: *user_detail
+    disableUser:
+        fs: ROL-07
+        request: { params: { id: '@userPA_OWNER' } }
+        cells: *sa_only_200
+        fields: *user_detail
+    enableUser:
+        fs: ROL-07
+        request: { params: { id: '@userDISABLED' } }
+        cells: *sa_only_200
+        fields: *user_detail
+    revokeUserSessions:
+        fs: INST-04
+        request: { params: { id: '@userPA_OWNER' } }
+        cells: *sa_only_200
+        fields: *user_detail

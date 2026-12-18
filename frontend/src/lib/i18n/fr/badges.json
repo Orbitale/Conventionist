@@ -1,0 +1,183 @@
+{
+	"tab": "Badges",
+	"title": "Badges",
+	"intro": "Une liste par type de badge. Les bénévoles et les personnes qui animent sont suivis automatiquement ; ajoutez vos propres listes pour le reste.",
+	"empty": "Aucune liste de badges",
+	"kind": {
+		"volunteer": "Liste fournie, tenue à jour",
+		"host": "Liste fournie, tenue à jour",
+		"custom": "Liste libre"
+	},
+	"format": {
+		"card_86x54": "Carte 86 × 54 mm, 10 par page A4",
+		"a6": "A6, 2 par page A4"
+	},
+	"presets": {
+		"title": "Partir d’un modèle",
+		"staff": {
+			"name": "Staff",
+			"label": "STAFF"
+		},
+		"security": {
+			"name": "Sécurité",
+			"label": "SÉCURITÉ"
+		},
+		"info": {
+			"name": "Infos",
+			"label": "INFOS"
+		},
+		"press": {
+			"name": "Presse",
+			"label": "PRESSE"
+		},
+		"guest": {
+			"name": "Invités",
+			"label": "INVITÉ"
+		}
+	},
+	"type": {
+		"new": "Nouvelle liste",
+		"create": "Créer la liste",
+		"created": "Liste « {name} » créée.",
+		"edit": "Modèle du badge",
+		"editAction": "Modèle du badge",
+		"saved": "Modèle enregistré.",
+		"name": "Nom de la liste",
+		"nameHelp": "Pour vous y retrouver ; il n’est pas imprimé.",
+		"label": "Mention imprimée",
+		"labelHelp": "En grand sur le badge, 40 caractères au plus.",
+		"color": "Couleur du bandeau",
+		"format": "Format",
+		"logo": "Logo",
+		"logoHelp": "PNG, JPEG ou WebP. Facultatif.",
+		"logoAdd": "Ajouter un logo",
+		"logoReplace": "Changer le logo",
+		"logoRemove": "Retirer le logo",
+		"aspect": "Aspect approximatif",
+		"sampleName": "Camille Martin",
+		"count": "{count, plural, =0 {Aucun badge} one {# badge} other {# badges}}",
+		"more": "Copier ou supprimer",
+		"moreText": "La copie reprend le modèle et les badges de cette liste.",
+		"providedText": "Cette liste est fournie : elle peut être copiée, pas supprimée.",
+		"duplicate": "Dupliquer la liste",
+		"copyName": "{name} (copie)",
+		"delete": "Supprimer la liste",
+		"deleted": "Liste « {name} » supprimée.",
+		"deleteText": "{count, plural, =0 {La liste est vide.} one {Son badge sera supprimé.} other {Ses # badges seront supprimés.}}"
+	},
+	"entries": {
+		"add": "Ajouter des noms",
+		"addSubmit": "{count, plural, =0 {Ajouter des badges} one {Ajouter # badge} other {Ajouter # badges}}",
+		"names": "Un badge par ligne",
+		"namesHelp": "« Nom » ou « Nom ; ligne secondaire ». Une copie depuis un tableur convient.",
+		"name": "Nom",
+		"secondary": "Ligne secondaire",
+		"secondaryHelp": "Fonction, équipe, association… Facultatif.",
+		"edit": "Corriger le badge",
+		"editAction": "Corriger",
+		"saved": "Badge enregistré.",
+		"remove": "Retirer",
+		"removeTitle": "Retirer le badge de {name} ?",
+		"removeText": "Seul le badge est retiré de cette liste.",
+		"removed": "Badge de {name} retiré.",
+		"deduplicate": "Retirer les doublons",
+		"search": "Chercher un nom",
+		"selectShown": "Sélectionner les badges affichés",
+		"selected": "{count, plural, =0 {Aucun sélectionné} one {# sélectionné} other {# sélectionnés}}",
+		"unselect": "Tout désélectionner",
+		"empty": "Aucun badge",
+		"emptyText": "Ajoutez des noms, importez un fichier ou partez des personnes de l’évènement."
+	},
+	"flag": {
+		"all": "Tous",
+		"filter": "Filtrer les badges",
+		"verify": "À vérifier",
+		"remove": "À retirer",
+		"verifyCount": "{count, plural, other {# à vérifier}}",
+		"removeCount": "{count, plural, other {# à retirer}}",
+		"help": "À vérifier : le nom d’origine a changé depuis votre correction. À retirer : la personne ne participe plus.",
+		"verifyHelp": "Le nom d’origine a changé. Enregistrer confirme ce badge."
+	},
+	"source": {
+		"action": "Ajouter depuis l’évènement",
+		"title": "Ajouter des personnes de l’évènement",
+		"help": "Les personnes déjà présentes dans la liste ne sont pas ajoutées deux fois.",
+		"label": "Personnes",
+		"submit": "Ajouter",
+		"volunteers": "Bénévoles acceptés",
+		"hosts": "Personnes qui animent",
+		"managers": "Gestionnaires de l’évènement",
+		"filter": "Lesquels ?",
+		"all": "Tous",
+		"team": "Équipe : {name}",
+		"post": "Poste : {name}"
+	},
+	"import": {
+		"title": "Importer un CSV",
+		"help": "Deux colonnes : le nom, puis une ligne secondaire facultative. UTF-8, 2 000 lignes et 1 Mo au plus.",
+		"example": "nom;fonction\nCamille Martin;Régie\nDominique Petit;Presse locale",
+		"choose": "Choisir un fichier",
+		"change": "Changer de fichier",
+		"submit": "Importer",
+		"rejected": "{count, plural, one {# ligne est à corriger} other {# lignes sont à corriger}} dans le fichier.",
+		"line": "Ligne {line} : {error}",
+		"more": "{count, plural, one {Et # autre ligne.} other {Et # autres lignes.}}"
+	},
+	"change": {
+		"refreshed": "Liste mise à jour",
+		"added": "{count, plural, one {# badge ajouté.} other {# badges ajoutés.}}",
+		"removed": "{count, plural, one {# badge retiré.} other {# badges retirés.}}",
+		"flagged": "{count, plural, one {# badge à revoir.} other {# badges à revoir.}}",
+		"none": "Rien à changer."
+	},
+	"pdf": {
+		"title": "Imprimer",
+		"all": "{count, plural, =0 {Aucun badge à imprimer} one {PDF du badge} other {PDF des # badges}}",
+		"selection": "PDF de la sélection ({count})",
+		"blank": "PDF de badges vierges",
+		"blankCount": "Badges vierges",
+		"blankInvalid": "De 1 à {max}",
+		"blankFile": "vierges",
+		"tooMany": "Un PDF contient au plus {max} badges : sélectionnez-en une partie.",
+		"withoutRemoved": "Le PDF complet laisse de côté les badges à retirer.",
+		"download": "Télécharger le PDF"
+	},
+	"preview": {
+		"title": "Aperçu",
+		"close": "Fermer l’aperçu",
+		"previous": "Page précédente",
+		"next": "Page suivante",
+		"page": "Page {page} sur {total}",
+		"label": "Aperçu du PDF, page {page} sur {total}",
+		"failed": "L’aperçu ne peut pas s’afficher sur cet appareil. Le PDF reste téléchargeable."
+	},
+	"conflict": {
+		"provided_type": "Cette liste est fournie : elle ne se supprime pas.",
+		"badge_limit": "Ce PDF aurait {count} badges, pour {limit} au plus : sélectionnez-en une partie.",
+		"generation_busy": "D’autres PDF sont en cours de préparation. Réessayez dans un instant.",
+		"limit_reached": "Le nombre maximal est atteint."
+	},
+	"violation": {
+		"label_blank": "Saisissez la mention à imprimer.",
+		"name_blank": "Le nom manque.",
+		"name_forbidden": "Le texte contient des caractères refusés (balises, adresse web…).",
+		"text_too_long": "Le texte dépasse 120 caractères.",
+		"file_missing": "Choisissez un fichier.",
+		"file_unknown": "Ce logo n’est plus disponible : ajoutez-le de nouveau.",
+		"file_too_large": "Le fichier est trop lourd.",
+		"file_unsupported_type": "Format refusé : utilisez une image PNG, JPEG ou WebP.",
+		"file_dimensions_too_large": "Cette image est trop grande.",
+		"file_invalid_image": "Ce fichier n’est pas une image lisible.",
+		"csv_not_utf8": "Le fichier n’est pas en UTF-8 : enregistrez-le au format « CSV UTF-8 ».",
+		"csv_too_many_lines": "2 000 lignes au plus.",
+		"csv_empty": "Le fichier ne contient aucun nom.",
+		"csv_unterminated_quote": "un guillemet n’est pas refermé.",
+		"csv_too_many_columns": "plus de deux colonnes.",
+		"badge_no_entries": "Il n’y a aucun badge à imprimer.",
+		"badge_entry_unknown": "Un badge sélectionné n’existe plus : rechargez la liste.",
+		"team_unknown": "Cette équipe n’existe plus.",
+		"post_unknown": "Ce poste n’existe plus.",
+		"filter_volunteers_only": "Le filtre ne s’applique qu’aux bénévoles.",
+		"color_invalid": "Choisissez une couleur."
+	}
+}

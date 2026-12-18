@@ -1,0 +1,63 @@
+# Transactional e-mails of the C1 work package (accounts, sessions, invitations). Plain text.
+# Parameters: %instance% (always), %host% (footer), %object%, %name% depending on the template.
+common:
+    footer: 'This e-mail was sent to you by %instance% (%host%). If you did not request it, you can ignore it.'
+    unsubscribe: 'To stop receiving e-mails from this instance at this address, open this link:'
+
+verify_email:
+    subject: 'Confirm your e-mail address — %instance%'
+    body: 'Hello, an account was created with this address on %instance%. To activate it, confirm your address. This link is valid for 24 hours and can be used once.'
+    action: 'Confirm my address:'
+
+reset_password:
+    subject: 'Reset your password — %instance%'
+    body: 'Hello, a password reset was requested for your %instance% account. This link is valid for 1 hour and can be used once. If you did not request it, ignore this message: your password stays unchanged.'
+    action: 'Choose a new password:'
+
+password_changed:
+    subject: 'Your password was changed — %instance%'
+    body: 'Hello, the password of your %instance% account was just changed and your other sessions were closed. If you did not make this change, reset your password right away from the sign-in page.'
+
+email_change_requested:
+    subject: 'E-mail address change requested — %instance%'
+    body: 'Hello, a change of the e-mail address of your %instance% account was requested. It only takes effect once confirmed from the new address. If you did not request it, cancel it with the link below (valid for 7 days), then change your password.'
+    action: 'Cancel this change:'
+
+email_change_confirm:
+    subject: 'Confirm your new e-mail address — %instance%'
+    body: 'Hello, this address was given as the new address of a %instance% account. This link is valid for 24 hours and can be used once.'
+    action: 'Confirm this address:'
+
+account_invitation:
+    subject: 'You are invited to create your account — %instance%'
+    body: 'Hello, you are invited to create an account on %instance%. This link is valid for 48 hours and can be used once: it lets you choose your password.'
+    action: 'Create my account:'
+
+invitation:
+    subject: 'Invitation — %instance%'
+    body: 'Hello, you are invited to join "%object%" on %instance%. This link is valid for 7 days. You will need to sign in, or create an account, with this address to accept or decline.'
+    action: 'View the invitation:'
+
+invitation_accepted:
+    subject: 'Invitation accepted — %instance%'
+    body: 'Hello, %name% accepted your invitation to join "%object%" on %instance%.'
+
+account_deleted:
+    subject: 'Your account was deleted — %instance%'
+    body: 'Hello, your %instance% account was deleted at your request. Your personal data was erased or made anonymous.'
+
+account_disabled:
+    subject: 'Your account was disabled — %instance%'
+    body: 'Hello, your %instance% account was disabled by an administrator of the instance and your sessions were closed. If you have any question, contact the people in charge of the instance.'
+
+totp_enabled:
+    subject: 'Two-step verification enabled — %instance%'
+    body: 'Hello, two-step verification was just enabled on your %instance% account. Keep your recovery codes in a safe place. If you did not make this change, change your password right away.'
+
+totp_disabled:
+    subject: 'Two-step verification disabled — %instance%'
+    body: 'Hello, two-step verification was just disabled on your %instance% account. If you did not make this change, change your password right away.'
+
+instance_mail_cap:
+    subject: 'E-mail cap reached — %instance%'
+    body: 'Hello, the hourly cap of e-mails sent to unverified addresses was just reached on %instance%. Such e-mails are suspended until the end of the hour. If this volume is unexpected, check the audit log.'

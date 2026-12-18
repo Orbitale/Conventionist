@@ -1,0 +1,19 @@
+{
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"noImplicitOverride": true,
+		"types": ["$app/types", "node"]
+	},
+	"exclude": ["node_modules", "build", "src/service-worker", "src/lib/api/generated/**/*.msw.ts"],
+	"include": [
+		"src",
+		"e2e",
+		"vite.config.ts",
+		"orval.config.ts",
+		"playwright.config.ts",
+		"prettier.config.js",
+		"eslint.config.js"
+	]
+}

@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../schema.json
+framework:
+    secret: '%env(APP_SECRET)%'
+    # API sans session PHP : l'authentification est un jeton opaque (SEC-11).
+    session: false
+    # SEC-28 : hôtes et mandataires de confiance, toujours configurés.
+    trusted_hosts: '%env(TRUSTED_HOSTS)%'
+    trusted_proxies: '%env(TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port']
+    # Identifiants UUID v7 (ARCHITECTURE §3.2).
+    uid:
+        default_uuid_version: 7
+        time_based_uuid_version: 7
+    http_client:
+        default_options:
+            timeout: 2
+            max_duration: 5
+
+when@test:
+    framework:
+        test: true

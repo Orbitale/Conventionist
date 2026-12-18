@@ -1,0 +1,63 @@
+# E-mails transactionnels du chantier C1 (comptes, sessions, invitations). Texte brut.
+# Paramètres : %instance% (toujours), %host% (pied de page), %object%, %name% selon le gabarit.
+common:
+    footer: 'Cet e-mail vous est envoyé par %instance% (%host%). Si vous n''êtes pas à l''origine de cette demande, vous pouvez l''ignorer.'
+    unsubscribe: 'Pour ne plus recevoir d''e-mail de cette instance à cette adresse, ouvrez ce lien :'
+
+verify_email:
+    subject: 'Confirmez votre adresse e-mail — %instance%'
+    body: 'Bonjour, un compte a été créé avec cette adresse sur %instance%. Pour l''activer, confirmez votre adresse. Ce lien est valable 24 heures et ne sert qu''une fois.'
+    action: 'Confirmer mon adresse :'
+
+reset_password:
+    subject: 'Réinitialisation de votre mot de passe — %instance%'
+    body: 'Bonjour, une réinitialisation du mot de passe de votre compte %instance% a été demandée. Ce lien est valable 1 heure et ne sert qu''une fois. Si vous n''avez rien demandé, ignorez ce message : votre mot de passe reste inchangé.'
+    action: 'Choisir un nouveau mot de passe :'
+
+password_changed:
+    subject: 'Votre mot de passe a été modifié — %instance%'
+    body: 'Bonjour, le mot de passe de votre compte %instance% vient d''être modifié et vos autres sessions ont été fermées. Si vous n''êtes pas à l''origine de ce changement, réinitialisez votre mot de passe sans attendre depuis la page de connexion.'
+
+email_change_requested:
+    subject: 'Changement d''adresse e-mail demandé — %instance%'
+    body: 'Bonjour, un changement de l''adresse e-mail de votre compte %instance% a été demandé. Il ne sera effectif qu''après confirmation depuis la nouvelle adresse. Si vous n''êtes pas à l''origine de cette demande, annulez-la avec le lien ci-dessous (valable 7 jours), puis changez votre mot de passe.'
+    action: 'Annuler ce changement :'
+
+email_change_confirm:
+    subject: 'Confirmez votre nouvelle adresse e-mail — %instance%'
+    body: 'Bonjour, cette adresse a été indiquée comme nouvelle adresse d''un compte %instance%. Ce lien est valable 24 heures et ne sert qu''une fois.'
+    action: 'Confirmer cette adresse :'
+
+account_invitation:
+    subject: 'Vous êtes invité à créer votre compte — %instance%'
+    body: 'Bonjour, vous êtes invité à créer un compte sur %instance%. Ce lien est valable 48 heures et ne sert qu''une fois : il vous permet de choisir votre mot de passe.'
+    action: 'Créer mon compte :'
+
+invitation:
+    subject: 'Invitation — %instance%'
+    body: 'Bonjour, vous êtes invité à rejoindre « %object% » sur %instance%. Ce lien est valable 7 jours. Vous devrez vous connecter, ou créer un compte, avec cette adresse pour accepter ou refuser.'
+    action: 'Voir l''invitation :'
+
+invitation_accepted:
+    subject: 'Invitation acceptée — %instance%'
+    body: 'Bonjour, %name% a accepté votre invitation à rejoindre « %object% » sur %instance%.'
+
+account_deleted:
+    subject: 'Votre compte a été supprimé — %instance%'
+    body: 'Bonjour, votre compte %instance% a été supprimé à votre demande. Vos données personnelles ont été effacées ou rendues anonymes.'
+
+account_disabled:
+    subject: 'Votre compte a été désactivé — %instance%'
+    body: 'Bonjour, votre compte %instance% a été désactivé par un administrateur de l''instance et vos sessions ont été fermées. Pour toute question, contactez les responsables de l''instance.'
+
+totp_enabled:
+    subject: 'Validation en deux étapes activée — %instance%'
+    body: 'Bonjour, la validation en deux étapes vient d''être activée sur votre compte %instance%. Conservez vos codes de secours en lieu sûr. Si vous n''êtes pas à l''origine de ce changement, changez votre mot de passe sans attendre.'
+
+totp_disabled:
+    subject: 'Validation en deux étapes désactivée — %instance%'
+    body: 'Bonjour, la validation en deux étapes vient d''être désactivée sur votre compte %instance%. Si vous n''êtes pas à l''origine de ce changement, changez votre mot de passe sans attendre.'
+
+instance_mail_cap:
+    subject: 'Plafond d''e-mails atteint — %instance%'
+    body: 'Bonjour, le plafond horaire d''e-mails envoyés à des adresses non vérifiées vient d''être atteint sur %instance%. Les envois de ce type sont suspendus jusqu''à la fin de l''heure. Si ce volume n''est pas attendu, consultez le journal d''audit.'

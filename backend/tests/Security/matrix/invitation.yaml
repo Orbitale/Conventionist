@@ -1,0 +1,44 @@
+# Matrice de droits — invitations à un rôle contextuel (chantier C1), exercées avec le type de
+# test `test_sandbox` : GL possède l'objet cible et y a invité PA_OWNER. Chaque domaine ajoute dans
+# SON fichier les lignes de ses propres types (mêmes opérations, autre `request`) — voir README.md.
+resource: invitation
+states: [default]
+
+operations:
+    invite:
+        fs: ROL-04
+        request: { body: { type: '@sandboxType', targetId: '@userGL', email: quelquun@matrix.test } }
+        # Sans droit sur l'objet : 404 (SEC-03). Le super-administrateur peut tout (ROL-06).
+        cells: { default: { 202: [GL, SA], 404: ['@members', -GL, SA_NO_TOTP], 401: ['@unauthenticated'] } }
+    listPendingInvitations:
+        fs: ROL-04
+        request: { query: { type: '@sandboxType', targetId: '@userGL' } }
+        cells: { default: { 200: [GL, SA], 404: ['@members', -GL, SA_NO_TOTP], 401: ['@unauthenticated'] } }
+        fields: [member, 'member[].id', 'member[].type', 'member[].targetId', 'member[].email', 'member[].createdAt', 'member[].expiresAt']
+    revokeInvitation:
+        fs: ROL-04
+        request: { params: { id: '@sandboxInvitation' } }
+        cells: { default: { 204: [GL, SA], 404: ['@members', -GL, SA_NO_TOTP], 401: ['@unauthenticated'] } }
+    listMyInvitations:
+        fs: CPT-07
+        cells: { default: { 200: ['@authenticated'], 401: ['@unauthenticated'] } }
+        fields: [member, 'member[].id', 'member[].type', 'member[].objectName', 'member[].expiresAt']
+    acceptMyInvitation:
+        fs: ROL-04
+        request: { params: { id: '@sandboxInvitation' } }
+        # Seul le compte vérifié de l'adresse invitée voit et accepte l'invitation (SEC-22).
+        cells: { default: { 204: [PA_OWNER], 404: ['@authenticated', -PA_OWNER], 401: ['@unauthenticated'] } }
+    declineMyInvitation:
+        fs: ROL-04
+        request: { params: { id: '@sandboxInvitation' } }
+        cells: { default: { 204: [PA_OWNER], 404: ['@authenticated', -PA_OWNER], 401: ['@unauthenticated'] } }
+    previewInvitation:
+        fs: ROL-04
+        request: { body: { token: '@sandboxInvitationToken' } }
+        cells: { default: { 200: ['@public'], 401: ['@invalid_session'] } }
+        fields: [id, type, objectName, expiresAt]
+    acceptInvitation:
+        fs: ROL-04
+        request: { body: { token: '@sandboxInvitationToken' } }
+        # Posséder le lien ne suffit pas : il faut le compte de l'adresse invitée.
+        cells: { default: { 204: [PA_OWNER], 403: ['@authenticated', -PA_OWNER], 401: ['@unauthenticated'] } }

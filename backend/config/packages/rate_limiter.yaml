@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../schema.json
+# Fichier partagé (ARCHITECTURE §6.2) : configuration UNIQUE des limites de débit de
+# docs/SECURITY.md annexe A (SEC-09). Tous les limiteurs sont déclarés d'avance ; les chantiers
+# les injectent par leur nom (`RateLimiterFactoryInterface $loginIpLimiter`, etc.).
+#
+# Ne sont PAS des limiteurs de débit (pas de fenêtre de temps) et ne figurent donc pas ici :
+#  - connexion par compte : délai progressif plafonné à 30 s, jamais de blocage (C1) ;
+#  - inscriptions non confirmées par adresse (1 par séance, 3 par évènement) : comptage métier (C3b) ;
+#  - générations de PDF simultanées (2 par instance, attente 60 s au plus) : sémaphore symfony/lock (C5).
+framework:
+    rate_limiter:
+        # Connexion, par couple (compte, adresse) : 5 essais par 15 min.
+        login_account_ip: { policy: sliding_window, limit: 5, interval: '15 minutes' }
+        # Connexion, par adresse (IPv6 : /64) : 30 par heure.
+        login_ip: { policy: sliding_window, limit: 30, interval: '1 hour' }
+        # Formulaires publics, par adresse : 10 par heure.
+        public_form_ip: { policy: sliding_window, limit: 10, interval: '1 hour' }
+        # Invitations, par compte : 10 par heure.
+        invitation_account: { policy: sliding_window, limit: 10, interval: '1 hour' }
+        # E-mails vers une adresse non vérifiée : 3 par heure et 10 par jour.
+        unverified_email_hourly: { policy: sliding_window, limit: 3, interval: '1 hour' }
+        unverified_email_daily: { policy: sliding_window, limit: 10, interval: '1 day' }
+        # E-mails vers adresses non vérifiées, toute l'instance : 500 par heure (configurable), alerte aux SA.
+        unverified_email_instance: { policy: sliding_window, limit: '%env(int:APP_UNVERIFIED_EMAILS_PER_HOUR)%', interval: '1 hour' }
+        # Renvoi d'un lien de gestion : 1 par heure, par adresse et par objet.
+        manage_link_resend: { policy: sliding_window, limit: 1, interval: '1 hour' }
+        # Essais de jeton de lien invalides, par adresse : 10 par heure.
+        invalid_link_token_ip: { policy: sliding_window, limit: 10, interval: '1 hour' }
+        # Génération de PDF, par compte : 10 par heure.
+        pdf_account: { policy: sliding_window, limit: 10, interval: '1 hour' }
+        # Exports, import CSV, téléchargement de ses données, changement d'e-mail, par compte : 10 par heure chacun.
+        export_account: { policy: sliding_window, limit: 10, interval: '1 hour' }
+        csv_import_account: { policy: sliding_window, limit: 10, interval: '1 hour' }
+        data_download_account: { policy: sliding_window, limit: 10, interval: '1 hour' }
+        email_change_account: { policy: sliding_window, limit: 10, interval: '1 hour' }
+        # Envoi d'image (fond de plan, couverture, logos), par compte : 60 par heure.
+        file_upload_account: { policy: sliding_window, limit: 60, interval: '1 hour' }
+        # Résumé aux gestionnaires (NOTIF-06) : 1 e-mail par heure et par évènement.
+        manager_digest_event: { policy: sliding_window, limit: 1, interval: '1 hour' }
+
+# Limitation désactivée par défaut en test (ARCHITECTURE §5.1) ; les tests de limitation la
+# réactivent à part, horloge fixée (outillage livré par C1).
+when@test:
+    framework:
+        rate_limiter:
+            login_account_ip: { policy: no_limit }
+            login_ip: { policy: no_limit }
+            public_form_ip: { policy: no_limit }
+            invitation_account: { policy: no_limit }
+            unverified_email_hourly: { policy: no_limit }
+            unverified_email_daily: { policy: no_limit }
+            unverified_email_instance: { policy: no_limit }
+            manage_link_resend: { policy: no_limit }
+            invalid_link_token_ip: { policy: no_limit }
+            pdf_account: { policy: no_limit }
+            export_account: { policy: no_limit }
+            csv_import_account: { policy: no_limit }
+            data_download_account: { policy: no_limit }
+            email_change_account: { policy: no_limit }
+            file_upload_account: { policy: no_limit }
+            manager_digest_event: { policy: no_limit }

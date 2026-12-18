@@ -1,0 +1,84 @@
+{
+	"nav": {
+		"instances": "Changer d’instance"
+	},
+	"instances": {
+		"title": "Instances",
+		"firstTitle": "Bienvenue dans Conventionist",
+		"intro": "Conventionist est installé par chaque association sur son propre site, appelé « instance ». Saisissez l’adresse de celle de votre évènement : elle figure sur son site ou dans ses e-mails.",
+		"listTitle": "Instances enregistrées",
+		"addTitle": "Ajouter une instance",
+		"url": "Adresse de l’instance",
+		"urlHelp": "Par exemple : https://asso.example",
+		"urlRequired": "Saisissez l’adresse de l’instance.",
+		"check": "Continuer",
+		"checking": "Vérification de l’adresse…",
+		"found": "Instance trouvée",
+		"confirm": "Vérifiez qu’il s’agit bien de celle de votre évènement.",
+		"use": "Utiliser cette instance",
+		"openExisting": "Ouvrir cette instance",
+		"already": "Cette instance est déjà enregistrée.",
+		"edit": "Modifier l’adresse",
+		"current": "Ouverte",
+		"loggedIn": "Connecté",
+		"demo": "Démonstration",
+		"open": "Ouvrir",
+		"openNamed": "Ouvrir {name}",
+		"backTo": "Revenir à {name}",
+		"rename": "Renommer",
+		"renameNamed": "Renommer {name}",
+		"renameTitle": "Renommer l’instance",
+		"name": "Nom affiché sur cet appareil",
+		"nameHelp": "Laissez vide pour reprendre « {name} ».",
+		"renamed": "Instance renommée.",
+		"remove": "Retirer",
+		"removeNamed": "Retirer {name}",
+		"removeTitle": "Retirer « {name} » ?",
+		"removeText": "Vous serez déconnecté de {host} et ses informations enregistrées sur cet appareil seront effacées. Votre compte et vos inscriptions restent sur l’instance.",
+		"removed": "Instance retirée.",
+		"change": "Changer d’instance",
+		"site": "Site de l’instance"
+	},
+	"compatibility": {
+		"client_too_old": {
+			"title": "Application à mettre à jour.",
+			"text": "Cette instance demande la version {required} de l’application ; vous avez la version {client}. Vous pouvez consulter, mais pas modifier. Mettez l’application à jour."
+		},
+		"instance_too_old": {
+			"title": "Instance trop ancienne.",
+			"text": "Cette instance utilise la version {api} de Conventionist, trop ancienne pour cette application (version {client}). Vous pouvez consulter, mais pas modifier. Prévenez l’association qui la gère."
+		}
+	},
+	"session": {
+		"volatile": "Cet ordinateur n’a pas de trousseau de mots de passe : vous devrez vous reconnecter à chaque ouverture de l’application.",
+		"unprotectedTitle": "Connexion moins bien protégée sur cet appareil",
+		"unprotected": "Le coffre sécurisé de cet appareil ne répond pas. Votre connexion est gardée dans l’espace privé de l’application, sans chiffrement supplémentaire. Si l’appareil est partagé ou risque d’être perdu, déconnectez-vous après chaque utilisation."
+	},
+	"file": {
+		"title": "Votre fichier est prêt",
+		"share": "Partager",
+		"save": "Enregistrer",
+		"saved": "Fichier enregistré : {name}"
+	},
+	"errors": {
+		"invalid_params": "L’application n’a pas pu envoyer cette demande. Réessayez.",
+		"invalid_url": "Cette adresse n’est pas valide. Saisissez une adresse de site, par exemple https://asso.example.",
+		"insecure_url": "Cette adresse n’est pas sécurisée. L’application n’accepte que les adresses qui commencent par https://.",
+		"network": "Aucune réponse à cette adresse. Vérifiez-la, ainsi que votre connexion à Internet, puis réessayez.",
+		"timeout": "Cette adresse met trop de temps à répondre. Réessayez dans un instant.",
+		"not_an_instance": "Il n’y a pas d’instance Conventionist à cette adresse. Vérifiez l’adresse auprès de l’association.",
+		"client_too_old": "Cette instance demande une version plus récente de l’application. Mettez l’application à jour, puis réessayez.",
+		"instance_too_old": "Cette instance utilise une version de Conventionist trop ancienne pour cette application. Prévenez l’association qui la gère.",
+		"duplicate_instance": "Cette instance est déjà enregistrée.",
+		"not_found": "Cette instance n’est plus enregistrée sur cet appareil.",
+		"no_active_instance": "Choisissez d’abord une instance.",
+		"instance_changed": "Vous avez changé d’instance entre-temps. Recommencez.",
+		"foreign_origin": "L’application a refusé une demande vers un autre site.",
+		"foreign_redirect": "L’instance renvoie vers un autre site : l’application ne l’a pas suivie. Prévenez l’association qui la gère.",
+		"reserved_path": "L’application n’a pas pu envoyer cette demande. Réessayez.",
+		"incompatible_instance": "Modification impossible : l’application et l’instance n’ont pas des versions compatibles.",
+		"too_large": "Ce fichier est trop volumineux pour l’application. Utilisez le site de l’instance.",
+		"storage": "L’enregistrement sur cet appareil a échoué. Vérifiez l’espace disponible, puis réessayez.",
+		"internal": "L’application a rencontré un problème. Réessayez."
+	}
+}

@@ -1,0 +1,55 @@
+# Matrice de droits des fichiers envoyés (Common, chantier C2 ;
+# uploadEventFile branché par C3a). Format : README.md. Objets « @… » : tests/Venue/World/VenueWorldContributor.php.
+# Cases écrites par un auteur indépendant (MX-a) et reprises telles quelles par C2 : aucune n'a été élargie.
+#
+# Cible unique de getFile : `@mapImageA`, image de fond du plan `@mapA` (publié, affiché par le seul
+# évènement publié `@eventA`). L'outillage n'admet qu'une requête par opération : la couverture
+# d'un évènement (publique ssi évènement publié), le logo de badge (jamais public) et le logo
+# d'instance (toujours public) demandent des tests ciblés (QUESTIONS.md, O-3).
+#
+# getFile est une réponse binaire (seul le code est vérifié ici) ; uploadVenueFile envoie un vrai
+# fichier (`request.files`). En-têtes, contenu réencodé, refus de type et de taille, autres
+# fichiers (couverture, logo) : tests ciblés dans tests/Venue/FileTest.php.
+# uploadEventFile est branché par C3a (src/State/Event/EventFileProcessor.php) ; tests ciblés : tests/Event/EventFileTest.php.
+resource: file
+states:
+    - default        # plan A publié, affiché par l'évènement A publié : fichier PUBLIC (SEC-10)
+    - event_draft    # évènement A dépublié : plus aucun évènement publié n'affiche le plan → fichier privé
+    - map_draft      # plan A en brouillon (et retiré des plans affichés) → fichier privé, GL seulement
+
+x-cells:
+    venue_manage_201: &venue_manage_201 { 201: [GL, AD_GL, SA], 404: ['@members', -GL, -AD_GL, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    event_manage_201: &event_manage_201 { 201: [GE, SA], 404: ['@members', -GE, SA_NO_TOTP], 401: ['@unauthenticated'] }
+
+operations:
+    getFile:
+        fs: SEC-10, PLAN-11, SEC-21
+        request: { params: { id: '@mapImageA' } }
+        cells:
+            # Public : tout le monde, sans session ; un jeton invalide reste 401.
+            default: { 200: ['@public'], 401: ['@invalid_session'] }
+            # Privé, plan toujours publié : habilités du plan = MAP_READ (GL, SA ; organisateur autorisé et GE
+            # d'un évènement du lieu, SEC-21). GE_OTHER_VENUE, GL_OTHER (association B) : 404. Anonyme : 401.
+            event_draft: { 200: [GL, AD_GL, ORGANIZER, GE, GE_OTHER, SA], 404: ['@members', -GL, -AD_GL, -ORGANIZER, -GE, -GE_OTHER, SA_NO_TOTP], 401: ['@unauthenticated'] }
+            # Privé, plan brouillon : jamais lisible par GE ni organisateur autorisé (SEC-21).
+            map_draft: { 200: [GL, AD_GL, SA], 404: ['@members', -GL, -AD_GL, SA_NO_TOTP], 401: ['@unauthenticated'] }
+        # Flux image : aucun champ JSON. En-têtes à vérifier par test ciblé (SEC-10) : type fixe, nosniff,
+        # CSP sandbox, Content-Disposition ; `Cache-Control: private, no-store` hors état `default`.
+
+    uploadVenueFile:
+        fs: PLAN-02, SEC-10
+        request: { params: { id: '@venueA' }, files: { file: 'png:16x16' } }
+        cells:
+            default: *venue_manage_201
+            event_draft: *venue_manage_201
+            map_draft: *venue_manage_201
+        fields: [id, mimeType, width, height, size]
+
+    uploadEventFile:
+        fs: EVT-04, BADGE-04, SEC-10
+        request: { params: { id: '@eventA' }, query: { purpose: event_cover }, files: { file: 'png:16x16' } }
+        cells:
+            default: *event_manage_201
+            event_draft: *event_manage_201      # un brouillon est modifiable par ses gestionnaires
+            map_draft: *event_manage_201
+        fields: [id, mimeType, width, height, size]

@@ -1,0 +1,29 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "main",
+	"description": "Fenêtre principale, fichiers embarqués uniquement (aucune origine distante, SEC-20 d) : les commandes de la coquille, une à une. Du cœur de Tauri, seulement ce que demande le bouton Retour d'Android (l'écouter, quitter l'application). Aucune permission des modules dialog, fs et opener, qui ne servent que depuis Rust.",
+	"local": true,
+	"windows": ["main"],
+	"permissions": [
+		"allow-probe-instance",
+		"allow-add-instance",
+		"allow-list-instances",
+		"allow-select-instance",
+		"allow-rename-instance",
+		"allow-refresh-instance",
+		"allow-remove-instance",
+		"allow-login",
+		"allow-logout",
+		"allow-session-state",
+		"allow-flush-pending-revocations",
+		"allow-api-request",
+		"allow-save-file",
+		"allow-share-file",
+		"allow-print-page",
+		"allow-set-bars",
+		"allow-instance-logo",
+		"core:app:allow-register-listener",
+		"core:app:allow-remove-listener",
+		"core:app:allow-exit"
+	]
+}

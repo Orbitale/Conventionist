@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../schema.json
+# Fichier partagé (ARCHITECTURE §6.2). Transport Doctrine : aucun service supplémentaire (§3.1).
+# Mode sans processus de fond (§3.6) : cron chaque minute, `bin/console messenger:consume --all --exclude-receivers=failed --time-limit=55`.
+framework:
+    messenger:
+        failure_transport: failed
+
+        transports:
+            async:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                retry_strategy:
+                    max_retries: 3
+                    delay: 5000
+                    multiplier: 3
+            failed: 'doctrine://default?queue_name=failed&auto_setup=0'
+
+        routing:
+            # Tous les e-mails partent par la file.
+            Symfony\Component\Mailer\Messenger\SendEmailMessage: async
+            # Les messages métier sont routés ici par le coordinateur, à la demande des chantiers.
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                # `in-memory://` par défaut (.env.test) ; `make e2e` passe `sync://` pour que les
+                # e-mails arrivent dans Mailpit.
+                async: '%env(MESSENGER_TRANSPORT_DSN)%'
+                failed: 'in-memory://'

@@ -1,0 +1,12 @@
+/.agents
+/build/
+/.svelte-kit/
+/node_modules/
+/vendor/
+/src/lib/api/generated/
+/src-tauri/
+/test-results/
+/playwright-report/
+/openapi.json
+pnpm-lock.yaml
+/.vitest/

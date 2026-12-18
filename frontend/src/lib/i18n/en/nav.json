@@ -1,0 +1,36 @@
+{
+	"menu": "Menu",
+	"breadcrumb": "Breadcrumb",
+	"locale": {
+		"fr": "Show this page in French",
+		"en": "Show this page in English"
+	},
+	"theme": {
+		"dark": "Switch to dark theme",
+		"light": "Switch to light theme"
+	},
+	"site": {
+		"label": "Site navigation",
+		"home": "Home",
+		"open": "Public site"
+	},
+	"account": {
+		"label": "“My space” navigation",
+		"home": "My space home",
+		"menu": "Account",
+		"myAccount": "My space",
+		"open": "My space ({name})",
+		"login": "Sign in",
+		"logout": "Sign out"
+	},
+	"manage": {
+		"label": "Organisation navigation",
+		"home": "Organisation",
+		"open": "Organisation",
+		"currentEvent": "Current event",
+		"chooseEvent": "Choose an event"
+	},
+	"instance": {
+		"open": "Instance"
+	}
+}

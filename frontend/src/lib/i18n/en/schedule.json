@@ -1,0 +1,235 @@
+{
+	"title": "Schedule",
+	"day": "Day",
+	"nextDay": "+1 d",
+	"count": "{count, plural, =0 {no slot} one {# slot} other {# slots}}",
+	"backToDay": "See this day in the schedule",
+	"noLocationTitle": "This venue has no location yet.",
+	"noLocationText": "The schedule is built on the venue’s floors, rooms and booths: add them first in the venue layout.",
+	"nav": {
+		"planning": "Planning",
+		"activities": "Organisation activities"
+	},
+	"actions": {
+		"newSlot": "New slot",
+		"series": "Series of slots",
+		"export": "Export as CSV",
+		"print": "Printable version"
+	},
+	"view": {
+		"label": "View",
+		"grid": "Grid",
+		"list": "List"
+	},
+	"filter": {
+		"location": "Location",
+		"allLocations": "All locations",
+		"state": "Slots",
+		"allSlots": "All",
+		"empty": "Empty",
+		"filled": "Filled",
+		"usedOnly": "Only locations in use",
+		"byLocation": "Group by location",
+		"on": "Yes",
+		"off": "No"
+	},
+	"empty": {
+		"title": "No slot on this day.",
+		"text": "Create a slot, or a whole series at once.",
+		"noneEmpty": "No slot of this kind on this day."
+	},
+	"grid": {
+		"label": "Schedule for {day}",
+		"help": "Drag over a column to create a slot, drag a slot to move it. With a keyboard, the list view offers the same through forms.",
+		"helpReadonly": "Read-only. The list view shows the same content.",
+		"collapse": "Collapse sub-locations",
+		"expand": "Expand sub-locations"
+	},
+	"list": {
+		"add": "Add a slot",
+		"editSlot": "Edit the slot"
+	},
+	"slot": {
+		"slot": "Slot",
+		"empty": "Empty slot",
+		"emptyPlace": "Empty slot: add an activity",
+		"hidden": "Hidden from the public",
+		"proposable": "Open to suggestions",
+		"shared": "Shared location",
+		"otherEvent": "Location also used by another event",
+		"otherEventTimes": "Warning: another event uses this location ({times}).",
+		"unknownLocation": "Unknown location",
+		"session": "Session in this slot",
+		"openSession": "Open the session"
+	},
+	"gauge": {
+		"limited": "{taken} / {capacity} seats",
+		"unlimited": "{count, plural, =0 {no seat taken, unlimited} one {# seat taken, unlimited} other {# seats taken, unlimited}}"
+	},
+	"access": {
+		"free": "Free access",
+		"open": "Registrations open",
+		"closed": "Registrations closed"
+	},
+	"form": {
+		"location": "Location",
+		"chooseLocation": "Choose a location",
+		"locationRequired": "Choose a location.",
+		"exclusive": "Uses the whole location",
+		"exclusiveHelp": "Nothing else can take place at the same time in its sub-locations (rooms of a floor, booths of a room).",
+		"proposable": "Open to hosts’ suggestions",
+		"proposableHelp": "People proposing an activity can suggest this slot while it is empty.",
+		"equipment": "Equipment available",
+		"equipmentHelp": "Visible to hosts: tables, sound system, projector…",
+		"create": "Create the slot",
+		"created": "The slot has been created.",
+		"saved": "The slot has been saved.",
+		"editTitle": "Edit the slot"
+	},
+	"conflict": {
+		"expected": "In the way at these times:",
+		"refused": "Refused: these slots already use the location.",
+		"more": "{count, plural, one {and # other} other {and # others}}"
+	},
+	"impact": {
+		"title": "People affected",
+		"people": "{registrations, plural, =0 {No registration.} one {# registration ({seats, plural, one {# person} other {# people}}): it is kept.} other {# registrations ({seats, plural, one {# person} other {# people}}): they are kept.}}",
+		"shift": "Linked volunteer shift: {post}, {time} ({count, plural, =0 {nobody assigned} one {# volunteer assigned} other {# volunteers assigned}})",
+		"action": {
+			"shift": "Shift by the same amount",
+			"keep": "Leave as is",
+			"unlink": "Remove the link"
+		},
+		"notify": "Notify the people affected",
+		"reason": "Reason, quoted in the email (optional)"
+	},
+	"move": {
+		"title": "Move “{title}”?",
+		"from": "From",
+		"to": "To",
+		"confirm": "Move",
+		"done": "The move has been saved."
+	},
+	"moveSession": {
+		"title": "Move the session",
+		"help": "To another empty slot. The current slot becomes empty again.",
+		"choose": "Empty slot",
+		"none": "No empty slot on this day.",
+		"noneText": "Choose another day, or change the times of the current slot.",
+		"submit": "Move the session"
+	},
+	"place": {
+		"title": "Add an activity",
+		"mode": "Where does the activity come from?",
+		"modes": {
+			"proposal": "From a proposal received",
+			"existing": "From an existing organisation activity",
+			"new": "From a new organisation activity"
+		},
+		"noProposal": "No proposal to schedule.",
+		"proposalHelp": "Open a proposal to schedule it in this slot.",
+		"examine": "Review and schedule",
+		"noActivity": "No organisation activity.",
+		"activity": "Activity",
+		"chooseActivity": "Choose an activity",
+		"submit": "Add to this slot",
+		"createSubmit": "Create and add the activity",
+		"done": "The activity has been added. Its registrations are closed for now."
+	},
+	"delete": {
+		"heading": "Delete the slot",
+		"help": "The slot is empty: deleting it affects nobody.",
+		"filled": "This slot holds a session: cancel or move it first.",
+		"title": "Delete this slot?",
+		"text": "The empty slot {time}, {location}, will be deleted.",
+		"action": "Delete",
+		"done": "The slot has been deleted."
+	},
+	"series": {
+		"title": "Series of slots",
+		"intro": "The same times, repeated over several locations and days. A preview is shown before anything is created.",
+		"locationIds": "Locations",
+		"locationRequired": "Choose at least one location.",
+		"days": "Days",
+		"dayRequired": "Choose at least one day.",
+		"dayStart": "From",
+		"dayEnd": "To",
+		"timeRequired": "Enter a time.",
+		"durationMinutes": "Duration (minutes)",
+		"durationRequired": "Enter a duration.",
+		"breakMinutes": "Break (minutes)",
+		"preview": "Show the preview",
+		"willCreate": "{count, plural, =0 {No slot to create} one {# slot to create} other {# slots to create}}",
+		"willSkip": "{count, plural, one {# slot skipped: the location is already in use} other {# slots skipped: the location is already in use}}",
+		"create": "{count, plural, =0 {Nothing to create} one {Create # slot} other {Create # slots}}",
+		"created": "{count, plural, =0 {No slot created.} one {# slot has been created.} other {# slots have been created.}}"
+	},
+	"print": {
+		"title": "Printable schedule",
+		"allDays": "Every day",
+		"none": "No session.",
+		"time": "Time",
+		"activity": "Activity"
+	},
+	"session": {
+		"title": "Session",
+		"cancelled": "Cancelled",
+		"hosts": "Hosted by {hosts}",
+		"reason": "Reason for cancellation: {reason}",
+		"proposal": "See the proposal",
+		"registrations": "Registrations",
+		"manageRegistrations": "Manage attendees"
+	},
+	"settings": {
+		"title": "Session settings",
+		"saved": "The session settings have been saved.",
+		"visible": "Visible to the public",
+		"visibleHelp": "When hidden, it does not appear on the site; its attendees still see it.",
+		"access": "Access",
+		"accessFree": "Free access, no registration",
+		"accessRegistration": "Registration required",
+		"registrationsOpen": "Registrations open",
+		"registrationsOpenHelp": "Closing them keeps the people already registered.",
+		"capacity": "Capacity",
+		"capacityHelp": "{taken, plural, =0 {Maximum number of people. Empty: unlimited.} one {Maximum number of people. Empty: unlimited. # seat already taken.} other {Maximum number of people. Empty: unlimited. # seats already taken.}}",
+		"capacityInvalid": "Enter a whole number, or leave empty.",
+		"maxGroupSize": "Maximum group size",
+		"maxGroupSizeHelp": "Number of people a single registration can include.",
+		"message": "Message to attendees",
+		"messageHelp": "Shown to registered people: what to bring, meeting point…",
+		"hideTitle": "Hide this session?",
+		"hideText": "{registrations, plural, one {# registration} other {# registrations}} ({seats, plural, one {# person} other {# people}}): these people will still see it, the rest of the public will not.",
+		"hideConfirm": "Hide the session"
+	},
+	"cancel": {
+		"heading": "Cancel the session",
+		"help": "Registered people are notified. Cancellation is final.",
+		"open": "Cancel the session…",
+		"title": "Cancel “{title}”?",
+		"impact": "{registrations, plural, =0 {No registration to cancel.} one {# registration ({seats, plural, one {# person} other {# people}}) will be cancelled.} other {# registrations ({seats, plural, one {# person} other {# people}}) will be cancelled.}} {shifts, plural, =0 {} one {# volunteer shift will lose its link to the session, without being deleted.} other {# volunteer shifts will lose their link to the session, without being deleted.}}",
+		"reason": "Reason (optional)",
+		"reasonHelp": "Quoted in the email and shown on the cancelled session.",
+		"deleteSlot": "Also delete the slot, instead of leaving it empty",
+		"submit": "Cancel the session",
+		"done": "The session has been cancelled."
+	},
+	"activity": {
+		"listTitle": "Organisation activities",
+		"intro": "Activities run by the organisation itself, without a proposal. They are created by filling an empty slot.",
+		"empty": "No organisation activity.",
+		"emptyText": "Open an empty slot in the schedule to create one.",
+		"name": "Activity name",
+		"nameRequired": "Enter a name.",
+		"type": "Type",
+		"description": "Description",
+		"audience": "Audience",
+		"host": "Displayed host name",
+		"hostHelp": "Free text, as the public will see it.",
+		"invite": "Invite a host by email",
+		"inviteHelp": "The person becomes a host of the activity once they accept.",
+		"sessions": "{count, plural, =0 {no session} one {# session} other {# sessions}}",
+		"edit": "Edit",
+		"saved": "“{name}” has been saved.",
+		"deleted": "“{name}” has been deleted."
+	}
+}

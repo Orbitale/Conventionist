@@ -1,0 +1,185 @@
+# BROUILLON (agent MX-b, auteur indépendant) — matrice de droits des affectations et du pointage
+# des bénévoles, y compris par l'animateur (Volunteer, chantier C4 ; BENO-07, BENO-10, PROP-11).
+# Format : ../matrix/README.md. Objets « @… » : WORLD-NEEDS-b.md.
+#
+# Affectation de référence : @assignmentA = BE_ASSIGNED sur @shiftA (poste A, équipe A), créneau lié
+# à la séance A (animateurs validés : AN, CO_HOST).
+#   Gestion (SHIFT_ASSIGNMENT_MANAGE, VOLUNTEER_SHIFT_MANAGE) : GE, SA, RE de l'équipe (RE, RE_VOLUNTEER).
+#   Pointage « déclaré par l'animateur » (SHIFT_ASSIGNMENT_HOST_CHECK) : en plus AN et CO_HOST,
+#   seulement à ± 2 h du créneau.
+# Cas croisés à 404 : RE_OTHER (équipe A2) ; AN_OTHER (séance d'un autre animateur) ;
+# CO_HOST_PENDING (non validé) ; BE_ASSIGNED (le bénévole ne se pointe pas lui-même) ; BE_UNASSIGNED.
+# L'animateur n'affecte jamais (assignVolunteer, removeShiftAssignment : 404 pour AN).
+# Annexe B : l'animateur ne reçoit que nom et pointage (SessionVolunteerForHost) — ni identifiant de
+# fiche, ni équipe, ni origine, ni coordonnées.
+#
+# États (appliqués à @assignmentA) :
+#   default         affectée ; le créneau est dans 30 jours (hors fenêtre de l'animateur)
+#   in_progress     affectée ; le créneau est en cours (dans la fenêtre ± 2 h)
+#   present         arrivée pointée, créneau en cours
+#   done            départ pointé, créneau en cours
+#   absent          marquée absente, créneau en cours
+#   removed         retirée par un gestionnaire
+#   event_archived  évènement A archivé
+resource: shift-assignment
+states: [default, in_progress, present, done, absent, removed, event_archived]
+
+x-cells:
+    lead: &lead [GE, RE, RE_VOLUNTEER, SA]
+    not_lead: &not_lead ['@members', -GE, -RE, -RE_VOLUNTEER, SA_NO_TOTP]
+    checkers: &checkers [AN, CO_HOST, GE, RE, RE_VOLUNTEER, SA]
+    not_checkers: &not_checkers ['@members', -AN, -CO_HOST, -GE, -RE, -RE_VOLUNTEER, SA_NO_TOTP]
+    hosts: &hosts [AN, CO_HOST, GE, SA]
+    not_hosts: &not_hosts ['@members', -AN, -CO_HOST, -GE, SA_NO_TOTP]
+    mgr: &mgr [GE, SA]
+    not_mgr: &not_mgr ['@members', -GE, SA_NO_TOTP]
+    readers: &readers [GE, RE, RE_OTHER, RE_VOLUNTEER, SA]
+    not_readers: &not_readers ['@members', -GE, -RE, -RE_OTHER, -RE_VOLUNTEER, SA_NO_TOTP]
+    anon: &anon ['@unauthenticated']
+    ok: &ok { 200: *lead, 404: *not_lead, 401: *anon }
+    ko: &ko { 409: *lead, 404: *not_lead, 401: *anon }               # invalid_state
+    host_ok: &host_ok { 200: *checkers, 404: *not_checkers, 401: *anon }
+    host_ko: &host_ko { 409: *checkers, 404: *not_checkers, 401: *anon }
+    nobody: &nobody { 404: ['@authenticated'], 401: *anon }
+    assignment: &assignment [id, shiftId, postId, postName, volunteerId, volunteerName, startsAt, endsAt, status, origin, hostDeclared, version, teamId]
+    for_host: &for_host [id, name, postName, startsAt, endsAt, status, arrivedAt]
+
+operations:
+    listShiftAssignments:
+        fs: BENO-02, BENO-10, BENO-12
+        request: { params: { id: '@eventA' } }
+        cells:
+            default: &read_ok { 200: *readers, 404: *not_readers, 401: *anon }
+            in_progress: *read_ok
+            present: *read_ok
+            done: *read_ok
+            absent: *read_ok
+            removed: *read_ok
+            event_archived: { 200: *mgr, 404: *not_mgr, 401: *anon }     # À TRANCHER (Q-b06)
+        # `arrivedAt`, `leftAt` : fournis dans tous les états par @assignmentDoneA. Nom du bénévole
+        # seulement ; un RE lit les affectations des bénévoles acceptés (annexe B).
+        fields: [member, 'member[].id', 'member[].shiftId', 'member[].postId', 'member[].postName', 'member[].volunteerId', 'member[].volunteerName', 'member[].startsAt', 'member[].endsAt', 'member[].status', 'member[].origin', 'member[].hostDeclared', 'member[].version', 'member[].teamId', 'member[].arrivedAt', 'member[].leftAt']
+
+    assignVolunteer:
+        fs: BENO-07, SEC-14, NOTIF-05
+        request: { params: { id: '@shiftA' }, body: { volunteerId: '@volunteerUnassignedA', forceAvailability: true } }
+        # Référence croisée (SEC-07) : une fiche de l'évènement B doit être refusée (test ciblé).
+        cells:
+            default: &assign_ok { 201: *lead, 404: *not_lead, 401: *anon }
+            in_progress: *assign_ok
+            present: *assign_ok
+            done: *assign_ok
+            absent: *assign_ok
+            removed: *assign_ok
+            event_archived: *nobody
+        fields: *assignment
+
+    removeShiftAssignment:
+        fs: BENO-07, BENO-R5, NOTIF-05
+        request: { params: { id: '@assignmentA' }, body: { version: 1 } }
+        cells:
+            default: *ok
+            in_progress: *ok
+            # À TRANCHER (Q-b13) : retirer une affectation déjà pointée ou marquée absente. BENO-05 ne
+            # retire que les affectations « non pointées » → 409 invalid_state retenu.
+            present: *ko
+            done: *ko
+            absent: *ko
+            removed: *ko
+            event_archived: *nobody
+        fields: *assignment
+
+    checkInShiftAssignment:
+        fs: BENO-10
+        request: { params: { id: '@assignmentA' }, body: { at: '@shiftAStartsAt' } }
+        cells:
+            default: *ok                 # aucune fenêtre horaire pour GE et RE (BENO-10)
+            in_progress: *ok
+            present: *ko
+            done: *ko
+            absent: *ko                  # À TRANCHER (Q-b13) : repasser par « réinitialiser »
+            removed: *ko
+            event_archived: *nobody
+        fields: [id, shiftId, postId, postName, volunteerId, volunteerName, startsAt, endsAt, status, origin, hostDeclared, version, teamId, arrivedAt]
+
+    checkOutShiftAssignment:
+        fs: BENO-10
+        request: { params: { id: '@assignmentA' }, body: { at: '@shiftAEndsAt' } }
+        cells:
+            default: *ko
+            in_progress: *ko
+            present: *ok
+            done: *ko
+            absent: *ko
+            removed: *ko
+            event_archived: *nobody
+        fields: [id, shiftId, postId, postName, volunteerId, volunteerName, startsAt, endsAt, status, origin, hostDeclared, version, teamId, arrivedAt, leftAt]
+
+    markShiftAssignmentAbsent:
+        fs: BENO-10
+        request: { params: { id: '@assignmentA' } }
+        cells:
+            default: *ok
+            in_progress: *ok
+            present: *ko                 # À TRANCHER (Q-b13)
+            done: *ko
+            absent: *ko
+            removed: *ko
+            event_archived: *nobody
+        fields: *assignment
+
+    resetShiftAssignmentAttendance:
+        fs: BENO-10, PROP-11
+        request: { params: { id: '@assignmentA' } }
+        cells:
+            default: *ko
+            in_progress: *ko
+            present: *ok                 # correction par GE ou RE, y compris d'un pointage d'animateur
+            done: *ok
+            absent: *ok
+            removed: *ko
+            event_archived: *nobody
+        fields: *assignment
+
+    listSessionVolunteers:
+        fs: PROP-11, PROP-09
+        request: { params: { id: '@sessionA' } }
+        cells:
+            # SESSION_HOST : animateurs validés, GE, SA. Les RE n'y ont pas accès (ils ont listShiftAssignments).
+            default: &host_read { 200: *hosts, 404: *not_hosts, 401: *anon }
+            in_progress: *host_read
+            present: *host_read
+            done: *host_read
+            absent: *host_read
+            removed: *host_read
+            event_archived: { 200: *mgr, 404: *not_mgr, 401: *anon }     # À TRANCHER (Q-b06)
+        # Nom, poste, horaire, pointage — rien d'autre (annexe B). `arrivedAt` / `leftAt` par @assignmentDoneA.
+        fields: [member, 'member[].id', 'member[].name', 'member[].postName', 'member[].startsAt', 'member[].endsAt', 'member[].status', 'member[].arrivedAt', 'member[].leftAt']
+
+    hostCheckInShiftAssignment:
+        fs: PROP-11
+        request: { params: { id: '@assignmentA' } }
+        cells:
+            # 409 outside_check_window. À TRANCHER (Q-b14) : la fenêtre ± 2 h s'applique-t-elle aussi à
+            # GE, RE et SA quand ils passent par cette route ? Retenu : oui (le plus restrictif).
+            default: *host_ko
+            in_progress: *host_ok
+            present: *host_ko
+            done: *host_ko
+            absent: *host_ko
+            removed: *host_ko
+            event_archived: *nobody
+        fields: *for_host
+
+    hostCheckOutShiftAssignment:
+        fs: PROP-11
+        request: { params: { id: '@assignmentA' } }
+        cells:
+            default: *host_ko
+            in_progress: *host_ko
+            present: *host_ok
+            done: *host_ko
+            absent: *host_ko
+            removed: *host_ko
+            event_archived: *nobody
+        fields: [id, name, postName, startsAt, endsAt, status, arrivedAt, leftAt]

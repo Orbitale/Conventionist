@@ -1,0 +1,169 @@
+# Matrice de droits des plans (Venue, chantier C2) :
+# plans, éléments, légende, lecture bornée, plans publics d'un évènement.
+# Format : README.md. Objets « @… » : tests/Venue/World/VenueWorldContributor.php. Chaîne de propriété : élément → plan → lieu (SEC-02).
+# Toutes les versions de référence valent 1.
+#
+# Trois audiences, jamais mélangées (SEC-05) :
+#  - gestionnaires du lieu (MAP_MANAGE / VENUE_MANAGE) : GL, AD_GL, SA — quel que soit l'état ;
+#  - lecture bornée (MAP_READ / VENUE_READ) : en plus ORGANIZER, GE, GE_OTHER, seulement si le plan est publié (SEC-21) ;
+#  - public : plan publié ET affiché par un évènement publié (PLAN-11, SEC-10, SEC-25).
+resource: map
+states:
+    - default          # plan A publié, affiché par l'évènement A publié (programme publié)
+    - map_draft        # plan A repassé en brouillon et retiré des plans affichés
+    - event_draft      # évènement A dépublié (le plan A reste publié)
+    - event_archived   # évènement A archivé (le plan A reste publié)
+
+x-cells:
+    manage_200_cell: &manage_200_cell { 200: [GL, AD_GL, SA], 404: ['@members', -GL, -AD_GL, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    manage_201_cell: &manage_201_cell { 201: [GL, AD_GL, SA], 404: ['@members', -GL, -AD_GL, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    manage_204_cell: &manage_204_cell { 204: [GL, AD_GL, SA], 404: ['@members', -GL, -AD_GL, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    # Les opérations de gestion ne dépendent d'aucun état : ORGANIZER, GE, GE_OTHER, association B → 404.
+    manage_200: &manage_200 { default: *manage_200_cell, map_draft: *manage_200_cell, event_draft: *manage_200_cell, event_archived: *manage_200_cell }
+    manage_201: &manage_201 { default: *manage_201_cell, map_draft: *manage_201_cell, event_draft: *manage_201_cell, event_archived: *manage_201_cell }
+    manage_204: &manage_204 { default: *manage_204_cell, map_draft: *manage_204_cell, event_draft: *manage_204_cell, event_archived: *manage_204_cell }
+    bounded_cell: &bounded_cell { 200: [GL, AD_GL, ORGANIZER, GE, GE_OTHER, SA], 404: ['@members', -GL, -AD_GL, -ORGANIZER, -GE, -GE_OTHER, SA_NO_TOTP], 401: ['@unauthenticated'] }
+    # Lecture bornée d'un plan : refusée à ORGANIZER, GE et GE_OTHER dès que le plan est brouillon (SEC-21).
+    map_read: &map_read { default: *bounded_cell, map_draft: *manage_200_cell, event_draft: *bounded_cell, event_archived: *bounded_cell }
+    public_ok: &public_ok { 200: ['@public'], 401: ['@invalid_session'] }
+    # Opération publique sur un objet non public : 404 pour TOUS, gestionnaires compris (une audience, SEC-05, SEC-25).
+    public_hidden: &public_hidden { 404: ['@public'], 401: ['@invalid_session'] }
+
+operations:
+    # ---- Gestion (GL, SA) ----
+    listVenueMaps:
+        fs: PLAN-01
+        request: { params: { id: '@venueA' } }
+        # GE et ORGANIZER : 404 — ils ne lisent que listVenuePublishedMaps (jamais les brouillons, SEC-21).
+        cells: *manage_200
+        fields: ['member', 'member[].id', 'member[].venueId', 'member[].name', 'member[].imageId', 'member[].imageWidth', 'member[].imageHeight', 'member[].published', 'member[].position', 'member[].elementCount', 'member[].subjectLocationId', 'member[].version']
+
+    createMap:
+        fs: PLAN-01, PLAN-02, SEC-07
+        # `@venueFileSpareA` : image envoyée pour le lieu A, encore référencée par aucun plan.
+        request: { params: { id: '@venueA' }, body: { name: Plan du rez-de-chaussée, imageId: '@venueFileSpareA', subjectLocationId: '@locationFloorA' } }
+        cells: *manage_201
+        fields: &map [id, venueId, name, imageId, imageWidth, imageHeight, published, position, elementCount, subjectLocationId, version]
+
+    getMap:
+        fs: PLAN-03
+        request: { params: { id: '@mapA' } }
+        cells: *manage_200
+        fields: *map
+
+    updateMap:
+        fs: PLAN-01, PLAN-13
+        request: { params: { id: '@mapA' }, body: { name: Plan général A, imageId: '@mapImageA', subjectLocationId: '@locationFloorA', version: 1 } }
+        cells: *manage_200
+        fields: *map
+
+    moveMap:
+        fs: PLAN-01
+        request: { params: { id: '@mapA' }, body: { position: 1, version: 1 } }
+        cells: *manage_200
+        fields: *map
+
+    duplicateMap:
+        fs: PLAN-01, SEC-10
+        request: { params: { id: '@mapA' }, body: { name: Plan général A (copie) } }
+        cells: *manage_201
+        fields: *map
+
+    publishMap:
+        fs: PLAN-11
+        request: { params: { id: '@mapDraftA' }, body: { version: 1 } }
+        cells: *manage_200
+        fields: *map
+
+    unpublishMap:
+        fs: PLAN-11, SEC-21
+        # Plan publié qu'aucun évènement n'affiche (dépublier `@mapA` : 409 has_dependents, test fonctionnel ;
+        # la liste de blocage ne nomme que les évènements lisibles par le demandeur, SEC-21).
+        request: { params: { id: '@mapPublishedUnusedA' }, body: { version: 1 } }
+        cells: *manage_200
+        fields: *map
+
+    deleteMap:
+        fs: PLAN-01, PLAN-11
+        request: { params: { id: '@mapDraftA' } }
+        cells: *manage_204
+
+    listMapElements:
+        fs: PLAN-03, PLAN-09
+        request: { params: { id: '@mapA' } }
+        # Vue d'édition : réservée au GL même si le plan est publié (GE et ORGANIZER lisent getMapView / listMapLegend).
+        cells: *manage_200
+        fields: ['member', 'member[].id', 'member[].mapId', 'member[].locationId', 'member[].locationFullName', 'member[].locationType', 'member[].shape', 'member[].points', 'member[].points[].x', 'member[].points[].y', 'member[].number', 'member[].labelHidden', 'member[].version']
+
+    createMapElement:
+        fs: PLAN-03, PLAN-06, SEC-07
+        # `@locationUnplacedA` : emplacement actif du lieu A, pas encore placé sur le plan A.
+        request: { params: { id: '@mapA' }, body: { locationId: '@locationUnplacedA', shape: marker, points: [{ x: 0.5, y: 0.5 }] } }
+        cells: *manage_201
+        fields: &map_element [id, mapId, locationId, locationFullName, locationType, shape, points, 'points[].x', 'points[].y', number, labelHidden, version]
+
+    updateMapElement:
+        fs: PLAN-04, PLAN-05
+        request: { params: { id: '@mapElementA' }, body: { points: [{ x: 0.4, y: 0.4 }], labelHidden: false, version: 1 } }
+        cells: *manage_200
+        fields: *map_element
+
+    setMapElementNumber:
+        fs: PLAN-08, SEC-14
+        # 4242 : numéro libre sur le plan A.
+        request: { params: { id: '@mapElementA' }, body: { number: 4242, swap: false, version: 1 } }
+        cells: *manage_200
+        fields: *map_element
+
+    removeMapElement:
+        fs: PLAN-04
+        request: { params: { id: '@mapElementA' } }
+        cells: *manage_204
+
+    renumberMap:
+        fs: PLAN-07, SEC-14
+        request: { params: { id: '@mapA' }, body: { version: 1 } }
+        cells: *manage_200
+        fields: [applied, changes, 'changes[].elementId', 'changes[].locationFullName', 'changes[].oldNumber', 'changes[].newNumber']
+
+    # ---- Lecture bornée (SEC-21) ----
+    listMapLegend:
+        fs: PLAN-09, PLAN-10, SEC-21
+        request: { params: { id: '@mapA' } }
+        cells: *map_read
+        fields: ['member', 'member[].number', 'member[].elementId', 'member[].locationId', 'member[].fullName', 'member[].type']
+
+    getMapView:
+        fs: PLAN-10, SEC-21
+        request: { params: { id: '@mapA' } }
+        cells: *map_read
+        fields: &map_view [id, name, imageId, imageWidth, imageHeight, elements, 'elements[].id', 'elements[].locationId', 'elements[].fullName', 'elements[].type', 'elements[].shape', 'elements[].points', 'elements[].points[].x', 'elements[].points[].y', 'elements[].number', 'elements[].labelHidden']
+
+    listVenuePublishedMaps:
+        fs: EVT-07, PLAN-11, SEC-21
+        request: { params: { id: '@venueA' } }
+        # La liste ne contient que des plans publiés ; elle reste lisible (sans le plan A) dans l'état map_draft.
+        cells: { default: *bounded_cell, map_draft: *bounded_cell, event_draft: *bounded_cell, event_archived: *bounded_cell }
+        fields: ['member', 'member[].id', 'member[].name', 'member[].imageId', 'member[].imageWidth', 'member[].imageHeight', 'member[].elementCount']
+
+    # ---- Public ----
+    listPublicEventMaps:
+        fs: PUB-02, PLAN-11, PLAN-12, SEC-25
+        request: { params: { slug: festival-a } }
+        cells:
+            default: *public_ok
+            map_draft: *public_ok            # évènement publié : 200, liste sans le plan A
+            event_draft: *public_hidden      # brouillon invisible, y compris par URL directe (EVT-06)
+            event_archived: *public_hidden   # archivé invisible du public (EVT-11)
+        fields: ['member', 'member[].id', 'member[].name', 'member[].imageId', 'member[].imageWidth', 'member[].imageHeight', 'member[].position']
+
+    getPublicEventMap:
+        fs: PLAN-09, PLAN-12, PUB-06, SEC-25
+        request: { params: { slug: festival-a, mapId: '@mapA' } }
+        cells:
+            default: *public_ok
+            map_draft: *public_hidden        # plan non publié / non affiché : 404, même pour GL
+            event_draft: *public_hidden
+            event_archived: *public_hidden
+        # Aucun champ de gestion (version, venueId, published) ; `scheduleLinks` faux tant que le programme n'est pas publié (EVT-14).
+        fields: [id, name, imageId, imageWidth, imageHeight, scheduleLinks, elements, 'elements[].id', 'elements[].locationId', 'elements[].fullName', 'elements[].type', 'elements[].shape', 'elements[].points', 'elements[].points[].x', 'elements[].points[].y', 'elements[].number', 'elements[].labelHidden']

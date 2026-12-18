@@ -1,0 +1,24 @@
+# Contexte de construction de l'image de production (docker/php/Dockerfile).
+**/.git
+.github
+.claude
+.idea
+.localdev
+docs
+legacy
+**/node_modules
+**/.env.local
+**/.env.*.local
+.env
+.env.prod
+backend/var
+backend/vendor
+backend/.phpunit.cache
+backend/.php-cs-fixer.cache
+frontend/build
+frontend/.svelte-kit
+frontend/.vitest
+frontend/test-results
+frontend/playwright-report
+frontend/src/lib/api/generated
+frontend/src-tauri
