@@ -1,8 +1,0 @@
-allowBuilds:
-  esbuild: true
-  # svelte-i18n → cli-color → es5-ext: its postinstall only prints a message.
-  es5-ext: false
-
-# The package.json scripts use `VAR=value command`: run them through pnpm's POSIX shell emulator
-# so they also work on Windows (CI and local). Also set in .npmrc for npm and older pnpm versions.
-shellEmulator: true

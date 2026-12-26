@@ -1,4 +1,0 @@
-# The `list_*` Tauri commands take the five list parameters (`page`, `perPage`, `sort`,
-# `direction`, `search`) plus their filters as separate arguments, because the UI sends them as
-# separate keys (`docs/COMMANDS.md` §1.2): up to 10 with the database state.
-too-many-arguments-threshold = 10

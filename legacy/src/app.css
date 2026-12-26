@@ -1,9 +1,0 @@
-/*
- * The few rules Bootstrap 5 has no utility for (F-22). Keep this file tiny: prefer Bootstrap
- * classes everywhere else.
- */
-
-/* Multi-line descriptions typed in a textarea (legacy `nl2br`). */
-.text-pre-line {
-	white-space: pre-line;
-}
