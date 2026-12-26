@@ -5,7 +5,6 @@
 .idea
 .localdev
 docs
-legacy
 **/node_modules
 **/.env.local
 **/.env.*.local

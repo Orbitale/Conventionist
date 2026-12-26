@@ -1,5 +1,9 @@
 # Back-office de Conventionist sur SvelteAdmin — contrat d'intégration
 
+> **Archive.** Ce document décrit une version de Conventionist dont le code a été supprimé du dépôt
+> (dernier état : commit `bef2e56`). Il ne décrit pas l'application actuelle : voir
+> `docs/FUNCTIONAL-SPECS.md`, `docs/ARCHITECTURE.md` et `docs/API-CONTRACT.md`.
+
 État : en cours (2026-12-15). Travail local uniquement : aucun commit, aucune publication de `@orbitale/svelte-admin`.
 
 Le back-office de Conventionist (`/{locale}/admin/...`) est reconstruit au-dessus de

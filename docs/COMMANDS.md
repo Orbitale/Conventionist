@@ -1,5 +1,9 @@
 # Commandes du backend — le contrat
 
+> **Archive.** Ce document décrit une version de Conventionist dont le code a été supprimé du dépôt
+> (dernier état : commit `bef2e56`). Il ne décrit pas l'application actuelle : voir
+> `docs/FUNCTIONAL-SPECS.md`, `docs/ARCHITECTURE.md` et `docs/API-CONTRACT.md`.
+
 Tout accès aux données depuis l'interface passe par `api_call<T>(command, params)` (`src/lib/api.ts`). Chaque commande
 ci-dessous existe, avec les mêmes nom, paramètres, résultat et erreurs, dans :
 

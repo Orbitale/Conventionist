@@ -1,5 +1,9 @@
 # REVIEW-SVELTEADMIN : audit du back office migré sur SvelteAdmin
 
+> **Archive.** Ce document décrit une version de Conventionist dont le code a été supprimé du dépôt
+> (dernier état : commit `bef2e56`). Il ne décrit pas l'application actuelle : voir
+> `docs/FUNCTIONAL-SPECS.md`, `docs/ARCHITECTURE.md` et `docs/API-CONTRACT.md`.
+
 Date : 2026-12-15. Périmètre : back office Conventionist (`/{locale}/admin/...`) après la migration sur
 SvelteAdmin (thème Bootstrap, `@orbitale/svelte-admin` en `link:../../SvelteAdmin`, `dist/` régénéré
 à 13:30, aucun fichier de `src/lib` plus récent que `dist/index.js` sauf `Actions.test.ts`).

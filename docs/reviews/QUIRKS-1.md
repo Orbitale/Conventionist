@@ -1,5 +1,9 @@
 # QUIRKS-1 : chasse aux comportements bizarres / maladroits
 
+> **Archive.** Ce document décrit une version de Conventionist dont le code a été supprimé du dépôt
+> (dernier état : commit `bef2e56`). Il ne décrit pas l'application actuelle : voir
+> `docs/FUNCTIONAL-SPECS.md`, `docs/ARCHITECTURE.md` et `docs/API-CONTRACT.md`.
+
 Date : 2026-12-15. Périmètre : UX et comportements étranges, surprenants, incohérents ou agaçants pour
 un utilisateur réel, **y compris les comportements conformes à la spec**. Ce n'est pas une revue de
 conformité.

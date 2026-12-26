@@ -1,5 +1,9 @@
 # Correspondance des tests historiques
 
+> **Archive.** Ce document décrit une version de Conventionist dont le code a été supprimé du dépôt
+> (dernier état : commit `bef2e56`). Il ne décrit pas l'application actuelle : voir
+> `docs/FUNCTIONAL-SPECS.md`, `docs/ARCHITECTURE.md` et `docs/API-CONTRACT.md`.
+
 Où se trouve, dans la réécriture, chaque test PHPUnit historique (`tests/**` à la racine du dépôt,
 application Symfony), et où la réécriture se comporte volontairement différemment (décisions D-1 à
 D-4 et corrections REVIEW-1 de `docs/SPEC.md`).

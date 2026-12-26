@@ -1,5 +1,9 @@
 # Points d'accès : Rust (Tauri) · API HTTP · base locale
 
+> **Archive.** Ce document décrit une version de Conventionist dont le code a été supprimé du dépôt
+> (dernier état : commit `bef2e56`). Il ne décrit pas l'application actuelle : voir
+> `docs/FUNCTIONAL-SPECS.md`, `docs/ARCHITECTURE.md` et `docs/API-CONTRACT.md`.
+
 > Généré par `node scripts/endpoints-doc.mjs` : ne pas éditer à la main. Avec `--check`, le
 > script échoue si ce fichier n'est plus à jour ou si TS et Rust divergent (commande absente,
 > accès différent).

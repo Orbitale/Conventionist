@@ -12,14 +12,28 @@ Le dépôt contient **deux applications séparées** qui ne partagent que la sp�
 | `frontend/` | Site web et application mobile | SvelteKit (site statique), Svelte 5, TypeScript, Carbon, SvelteAdmin, Tauri 2 |
 | `docker/` | Image de production (FrankenPHP + Caddy : API et site sur la même origine) | |
 | `docs/` | Spécifications | |
-| `legacy/` | Ancienne application (SvelteKit + Tauri + SQLite), conservée le temps de la refonte | voir `legacy/README.md` |
 
 Spécifications : [`docs/FUNCTIONAL-SPECS.md`](docs/FUNCTIONAL-SPECS.md) (fonctionnel),
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (technique), [`docs/SECURITY.md`](docs/SECURITY.md)
 (sécurité et limites).
 
-> La refonte est en cours : le socle est en place (une seule ressource d'API, `GET /api/instance`,
-> et trois pages provisoires). Les fonctionnalités arrivent par chantiers (ARCHITECTURE §6).
+Contrat d'API : [`docs/API-CONTRACT.md`](docs/API-CONTRACT.md). Pages propres à une instance :
+[`docs/CUSTOMIZING.md`](docs/CUSTOMIZING.md).
+
+## Ce que fait l'application
+
+Tous les domaines de la première version (exigences « R1 » de FUNCTIONAL-SPECS) ont leur API et leurs
+écrans ; les écarts connus sont suivis dans [`docs/reviews/`](docs/reviews/).
+
+| Espace | Contenu |
+|---|---|
+| Site public (`/fr`, `/en`) | Évènements, programme en liste et en frise, plans interactifs, inscription à une séance, candidature bénévole, pages légales |
+| Mon espace (`/fr/account`) | Compte, second facteur, inscriptions, activités et propositions, bénévolat, invitations |
+| Organisation (`/fr/manage`) | Lieux, plans, évènements, programme, propositions, inscriptions, bénévolat, badges PDF |
+| Instance (`/fr/manage/instance`) | Comptes, rôles, réglages, supervision et journal, pour le super-administrateur |
+
+Le site et l'application se consultent hors ligne, en lecture seule. Les exigences « R2 » (liste
+d'attente, iOS…) ne sont pas développées.
 
 ## Prérequis
 

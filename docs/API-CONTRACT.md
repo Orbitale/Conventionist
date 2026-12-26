@@ -1,14 +1,13 @@
 # Conventionist — contrat d'API (v1)
 
-Statut : **v1 — figé par le chantier CM (vague V1)**. Complète `docs/ARCHITECTURE.md` (§3.2 à §3.4),
+Statut : **v1 — implémenté (mis à jour le 2026-12-26)**. Complète `docs/ARCHITECTURE.md` (§3.2 à §3.4),
 `docs/FUNCTIONAL-SPECS.md` (FS) et `docs/SECURITY.md`. La source de vérité exécutable est le code de
 `backend/src/ApiResource/**` et l'OpenAPI qui en est exporté ; ce document en est le tableau de
-lecture. Toute modification d'un schéma ou d'une opération passe par le coordinateur
-(ARCHITECTURE §6.2) et met à jour ce document.
+lecture. Toute modification d'un schéma ou d'une opération met à jour ce document (ARCHITECTURE
+§6.2).
 
-Les opérations de comptes, sessions, second facteur, invitations, instance et journaux
-appartiennent au chantier C1 et ne sont pas décrites ici (§6 liste celles dont les autres domaines
-dépendent).
+Les opérations de comptes, sessions, second facteur, invitations, instance et journaux sont listées
+au §6, sans le détail de leurs schémas (voir l'OpenAPI).
 
 ## 1. Conventions
 
@@ -55,11 +54,9 @@ dépendent).
 - **Cache hors ligne** : les opérations dont la sortie contient des coordonnées ou notes de tiers,
   et les exports, portent `X-Offline-Cache: deny` (`Strict::NO_OFFLINE_CACHE`, SEC-15). Les lectures
   par lien signé sont des `POST` (jeton dans le corps, SEC-13) : jamais mises en cache.
-- **Non implémenté** : chaque opération est branchée sur `App\State\NotImplemented\*` et répond
-  **501** en `problem+json`. Un chantier de domaine remplace `provider:` / `processor:` de
-  l'opération (ou de la ressource) par les siens, dans `src/State/<Domaine>/`, **sans toucher aux
-  schémas**. Le test `tests/Contract/ApiContractTest.php` cesse alors de lui-même d'appeler
-  l'opération.
+- **Nouvelle opération** : tant qu'elle est branchée sur `App\State\NotImplemented\*`, elle répond
+  **501** en `problem+json`, et la matrice de droits ne l'exige pas encore. Aucune opération
+  n'est dans ce cas aujourd'hui.
 
 ## 2. Règles d'accès
 
@@ -67,8 +64,8 @@ dépendent).
 
 Chaque opération déclare `security: Access::<ATTRIBUT>` (`App\ApiResource\Common\Access`), soit
 `is_granted('<ATTRIBUT>', request.attributes.get('id'))` : **le sujet passé au voter est
-l'identifiant de la variable d'URI `{id}`**. Le voter (`App\Security\Voter\ObjectVoter`, chantier
-C1 ; un voter par domaine, écrit par le chantier du domaine) charge l'objet réel et remonte la
+l'identifiant de la variable d'URI `{id}`**. Le voter (une classe par
+domaine, dérivée d'`App\Security\Voter\ObjectVoter`) charge l'objet réel et remonte la
 chaîne de propriété côté serveur (SEC-02) ; il accepte aussi l'entité déjà chargée, pour un appel
 depuis un provider ou un processor. `Access::SUBJECTS` donne l'entité attendue pour chaque attribut.
 
@@ -84,7 +81,7 @@ depuis un provider ou un processor. `Access::SUBJECTS` donne l'entité attendue 
   archivé en lecture seule) : elles ne sont pas dans l'expression. Le voter ou le provider les
   applique : 404 pour une lecture publique (SEC-25), 409 avec code pour une écriture.
 - **Mode démonstration** (DEMO-03) : les verrous propres aux comptes de démonstration sont posés
-  par le chantier propriétaire de l'opération (`NOT_DEMO_LOCKED`, C1).
+  par l'attribut `NOT_DEMO_LOCKED` (`AccountVoter`).
 - **Audience** : `manager` (GL, GE, SA) est la seule audience dont les classes de sortie peuvent
   contenir `email`, `phone`, `internalNotes` (`Access::MANAGER`). Le test de contrat le vérifie sur
   l'OpenAPI, à toute profondeur. Hors de cette audience, seuls existent : `contactEmail` (e-mail de
@@ -149,46 +146,24 @@ depuis un provider ou un processor. `Access::SUBJECTS` donne l'entité attendue 
 | `BADGE_ENTRY_MANAGE` | BadgeEntry | manager | GE de l'évènement de l'entrée, SA. |
 
 
-Le voter de chaque attribut est écrit par le chantier propriétaire de l'entité sujet : `Venue`,
-`VenueManager`, `VenueAuthorizedOrganizer`, `Location`, `VenueMap`, `MapElement`, `StoredFile` → C2 ;
-`Event`, `EventManager`, `TimeSlot`, `Session` (dont `SESSION_HOST` et
-`SESSION_ATTENDEES_MANAGE`), `Activity` (`ORGANIZATION_ACTIVITY_MANAGE`) → C3a ; `Activity`
-(`ACTIVITY_HOST`), `ActivityHost`, `ActivityUpdateRequest`, `Proposal`,
-`SessionCancellationRequest`, `Registration`, `RegistrationBlock`, `EVENT_PROPOSE` → C3b ;
-`VolunteerTeam`, `TeamLead`, `VolunteerPost`, `VolunteerShift`, `Volunteer`, `ShiftWish`,
-`ShiftAssignment`, `VolunteerRequest`, `EVENT_VOLUNTEERS_READ`, `VOLUNTEER_POST_CREATE` → C4 ;
-`BadgeType`, `BadgeEntry` → C5. `EVENT_MANAGE`, `EVENT_READ` et `VENUE_MANAGE` sont utilisés par
-tous les domaines : C3a et C2 les livrent en premier.
-
 ## 3. Opérations
 
-| Domaine | Opérations | Chantier |
-|---|---|---|
-| Common | 3 | C2 |
-| Venue | 40 | C2 |
-| Event | 26 | C3a |
-| Schedule | 28 | C3a |
-| Activity | 10 | C3b |
-| Proposal | 18 | C3b |
-| Registration | 24 | C3b |
-| Volunteer | 72 | C4 |
-| Badge | 15 | C5 |
-| **Total** | **236** | |
+| Domaine | Opérations |
+|---|---|
+| Common | 3 |
+| Venue | 40 |
+| Event | 26 |
+| Schedule | 28 |
+| Activity | 10 |
+| Proposal | 19 |
+| Registration | 24 |
+| Volunteer | 72 |
+| Badge | 15 |
+| Comptes, invitations, instance, journaux (§6) | 52 |
+| **Total** | **289** |
 
-
-Le chantier indiqué implémente le provider, le processor, le voter et les lignes de matrice du
-groupe (ARCHITECTURE §6.3). Exceptions à l'intérieur d'un domaine :
-
-- **Common** : `getFile` et `uploadVenueFile` (service d'envoi et de lecture de fichiers, SEC-10)
-  sont livrés par C2 ; `uploadEventFile` réutilise ce service et est branché par C3a.
-- **Venue** : `listPublicEventMaps` et `getPublicEventMap` sont livrés par C2 (ils dépendent de
-  l'état de publication de l'évènement et du programme, lus dans `Event`).
-- **Schedule** : `listMySchedule` agrège inscriptions, séances animées et créneaux bénévoles ; C3a
-  le livre avec les séances animées, C3b et C4 y ajoutent leurs éléments.
-- **Proposal** : `placeProposal` crée une séance (`SessionForManager`) : C3b l'implémente en
-  appelant le service de placement de C3a (copie figée, PROG-R6).
-- **Volunteer** : `listSessionVolunteers`, `listMyVolunteerRequests`, `requestVolunteers` et les
-  pointages `host*` sont l'espace animateur du bénévolat : C4.
+`placeProposal` crée une séance par le service de placement du programme (copie figée, PROG-R6).
+`listMySchedule` agrège inscriptions, séances animées et créneaux bénévoles.
 
 Lectures réservées à un usage précis :
 
@@ -202,7 +177,7 @@ Lectures réservées à un usage précis :
 - `acceptVolunteer` accepte un `message` facultatif, rendu dans `decisionMessage`. Il n'est joint à
   l'e-mail que si la fiche est rattachée à un compte (SEC-29).
 
-### Common — Fichiers envoyés et types partagés (implémentation : C2)
+### Common — Fichiers envoyés et types partagés
 
 | operationId | Méthode | Chemin (`*` = paramètre obligatoire) | Accès | Entrée | Sortie | Conflits 409 | FS |
 |---|---|---|---|---|---|---|---|
@@ -210,7 +185,7 @@ Lectures réservées à un usage précis :
 | `uploadVenueFile` | POST | `/api/venues/{id}/files` | `VENUE_MANAGE` | `multipart` (`file`) | `StoredFileInfo` | quota_exceeded | PLAN-02, SEC-10 |
 | `uploadEventFile` | POST | `/api/events/{id}/files ?purpose*` | `EVENT_MANAGE` | `multipart` (`file`) | `StoredFileInfo` | quota_exceeded | EVT-04, BADGE-04, SEC-10 |
 
-### Venue — Lieux, agencement et plans (implémentation : C2)
+### Venue — Lieux, agencement et plans
 
 | operationId | Méthode | Chemin (`*` = paramètre obligatoire) | Accès | Entrée | Sortie | Conflits 409 | FS |
 |---|---|---|---|---|---|---|---|
@@ -255,7 +230,7 @@ Lectures réservées à un usage précis :
 | `listPublicEventMaps` | GET | `/api/public/events/{slug}/maps` | `PUBLIC` | — | `PublicMapSummary`[] | — | PUB-02, PLAN-11, PLAN-12, HL-05 |
 | `getPublicEventMap` | GET | `/api/public/events/{slug}/maps/{mapId}` | `PUBLIC` | — | `PublicMap` | — | PLAN-09, PLAN-12, PUB-06, SEC-25 |
 
-### Event — Évènements (implémentation : C3a)
+### Event — Évènements
 
 | operationId | Méthode | Chemin (`*` = paramètre obligatoire) | Accès | Entrée | Sortie | Conflits 409 | FS |
 |---|---|---|---|---|---|---|---|
@@ -286,7 +261,7 @@ Lectures réservées à un usage précis :
 | `getPublicEvent` | GET | `/api/public/events/{slug}` | `PUBLIC` | — | `PublicEvent` | — | PUB-02, EVT-14, SEC-25, HL-05 |
 | `getEventPreview` | GET | `/api/events/{id}/preview` | `EVENT_READ` | — | `PublicEvent` | — | EVT-06 |
 
-### Schedule — Programme : créneaux et séances (implémentation : C3a)
+### Schedule — Programme : créneaux et séances
 
 | operationId | Méthode | Chemin (`*` = paramètre obligatoire) | Accès | Entrée | Sortie | Conflits 409 | FS |
 |---|---|---|---|---|---|---|---|
@@ -319,7 +294,7 @@ Lectures réservées à un usage précis :
 | `listMySessions` | GET | `/api/me/sessions ?eventId` | `USER` | — | `SessionForHost`[] | — | PROP-01, PROP-09, HL-05 |
 | `getSessionForHost` | GET | `/api/sessions/{id}/host-view` | `SESSION_HOST` | — | `SessionForHost` | — | PROP-09 |
 
-### Activity — Activités de l'animateur (implémentation : C3b)
+### Activity — Activités de l'animateur
 
 | operationId | Méthode | Chemin (`*` = paramètre obligatoire) | Accès | Entrée | Sortie | Conflits 409 | FS |
 |---|---|---|---|---|---|---|---|
@@ -334,7 +309,7 @@ Lectures réservées à un usage précis :
 | `acceptActivityUpdate` | POST | `/api/activity-update-requests/{id}/accept` | `ACTIVITY_UPDATE_DECIDE` | — | `ActivityUpdateRequestForManager` | invalid_state | PROP-14, NOTIF-09 |
 | `declineActivityUpdate` | POST | `/api/activity-update-requests/{id}/decline` | `ACTIVITY_UPDATE_DECIDE` | `MessageInput` | `ActivityUpdateRequestForManager` | invalid_state | PROP-14, NOTIF-09 |
 
-### Proposal — Propositions et demandes d'annulation (implémentation : C3b)
+### Proposal — Propositions et demandes d'annulation
 
 | operationId | Méthode | Chemin (`*` = paramètre obligatoire) | Accès | Entrée | Sortie | Conflits 409 | FS |
 |---|---|---|---|---|---|---|---|
@@ -358,7 +333,7 @@ Lectures réservées à un usage précis :
 | `acceptSessionCancellation` | POST | `/api/session-cancellation-requests/{id}/accept` | `CANCELLATION_REQUEST_DECIDE` | `AcceptSessionCancellationInput` | `SessionCancellationRequestForManager` | invalid_state, session_started | PROP-13, PROG-09, NOTIF-09 |
 | `declineSessionCancellation` | POST | `/api/session-cancellation-requests/{id}/decline` | `CANCELLATION_REQUEST_DECIDE` | `MessageInput` | `SessionCancellationRequestForManager` | invalid_state | PROP-13, NOTIF-09 |
 
-### Registration — Inscriptions du public (implémentation : C3b)
+### Registration — Inscriptions du public
 
 | operationId | Méthode | Chemin (`*` = paramètre obligatoire) | Accès | Entrée | Sortie | Conflits 409 | FS |
 |---|---|---|---|---|---|---|---|
@@ -387,7 +362,7 @@ Lectures réservées à un usage précis :
 | `createRegistrationBlock` | POST | `/api/events/{id}/registration-blocks` | `EVENT_MANAGE` | `RegistrantSelectionInput` | `RegistrationBlockForManager` | block_exists | INS-12 |
 | `deleteRegistrationBlock` | DELETE | `/api/registration-blocks/{id}` | `REGISTRATION_BLOCK_MANAGE` | — | `RegistrationBlockForManager` | — | INS-12 |
 
-### Volunteer — Bénévolat (implémentation : C4)
+### Volunteer — Bénévolat
 
 | operationId | Méthode | Chemin (`*` = paramètre obligatoire) | Accès | Entrée | Sortie | Conflits 409 | FS |
 |---|---|---|---|---|---|---|---|
@@ -464,7 +439,7 @@ Lectures réservées à un usage précis :
 | `requestVolunteerDeletionByLink` | POST | `/api/public/volunteer-links/request-deletion` | `PUBLIC` | `TokenInput` | `Acknowledgement` | — | BENO-08 |
 | `attachVolunteeringByLink` | POST | `/api/volunteer-links/attach` | `USER` | `TokenInput` | `MyVolunteering` | already_applied | BENO-08, SEC-22, CPT-08 |
 
-### Badge — Badges (implémentation : C5)
+### Badge — Badges
 
 | operationId | Méthode | Chemin (`*` = paramètre obligatoire) | Accès | Entrée | Sortie | Conflits 409 | FS |
 |---|---|---|---|---|---|---|---|
@@ -551,31 +526,89 @@ clé `data`. Autres réponses à prévoir : 403 `reauthentication_required` (SEC
 le droit sur l'objet), 403 `account_required` (inscription réservée aux comptes), 403 `wrong_account`,
 400 `invalid_token` (liens signés), 429 `rate_limited` avec `Retry-After`, 503 `generation_timeout` (PDF).
 
-## 6. Opérations attendues du chantier C1
+## 6. Comptes, invitations, instance et journaux
 
-Les autres domaines et le frontend en dépendent ; elles ne sont pas déclarées ici.
+| operationId | Méthode | Chemin | Rôle |
+|---|---|---|---|
+| `acceptAccountInvitation` | POST | `/api/auth/accept-account-invitation` | Créer son compte depuis une invitation de compte (INST-04) en définissant son mot de passe |
+| `cancelEmailChange` | POST | `/api/auth/cancel-email-change` | Annuler un changement d'adresse par le lien reçu à l'ancienne adresse (7 jours) |
+| `confirmEmailChange` | POST | `/api/auth/confirm-email-change` | Confirmer la nouvelle adresse par le jeton du lien reçu (CPT-04) |
+| `forgotPassword` | POST | `/api/auth/forgot-password` | Demander un lien de réinitialisation (CPT-03) ; réponse identique dans tous les cas |
+| `login` | POST | `/api/auth/login` | Se connecter (CPT-02) |
+| `logout` | POST | `/api/auth/logout` | Se déconnecter : révoque la session présentée |
+| `reauthenticate` | POST | `/api/auth/reauthenticate` | Ressaisir son mot de passe (et son code TOTP) : valable 10 minutes (SEC-24) |
+| `register` | POST | `/api/auth/register` | Créer un compte (CPT-01) ; réponse identique que l'adresse ait un compte ou non |
+| `resendVerification` | POST | `/api/auth/resend-verification` | Renvoyer le lien de vérification ; réponse identique dans tous les cas |
+| `resetPassword` | POST | `/api/auth/reset-password` | Définir un nouveau mot de passe par le jeton du lien ; révoque toutes les sessions |
+| `revokeSessionByFingerprint` | POST | `/api/auth/revoke-session` | Révoquer une session par l'empreinte SHA-256 de son jeton (déconnexion faite hors ligne, SEC-15) ; réponse identique que la session existe ou non |
+| `verifyEmail` | POST | `/api/auth/verify-email` | Vérifier son adresse par le jeton du lien reçu et le mot de passe choisi à l'inscription |
+| `blockEmails` | POST | `/api/email-blocks` | Ne plus recevoir d'e-mail de cette instance (lien de désinscription, SEC-29) |
+| `listEventAuditLogs` | GET | `/api/events/{id}/audit-logs` | Journal de l'évènement, le plus récent d'abord |
+| `getInstance` | GET | `/api/instance` | Description publique de l'instance |
+| `listAuditLogs` | GET | `/api/instance/audit-logs` | Journal d'audit : liste paginée, la plus récente d'abord |
+| `getInstanceLegal` | GET | `/api/instance/legal` | Mentions légales et politique de confidentialité |
+| `removeInstanceLogo` | DELETE | `/api/instance/logo` | Retirer le logo de l'instance |
+| `uploadInstanceLogo` | POST | `/api/instance/logo` | Envoyer le logo de l'instance |
+| `getInstanceSettings` | GET | `/api/instance/settings` | Réglages de l'instance |
+| `updateInstanceSettings` | PUT | `/api/instance/settings` | Modifier les réglages de l'instance |
+| `listUsers` | GET | `/api/instance/users` | Utilisateurs de l'instance : recherche, filtres, pagination |
+| `inviteUser` | POST | `/api/instance/users/invite` | Inviter une personne à créer son compte (lien valable 48 h) ; réponse identique que l'adresse ait un compte ou non |
+| `getUser` | GET | `/api/instance/users/{id}` | Fiche de compte |
+| `disableUser` | POST | `/api/instance/users/{id}/disable` | Désactiver un compte (ROL-07) : sessions révoquées |
+| `enableUser` | POST | `/api/instance/users/{id}/enable` | Réactiver un compte |
+| `forceUserPasswordReset` | POST | `/api/instance/users/{id}/force-password-reset` | Forcer une réinitialisation : mot de passe invalidé, sessions révoquées, lien envoyé |
+| `grantUserRole` | POST | `/api/instance/users/{id}/grant-role` | Donner un rôle global (ROL-05) |
+| `resendUserVerification` | POST | `/api/instance/users/{id}/resend-verification` | Renvoyer le lien de vérification |
+| `revokeUserRole` | POST | `/api/instance/users/{id}/revoke-role` | Retirer un rôle global (ROL-05) |
+| `revokeUserSessions` | POST | `/api/instance/users/{id}/revoke-sessions` | Révoquer toutes les sessions d'un compte |
+| `listPendingInvitations` | GET | `/api/invitations` | Invitations en attente d'un objet |
+| `invite` | POST | `/api/invitations` | Inviter une adresse à un rôle sur un objet ; réponse identique que l'adresse ait un compte ou non |
+| `acceptInvitation` | POST | `/api/invitations/accept` | Accepter une invitation par le jeton de son lien, en étant connecté à l'adresse invitée |
+| `previewInvitation` | POST | `/api/invitations/preview` | Lire une invitation par le jeton de son lien, sans l'accepter |
+| `revokeInvitation` | DELETE | `/api/invitations/{id}` | Révoquer une invitation en attente |
+| `getMe` | GET | `/api/me` | Mon compte |
+| `updateMe` | PUT | `/api/me` | Modifier mon nom affiché et ma langue |
+| `listMyAuthSessions` | GET | `/api/me/auth-sessions` | Mes sessions actives (20 au plus) |
+| `revokeMyOtherAuthSessions` | POST | `/api/me/auth-sessions/revoke-others` | Révoquer toutes mes autres sessions, après ré-authentification |
+| `revokeMyAuthSession` | DELETE | `/api/me/auth-sessions/{id}` | Révoquer une de mes sessions |
+| `changeMyEmail` | POST | `/api/me/change-email` | Demander un changement d'adresse (effectif après vérification) ; réponse identique que l'adresse soit prise ou non |
+| `changeMyPassword` | POST | `/api/me/change-password` | Changer mon mot de passe ; révoque mes autres sessions |
+| `exportMyData` | POST | `/api/me/data-export` | Télécharger mes données (JSON), après ré-authentification ; 10 par heure |
+| `deleteMyAccount` | POST | `/api/me/delete` | Supprimer mon compte, immédiatement (CPT-06) ; 409 `has_dependents` avec la liste de ce qui bloque |
+| `listMyInvitations` | GET | `/api/me/invitations` | Invitations en attente adressées à mon compte |
+| `acceptMyInvitation` | POST | `/api/me/invitations/{id}/accept` | Accepter une invitation adressée à mon compte |
+| `declineMyInvitation` | POST | `/api/me/invitations/{id}/decline` | Décliner une invitation adressée à mon compte |
+| `disableTotp` | POST | `/api/me/totp/disable` | Retirer le second facteur |
+| `enableTotp` | POST | `/api/me/totp/enable` | Confirmer l'activation par un premier code ; renvoie les codes de secours |
+| `setupTotp` | POST | `/api/me/totp/setup` | Démarrer l'activation du second facteur : secret et URI à afficher |
+| `listVenueAuditLogs` | GET | `/api/venues/{id}/audit-logs` | Journal du lieu, le plus récent d'abord |
 
-| Besoin | Exigences |
-|---|---|
-| **Invitations à un rôle contextuel** : créer (type, identifiant de l'objet cible, e-mail), lister les invitations en attente d'un objet, révoquer, accepter / décliner. Types : gestionnaire de lieu, organisateur autorisé, gestionnaire d'évènement, responsable d'équipe, co-animateur, animateur invité d'une activité de l'organisation. Chaque domaine fournit son `InvitationType` (droit d'inviter = `VENUE_MANAGE`, `EVENT_MANAGE`, `VOLUNTEER_TEAM_MANAGE`, `ACTIVITY_HOST`, `ORGANIZATION_ACTIVITY_MANAGE`) et crée la ligne de rôle à l'acceptation (`VenueManager`, `VenueAuthorizedOrganizer`, `EventManager`, `TeamLead`, `ActivityHost`). | ROL-04, LIEU-02, LIEU-07, LIEU-11, EVT-02, EVT-08, BENO-01, PROP-03, PROG-05 |
-| **Journal du lieu** et **journal de l'évènement** : listes paginées filtrées sur l'objet (accès `VENUE_MANAGE` / `EVENT_READ`). | LIEU-12, EVT-15, SEC-12 |
-| **`getMe`** : en plus de l'identité, des indicateurs pour les menus — peut créer un lieu / un évènement (AD, SA), gère au moins un lieu, un évènement, dirige une équipe, est SA. | CPT-07, CPT-09 |
-| **Instance** : champs restants de `getInstance` (logo, ouverture de la création de comptes, `serviceWorker`, et `demoResetAt`, prochaine remise à zéro d'une démonstration, DEMO-02), réglages, textes légaux, envoi du logo (`StoredFile` de but `instance_logo`, sans lieu ni évènement ; lu par `getFile`). | INST-02, INST-08, PUB-09 |
-| **Rattachement au compte vérifié** (CPT-08) : à la vérification d'e-mail et au changement d'e-mail vérifié, appeler les services de C3b (inscriptions confirmées par lien) et C4 (candidatures confirmées par lien). | CPT-08, SEC-22 |
-| **Suppression de compte** (CPT-06) et **« mes données »** : chaque domaine fournit sa contribution (blocages, effets, export). | CPT-06 |
-| **`verifyEmail`** (`POST /api/auth/verify-email`) : `token` **et `password`**, le mot de passe choisi à l'inscription. 401 `invalid_credentials` : mauvais mot de passe, le lien reste valable ; 400 `invalid_token` ; 429. | CPT-01, SEC-04 |
-| **`inviteUser`** (`POST /api/instance/users/invite`) : `INSTANCE_ADMIN` et `RECENT_AUTH`. | INST-04, SEC-24 |
-| **`revokeMyAuthSession`** : 403 `demo_locked` pour la session d'un autre visiteur du même compte de démonstration. | CPT-05, DEMO-03 |
-| **Supervision** : `listMyVenues?all=true` et `listMyEvents?all=true` sont réservés au SA par C2 et C3a ; la réattribution d'un objet orphelin se fait par une invitation créée par le SA. | INST-06 |
+À savoir pour les autres domaines :
 
-## 7. Exigences R1 sans opération dans ce contrat
+- **Invitations** : chaque domaine fournit son `InvitationType` (droit d'inviter = `VENUE_MANAGE`,
+  `EVENT_MANAGE`, `VOLUNTEER_TEAM_MANAGE`, `ACTIVITY_HOST`, `ORGANIZATION_ACTIVITY_MANAGE`) et crée la
+  ligne de rôle à l'acceptation (ROL-04).
+- **`getMe`** porte, en plus de l'identité, les indicateurs qui pilotent les menus (CPT-09).
+- **Rattachement au compte vérifié** (CPT-08) : à la vérification d'e-mail, inscriptions et
+  candidatures confirmées par lien rejoignent le compte (SEC-22).
+- **Suppression de compte** et **« mes données »** (CPT-06) : chaque domaine fournit ses blocages, ses
+  effets et son export.
+- **`verifyEmail`** : `token` et `password`, le mot de passe choisi à l'inscription. 401
+  `invalid_credentials` : mauvais mot de passe, le lien reste valable ; 400 `invalid_token` ; 429.
+- **`inviteUser`** : `INSTANCE_ADMIN` et `RECENT_AUTH`.
+- **`revokeMyAuthSession`** : 403 `demo_locked` pour la session d'un autre visiteur du même compte de
+  démonstration.
+- **Supervision** : `listMyVenues?all=true` et `listMyEvents?all=true` sont réservés au SA ; un objet
+  orphelin se réattribue par une invitation créée par le SA (INST-06).
+
+## 7. Exigences R1 sans opération décrite au §3
 
 | Exigences | Raison |
 |---|---|
-| CPT-01 à CPT-06, CPT-10, INST-01 à INST-05, INST-07, INST-08, NOTIF-01, NOTIF-07 | Chantier C1 (comptes, sessions, second facteur, invitations, instance, journal). |
-| LIEU-12, EVT-15 (lecture des journaux) | Chantier C1 (§6) ; les domaines écrivent dans le journal par `AuditLogger`. |
-| EVT-08, LIEU-07, LIEU-11, BENO-01, PROP-03 (ajout par invitation) | Listes et retraits déclarés ici ; l'invitation elle-même est une opération C1 (§6). |
-| INST-09, DEMO-01 à DEMO-04, INST-01 | Exploitation : commandes, variables d'environnement, déploiement (C0, C1, C6). DEMO-03 n'ajoute aucun champ, sauf `demoLink` dans `RegistrationReceipt`, `VolunteerApplicationReceipt` et `Acknowledgement`. |
+| CPT-01 à CPT-06, CPT-10, INST-01 à INST-05, INST-07, INST-08, NOTIF-01, NOTIF-07 | Opérations du §6 (comptes, sessions, second facteur, invitations, instance, journal). |
+| LIEU-12, EVT-15 (lecture des journaux) | Opérations du §6 ; les domaines écrivent dans le journal par `AuditLogger`. |
+| EVT-08, LIEU-07, LIEU-11, BENO-01, PROP-03 (ajout par invitation) | Listes et retraits déclarés ici ; l'invitation elle-même est une opération du §6. |
+| INST-09, DEMO-01 à DEMO-04, INST-01 | Exploitation : commandes, variables d'environnement, déploiement. DEMO-03 n'ajoute aucun champ, sauf `demoLink` dans `RegistrationReceipt`, `VolunteerApplicationReceipt` et `Acknowledgement`. |
 | NOTIF-02 à NOTIF-06, NOTIF-09 | E-mails émis par les processors des opérations (cités dans leur colonne FS) ; aucun point d'API. |
 | EVT-13 (anonymisation automatique à 24 mois), INS-02 / INS-03 / BEN-02 (expiration des demandes à confirmer) | Tâches planifiées (Scheduler), sans point d'API. |
 | PLAN-05, PLAN-10, PROG-01 (vue liste), PUB-07, PUB-09 à PUB-11, CPT-09, A11Y-01 à A11Y-09, MOB-01 à MOB-06, HL-01 à HL-08 | Purement frontend ou application ; ils s'appuient sur les lectures de ce contrat (HL-05 : les opérations préchargeables portent `HL-05` dans leur colonne FS). |
@@ -602,8 +635,8 @@ Points à trancher, sans opération en v1 :
 
 ## 8. Modèle de données
 
-36 entités dans `backend/src/Entity/` (hors comptes, chantier C1), énumérations dans
-`backend/src/Entity/Enum/`, dépôts vides dans `backend/src/Repository/`. Propriétés publiques
+45 entités dans `backend/src/Entity/` (comptes compris), énumérations dans
+`backend/src/Entity/Enum/`, dépôts dans `backend/src/Repository/`. Propriétés publiques
 typées, constructeur prenant les champs obligatoires, `id` (UUID v7) et `version` en écriture
 privée. Aucune collection inverse : les relations sont des `ManyToOne` unidirectionnels, les listes
 se lisent par requête.
@@ -614,7 +647,7 @@ Décisions prises faute de précision dans FS ou ARCHITECTURE :
    que soit le décalage reçu, sans dépendre du fuseau de PHP. (Les entités de comptes utilisent
    `datetime_immutable`.)
 2. **`Session` porte `startsAt`, `endsAt` et `location`** en plus de son créneau : copie tenue à
-   jour par C3a quand le créneau change ou que la séance est déplacée, conservée à l'annulation
+   jour quand le créneau change ou que la séance est déplacée, conservée à l'annulation
    (où `timeSlot` devient NULL). Le programme public, « mon programme » et les contrôles de
    chevauchement lisent la séance seule. `Session.event` est aussi dénormalisé.
 3. **Adresse publique d'un évènement** : `Event.slug` est libre en brouillon ; un index unique
@@ -636,8 +669,7 @@ Décisions prises faute de précision dans FS ou ARCHITECTURE :
 9. **Contraintes `CHECK`** (effectifs ≥ 1, jauges et capacités ≥ 0, fin > début, numéro de plan
    1–9999, minimum ≤ maximum, « étage ⇔ sans parent », « séance planifiée ⇒ créneau », « un seul
    objet par lien signé ») : posées par `columnDefinition`, Doctrine n'ayant pas d'API pour elles.
-   La migration de base du coordinateur doit les reprendre telles quelles
-   (`doctrine:schema:create` les crée).
+   La migration les reprend telles quelles (`make test-migrations` le vérifie).
 10. **Suppressions en base** : `ON DELETE CASCADE` seulement pour les compositions (gestionnaires,
     matériel, éléments de plan, accompagnants, suggestions, disponibilités, enfants d'un
     évènement) ; les références métier (emplacement d'un créneau, poste d'un créneau bénévole,
@@ -649,7 +681,7 @@ Décisions prises faute de précision dans FS ou ARCHITECTURE :
 12. **Planning d'un jour non paginé** : `listEventTimeSlots` exige `day` et n'est pas paginé
     (500 créneaux au plus), comme la lecture publique d'un jour.
 
-Garanties sous concurrence à implémenter par les domaines (SEC-14), sur ces contraintes : verrou de
+Garanties sous concurrence (SEC-14), sur ces contraintes : verrou de
 ligne sur `Event` pour le chevauchement de créneaux, sur `Session` pour la jauge, sur
 `VolunteerShift` pour la capacité, sur `VenueMap` pour les numéros (échange en deux temps par
 `number = NULL`).

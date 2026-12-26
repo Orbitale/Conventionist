@@ -1,5 +1,9 @@
 # REVIEW-2 : suivi de REVIEW-1 après la série de corrections
 
+> **Archive.** Ce document décrit une version de Conventionist dont le code a été supprimé du dépôt
+> (dernier état : commit `bef2e56`). Il ne décrit pas l'application actuelle : voir
+> `docs/FUNCTIONAL-SPECS.md`, `docs/ARCHITECTURE.md` et `docs/API-CONTRACT.md`.
+
 - Date : 2026-12-15. Relecteur : responsable QA (spec-compliance-review, section B).
 - Périmètre : tout ce que couvrait REVIEW-1 (`app/`, `docs/SPEC.md` y compris 7bis/7ter, `docs/COMMANDS.md`), plus le
   code ajouté lors de la série de corrections et `.github/workflows/app.yaml`.

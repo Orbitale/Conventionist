@@ -1,5 +1,9 @@
 # Conventionist : spécification fonctionnelle (extraite de l'application Symfony historique)
 
+> **Archive.** Ce document décrit une version de Conventionist dont le code a été supprimé du dépôt
+> (dernier état : commit `bef2e56`). Il ne décrit pas l'application actuelle : voir
+> `docs/FUNCTIONAL-SPECS.md`, `docs/ARCHITECTURE.md` et `docs/API-CONTRACT.md`.
+
 Statut : spécification de référence pour la réécriture SvelteKit + Tauri.
 Source de vérité : l'application historique Symfony 7.4 / Doctrine / EasyAdmin 5 à la racine du dépôt.
 Chaque `file:line` ci-dessous est relatif à la racine du dépôt. Les numéros de ligne correspondent au code historique au

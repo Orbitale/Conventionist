@@ -1,5 +1,5 @@
 # Conventionist — fichiers ignorés à la racine. Chaque application a les siens
-# (backend/.gitignore, frontend/.gitignore) ; l'ancien code garde les siens (legacy/.gitignore).
+# (backend/.gitignore, frontend/.gitignore).
 
 # Configuration locale et de production : jamais versionnée (SEC-18).
 /.env

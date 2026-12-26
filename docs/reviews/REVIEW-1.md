@@ -1,5 +1,9 @@
 # REVIEW-1 : conformité à la spec et qualité du code (fin de la phase 2)
 
+> **Archive.** Ce document décrit une version de Conventionist dont le code a été supprimé du dépôt
+> (dernier état : commit `bef2e56`). Il ne décrit pas l'application actuelle : voir
+> `docs/FUNCTIONAL-SPECS.md`, `docs/ARCHITECTURE.md` et `docs/API-CONTRACT.md`.
+
 - Date : 2026-12-14. Relecteur : responsable QA (spec-compliance-review, section B).
 - Périmètre : `app/` (SvelteKit + Svelte 5 + Bootstrap 5, backend TS, backend Rust `src-tauri/`) vérifié par rapport à
   `docs/SPEC.md` (les décisions D-1..D-4 de la section 7bis priment sur la parité avec l'existant), `docs/COMMANDS.md`

@@ -1,5 +1,10 @@
 # Conformité à la demande et aux spécifications
 
+> **Relevé du 25/12/2026, en grande partie dépassé.** L'état à jour est dans
+> [`verification-2026-12-26.md`](verification-2026-12-26.md). Une relecture rapide du code le 26/12
+> trouve corrigés les écarts 1 à 5, 7 à 9, 11, 14, 16 à 19, 21, 23, 25, 31 et 33, et la correction du
+> 6 en partie. Les autres (10, 12, 13, 15, 20, 22, 24, 26 à 30, 32) n'ont pas été recontrôlés un par un.
+
 Contrôle par **lecture du code**, le 25/12/2026. Aucun test ni navigateur n'a été lancé : quand un
 test est cité, il existe, mais son résultat n'a pas été constaté ici.
 

@@ -17,7 +17,7 @@ src/version.rs        compatibilité application ↔ instance                   
 src/registry.rs       instances.json (aucun jeton), écriture atomique
 src/token_store.rs    Secret, stockages (fichier privé, mémoire), coffre par origine   (SEC-11)
 src/keyring_store.rs  trousseau du système, Android Keystore (fonctionnalité `app`)
-src/auth_contract.rs  contrat de connexion / déconnexion — seul module lié au chantier C1
+src/auth_contract.rs  contrat de connexion / déconnexion — seul module lié aux comptes de l'API
 src/http.rs           client reqwest + rustls, redirections, délais, corps
 src/shell.rs          les services, sans Tauri (testés par `cargo test`)
 src/save.rs           partie pure de save_file
@@ -308,7 +308,7 @@ Ce que cela **ne** garantit **pas** :
 « Purge locale immédiate, révocation différée » (HL-04) impose de garder de quoi révoquer : le
 jeton purgé reste dans le même stockage natif, dans une file à part, **jusqu'à ce que son instance
 confirme la révocation** (2xx ou 401), au plus 180 jours, 8 entrées au plus. Il n'authentifie plus
-aucune requête et n'est envoyé qu'à l'instance qui l'a émis. Voir « Demandes au coordinateur ».
+aucune requête et n'est envoyé qu'à l'instance qui l'a émis. Voir « Améliorations possibles ».
 
 ## Vue web : CSP et capacités (SEC-20 d)
 
@@ -404,28 +404,16 @@ déclarée par la construction de débogage de Tauri, absente de l'application p
 - **Contrat de connexion** (`src/auth_contract.rs`) : aligné sur `openapi.json`
   (`POST /api/auth/login` → `{ token, expiresAt, userId }`, `POST /api/auth/logout`). Exercé contre
   le vrai backend par `make test-android`.
-- `tauri dev` suppose Vite sur le port 5200 ; non essayé dans ce chantier.
+- `tauri dev` suppose Vite sur le port 5200 ; non essayé.
 
-## Demandes au coordinateur
+## Améliorations possibles
 
-1. **Construction du frontend pour Tauri.** Tauri sert `index.html`, le site produit `200.html` ;
-   et la balise `<meta>` de CSP du site (`connect-src 'self'`) bloque l'IPC de Tauri.
-   `scripts/prepare-dist.mjs` contourne les deux sans toucher au frontend. Plus propre : quand
-   `TAURI_ENV_PLATFORM` est défini, `vite.config.ts` utilise `fallback: 'index.html'` et désactive
-   `kit.csp` ; `frontendDist` peut alors redevenir `../build` et le script disparaître.
-2. **Scripts** dans `frontend/package.json` ou cibles du `Makefile` : construction Android avec
-   `--features app` et `android-post-init.mjs` ; `cargo fmt/clippy/test` en CI (le cœur ne demande
-   pas WebKitGTK).
-3. **Contrat C1** (voir `src/auth_contract.rs`) : la coquille suit `POST /api/auth/login`
-   (`token` dans le corps) et `POST /api/auth/logout`. Deux points à tenir côté API : **aucune autre
-   opération ne doit délivrer de jeton dans un corps de réponse** (sinon l'ajouter à
-   `RESERVED_PATHS`), et la déconnexion doit accepter un corps `{}`. Variante plus robuste :
-   délivrer le jeton d'application dans un en-tête de réponse (`X-Conventionist-Session`, déjà
-   accepté) — la coquille ne transmet qu'une liste fermée d'en-têtes, donc le jeton ne pourrait
-   atteindre la vue par aucune opération.
-4. **Révocation sans jeton** : si l'API acceptait de révoquer une session à partir de l'empreinte
-   SHA-256 de son jeton (elle stocke déjà les jetons hachés), la file de révocation ne garderait
-   plus aucun jeton utilisable sur l'appareil.
-5. **Logo d'instance** : à exposer sous `/api/` (par exemple `/api/instance/logo`) et à annoncer
-   dans le champ `logo` de `GET /api/instance` ; la CSP de l'application n'autorise aucune image
-   distante.
+1. **Construction du frontend pour Tauri.** `scripts/prepare-dist.mjs` renomme `200.html` et retire la
+   CSP du site, qui bloquerait l'IPC. Plus direct : quand `TAURI_ENV_PLATFORM` est défini,
+   `vite.config.ts` utiliserait `fallback: 'index.html'` sans `kit.csp`, et le script disparaîtrait.
+2. **Révocation sans jeton.** L'API sait révoquer une session par l'empreinte de son jeton
+   (`POST /api/auth/revoke-session`) ; la coquille ne s'en sert pas encore. En l'utilisant, la file de
+   révocation ne garderait plus aucun jeton utilisable sur l'appareil.
+
+À tenir côté API : aucune opération autre que la connexion ne délivre de jeton dans un corps de
+réponse ; sinon, ajouter son chemin à `RESERVED_PATHS` (`src/auth_contract.rs`).

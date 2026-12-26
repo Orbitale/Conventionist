@@ -45,6 +45,9 @@ test.describe('zones et langue', () => {
 		await page.goto('/account/login?returnTo=%2Ffr%2Faccount');
 		await expect(page).toHaveURL(/\/fr\/account\/login\?returnTo=%2Ffr%2Faccount$/);
 		await expect(title(page)).toHaveText('Connexion');
+
+		await page.goto('/contact?a=1#ancre');
+		await expect(page).toHaveURL(/\/fr\/contact\?a=1#ancre$/);
 	});
 
 	test('une URL sans préfixe suit d’abord la langue du compte', async ({ page, loginAs }) => {

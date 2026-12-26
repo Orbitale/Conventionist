@@ -1,11 +1,11 @@
-# Conventionist — architecture technique (refonte)
+# Conventionist — architecture technique
 
-Statut : **v3 — amendée après relectures métier, sécurité et QA (2026-12-25)**.
+Statut : **v3 — en place (mise à jour le 2026-12-26)**.
 
-Contrat d'architecture de la refonte. Remplace le contrat précédent (couche de commandes
+Contrat d'architecture. Remplace le contrat précédent (couche de commandes
 `api_call`, backends TS et Rust, SQLite partagé). Fonctionnel : `docs/FUNCTIONAL-SPECS.md` (FS) ;
 sécurité et limites chiffrées : `docs/SECURITY.md`. Le détail du contrat d'API
-(`docs/API-CONTRACT.md`) est produit par le chantier CM (§6).
+est dans `docs/API-CONTRACT.md`. L'état d'avancement est au §6.1.
 
 ## 1. Vue d'ensemble
 
@@ -51,19 +51,14 @@ frontend/           SvelteKit (adapter-static), Svelte 5, TypeScript, Carbon, Sv
   e2e/                  Playwright
 docker/             images PHP (FrankenPHP + Caddy), développement et production
 docs/               spécifications
-legacy/             ancien code, déplacé en V0, supprimé en V4
 Makefile            install, start, fixtures, openapi-export, openapi-check, test-*, e2e,
                     check-deploy, check-headers, demo-reset, build
 compose.yaml        développement
 compose.prod.yaml   production (app, worker, database)
 ```
 
-L'ancien code (`src/`, `src-tauri/`, `database/`, `tests/`, `scripts/`, `package.json` et
-configuration de la racine) est **déplacé dans `legacy/` en une fois par le chantier C0** (les
-fichiers de la racine perturberaient les outils) et supprimé par Q1. Ce qui se réutilise est porté
-dans `frontend/` : composant de calendrier (`@event-calendar/core`, frise par ressource), garde de
-formulaire, mémoire de liste, registre des instances (TS et Rust), traductions (à découper par
-domaine).
+L'ancien code (backends TS et Rust sur SQLite), conservé un temps dans `legacy/`, a été supprimé le
+2026-12-26. Il reste lisible dans l'historique Git (commit `bef2e56`).
 
 ## 3. Backend
 
@@ -145,7 +140,7 @@ tests).
 
 ### 3.4 Modèle de données
 
-Entités (toutes créées par le chantier CM en vague V1, sauf celles des comptes, créées par C1).
+Entités de `backend/src/Entity/` :
 
 **Comptes et instance** : `User` (e-mail canonique unique, rôles globaux, langue, vérifié,
 désactivé), `AuthSession` (jeton haché, transport, appareil, dernière activité, expiration),
@@ -433,68 +428,56 @@ vérifié en R1** ; **iOS en R2** ; bureau construit mais non testé en R1. Le p
 
 Une fonctionnalité est terminée quand ses exigences FS, les `SEC` applicables (dont ses lignes de
 matrice) et les `A11Y` (FS A11Y-09) sont couvertes par des tests qui passent, et que la commande
-« terminé » de son chantier (§6.3) se termine par le code 0.
+« terminé » de son domaine (§6.3) se termine par le code 0.
 
-## 6. Chantiers
+## 6. État et organisation du travail
 
-### 6.1 Plan de vagues
+### 6.1 État
 
-| Vague | En parallèle | Porte de sortie (coordinateur, seul à écrire les fichiers partagés) |
-|---|---|---|
-| **V0** | **C0** seul : dépôt `backend/` et `frontend/`, ancien code dans `legacy/`, Docker développement et production, Makefile paramétré par `AGENT`, toutes les dépendances, CI, réécriture de `.claude/` (agents et skills décrivent l'ancienne architecture), archive SvelteAdmin figée et `ManageLayout` minimal, essai PDF sous la version de PHP retenue, essai service worker + page de repli | `make install && make test && make build` ; specs v3 |
-| **V1** | **CM** (toutes les entités, contrat d'API déclaré en 501) ‖ **C1** (comptes, sessions, TOTP, sécurité, outillage de matrice et de données) ‖ **F0** (mise en page, couche réseau, hors ligne, i18n, simulations MSW) ‖ **M1a** (coquille Rust : registre, jeton, `api_request`, enregistrement de fichier ; prototype SEC-11 / SEC-20) | Migration de base ; `openapi.json` v1 figé ; `make test` ; test hors ligne du socle vert sur Chromium et Firefox |
-| **V2** | **C2** ‖ **C3a** ‖ **C3b** ‖ **C4** ‖ **F6** (API C1 réelle) ‖ **F3** (simulations, puis API C2 en fin de vague ; livre `MapView`) | Migration de base régénérée ; `openapi.json` v2 ; `make test-matrix` et `make test-concurrency` complets ; données d'exemple chargées |
-| **V3** | **C5** ‖ **F1** ‖ **F2** ‖ **F4** ‖ **F5** ‖ **M1b** (transport Tauri, tests Android) | `openapi.json` v3 ; `make e2e` par espace ; `make test-android` |
-| **V4** | **C6** (démonstration, réinitialisation, audit de la matrice, revue de sécurité) ‖ **Q1** (parcours par rôle sur 4 projets Playwright, fumée Chromium Flatpak et Firefox natif, grille d'accessibilité, suppression de `legacy/`) | `make test` complet ; 0 violation axe ; revue de sécurité sans écart ; `make demo-reset` |
+Le plan initial en cinq vagues de chantiers (codes C0 à C6, CM, F0 à F6, M1a, M1b, Q1, encore cités
+dans des commentaires du code et du `Makefile`) a été déroulé : socle, modèle, contrat d'API et tous
+les domaines sont implémentés, `legacy/` est supprimé. Les écarts connus sont suivis dans
+`docs/reviews/`.
 
-Six agents au plus par vague dans un même arbre de travail. Au-delà, ou si des collisions
-apparaissent malgré les règles du §6.2, passer à un arbre git isolé par agent.
+Restent hors de R1 : iOS, essais de l'application de bureau, exigences marquées R2 (FS DEC-18, DEC-23).
 
-**La matrice de droits de chaque ressource est écrite avant l'implémentation de son chantier**, à
-partir de FS §3.2 et de SECURITY annexe B, par un auteur distinct de celui du code (SECURITY §4).
-L'outillage de matrice et de données d'exemple est livré par C1 ; chaque chantier fournit ses
-lignes et ses données ; C6 complète et audite, il ne crée pas la matrice.
+### 6.2 Règles pour travailler à plusieurs
 
-### 6.2 Règles de non-collision
+Elles valent pour plusieurs personnes ou agents dans un même arbre de travail. Le « coordinateur »
+est la personne ou la session qui répartit le travail. Au-delà de six en parallèle, passer à un arbre
+Git isolé par agent.
 
 | Point de contact | Règle |
 |---|---|
-| Entités et migrations | Toutes les entités sont créées en V1 par CM (comptes : C1). Aucun chantier ne génère de migration : une migration de base unique est régénérée par le coordinateur à chaque fin de vague. Les tests créent le schéma par `doctrine:schema:create`. Un champ manquant se demande au coordinateur. |
-| `frontend/openapi.json` | Écrit seulement par le coordinateur en fin de vague (`make openapi-export`). Le client généré n'est pas versionné. Les chantiers frontend travaillent sur le contrat figé de la vague précédente. |
-| Contrat d'API | CM déclare toutes les ressources, DTO et opérations (`src/ApiResource/<Domaine>/`) avec un provider et un processor « non implémenté » (501). Les chantiers de domaine les remplacent sans changer les schémas, sauf demande explicite au coordinateur. |
+| Entités et migrations | Un seul auteur à la fois. Les tests créent le schéma par `doctrine:schema:create` ; `make test-migrations` vérifie que les migrations donnent le même. Dès qu'une instance est installée, une évolution **ajoute** une migration : la migration de base n'est plus réécrite (le README promet des mises à jour sans perte de données). |
+| Contrat d'API | Un changement d'opération ou de DTO met à jour dans le même travail la matrice, `frontend/openapi.json` (`make openapi-export`, un seul auteur) et `docs/API-CONTRACT.md`. Le client généré n'est pas versionné. |
 | Traductions | Un fichier par domaine : `frontend/src/lib/i18n/{fr,en}/<domaine>.json`, chargés par `import.meta.glob`. Test de parité des clés FR/EN. E-mails : `backend/translations/emails_<domaine>.{fr,en}.yaml`. |
-| Menu et sous-navigation | Chaque chantier exporte un fragment `frontend/src/lib/manage/menu/<chantier>.ts` (libellé, route, droit requis, ordre), agrégé par glob dans F0. Même principe pour les onglets d'un évènement et pour « Mon espace ». |
-| Matrice de droits | `backend/tests/Security/matrix/<ressource>.yaml`, propriété du chantier de la ressource, rédigé avant son implémentation. |
-| Données d'exemple | `backend/src/DataFixtures/<Domaine>Fixtures.php` par chantier (dépendances déclarées). Usines de test par domaine. |
-| Configuration partagée | `security.yaml`, `rate_limiter.yaml` (tous les limiteurs de SECURITY annexe A déclarés d'avance), `messenger.yaml`, `phpunit.xml.dist` (une suite par dossier `tests/<Domaine>`), `playwright.config.ts`, `Makefile` : écrits en C0 et C1, puis modifiés seulement par le coordinateur. |
-| Dépendances | Toutes installées en C0. Ensuite `composer require` et `pnpm add` passent par le coordinateur. |
-| Bases et ports | Variable `AGENT` par chantier : base `app_test_$AGENT`, ports dérivés (API 8100+n, aperçu Vite 4200+n). Jamais de port fixe. |
+| Menu et sous-navigation | Un fragment par domaine, `frontend/src/lib/manage/menu/<domaine>.ts` (libellé, route, droit requis, ordre), agrégé par glob. Même principe pour les onglets d'un évènement (`menu/event-tabs/`). |
+| Matrice de droits | `backend/tests/Security/matrix/<ressource>.yaml`, rédigée **avant** l'implémentation, à partir de FS §3.2 et de SECURITY annexe B, par un auteur distinct de celui du code (SECURITY §4). |
+| Données d'exemple | `backend/src/DataFixtures/<Domaine>Fixtures.php`, dépendances déclarées, dates relatives à `ReferenceDate`. |
+| Configuration partagée | `security.yaml`, `rate_limiter.yaml`, `messenger.yaml`, `phpunit.xml.dist` (une suite par dossier `tests/<Domaine>`), `playwright.config.ts`, `Makefile` : un seul auteur à la fois. |
+| Dépendances | `composer require` et `pnpm add` passent par le coordinateur. |
+| Bases et ports | Variable `AGENT` : base `app_test_$AGENT`, ports dérivés (API 8100+n, site 4200+n, Vite 5200+n). Jamais de port fixe. |
 | Git | Aucun agent ne commite, coordinateur compris : seul le propriétaire du projet commite. |
-| Ancien code | Déplacé dans `legacy/` par C0 en une fois, supprimé en Q1. |
 
-### 6.3 Propriété des fichiers et « terminé » par commande
+### 6.3 Domaines, fichiers et « terminé » par commande
 
-Cibles `make` créées en C0 ; chacune se termine par le code 0. Toute cible `make e2e` suppose
-aussi `pnpm check` et `pnpm lint` verts.
+Côté backend, un domaine occupe `src/{ApiResource,State,Domain}/<Domaine>/`, `tests/<Domaine>/`, ses
+fichiers de matrice et ses données d'exemple. Tout changement suppose aussi `make lint` vert, et
+`make test-matrix` sans filtre si une opération change.
 
-| Chantier | Propriété exclusive | Terminé quand |
+| Domaine | Fichiers | Terminé quand |
 |---|---|---|
-| C0 Socle | `Makefile`, `compose*.yaml`, `docker/`, squelettes `backend/` et `frontend/`, `frontend/vendor/`, CI, `.claude/`, `legacy/` | `make install && make test && make openapi-check && make build` ; `curl -f` sur `/api/instance` répond 200 ; l'image de production démarre (`app:check-deployment` vert) et sert `/fr` |
-| CM Contrat et modèle | `backend/src/Entity/**` sauf comptes ; déclarations de `src/ApiResource/**` ; `docs/API-CONTRACT.md` | `bin/console doctrine:schema:validate` ; `make openapi-export` produit un fichier où chaque opération a un `operationId` et une règle d'accès ; `pnpm orval && pnpm check` |
-| C1 Comptes | `Entity/{User,AuthSession,AccountToken,TotpCredential,Invitation,AuditLog,InstanceSettings,EmailBlock}`, `src/Security/**`, `src/Account/**`, `src/Command/CheckDeployment*`, `tests/{Account,Security}/**`, outillage de matrice et de données d'exemple | `make test-backend SUITE=account` ; `make test-matrix` (échoue pour toute opération implémentée sans ligne) ; `make check-deploy` ; `make phpstan` |
-| C2 Lieux et plans | `src/{State,Domain,ApiResource}/Venue/**`, `tests/Venue/**`, ses fichiers de matrice et de données | `make test-backend SUITE=venue` ; `make test-matrix RESOURCE=venue,location,map` ; `make test-concurrency GROUP=map-numbers` |
-| C3a Programme | `…/Event/**`, `…/Schedule/**` (évènement, créneau, séance, alertes) | `make test-backend SUITE=event,schedule` ; matrice ; `make test-concurrency GROUP=slot-overlap` |
-| C3b Propositions et inscriptions | `…/Activity/**`, `…/Proposal/**`, `…/Registration/**` | `make test-backend SUITE=proposal,registration` ; matrice ; `make test-concurrency GROUP=gauge,registration-unique` |
-| C4 Bénévolat | `…/Volunteer/**` | `make test-backend SUITE=volunteer` ; matrice ; `make test-concurrency GROUP=shift-capacity` |
-| C5 Badges | `…/Badge/**`, `src/Badge/**` | `make test-backend SUITE=badge` (dont vérifications `pdffonts` et `pdftotext`) ; matrice |
-| C6 Démonstration et sécurité | `src/Command/Demo*`, `docs/reviews/**` | `make fixtures REFERENCE_DATE=…` ; `make demo-reset` relancé deux fois donne le même état ; revue SECURITY §4 sans écart ouvert |
-| F0 Socle frontend | `frontend/src/lib/{api,offline,i18n,session,ui}/**`, `frontend/src/lib/manage/{layout,menu}/**`, les `+layout` des trois groupes, `src/service-worker.ts`, `e2e/fixtures/**` | `make test-frontend-unit` ; `make e2e SPEC=offline,shell` sur Chromium et Firefox ; `pnpm lint` (dont la règle « aucun `fetch` hors `lib/api` ») |
-| F1 Site public | `src/routes/(site)/**`, `src/lib/site/**`, `docs/CUSTOMIZING.md` | `make e2e SPEC=public` (axe compris) ; un test copie la page d'exemple dans `(site)/(custom)/`, construit, et vérifie `/fr/a-propos` |
-| F2 Mon espace | `src/routes/(account)/**`, `src/lib/account/**` | `make e2e SPEC=account` |
-| F3 Lieux et plans | `src/routes/(manage)/**/venues/**`, `src/lib/maps/**` (dont `MapView`, réutilisé par F1 et F2) | `make e2e SPEC=venues` ; test de l'export PNG |
-| F4 Évènement et programme | `(manage)/**/events/[id]/{settings,schedule,proposals,registrations}/**`, `src/lib/schedule/**` | `make e2e SPEC=events` |
-| F5 Bénévolat et badges | `(manage)/**/events/[id]/{volunteers,badges}/**`, `src/lib/volunteers/**`, `src/lib/badges/**` | `make e2e SPEC=volunteers,badges` |
-| F6 Instance | `(manage)/**/instance/**` | `make e2e SPEC=instance` |
-| M1a Coquille Tauri | `frontend/src-tauri/**` | `cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test` |
-| M1b Mobile | `frontend/e2e/mobile/**`, transport Tauri de `lib/api` | `make test-android` (choix d'instance, connexion, lecture hors ligne, écriture refusée) |
-| Q1 | `frontend/e2e/journeys/**`, grille d'accessibilité | `make test` complet sur 4 projets Playwright ; 0 violation axe |
+| Comptes et sécurité | `src/{Account,Security}/**`, `src/Command/CheckDeployment*` | `make test-backend SUITE=account,security` ; `make test-concurrency GROUP=last-super-admin` ; `make check-deploy` |
+| Lieux et plans | domaine `Venue` ; `routes/(manage)/**/venues/**`, `lib/{venues,maps}/**` | `make test-backend SUITE=venue` ; `make test-concurrency GROUP=map-numbers` ; `make e2e SPEC=venues` |
+| Évènements et programme | domaines `Event`, `Schedule` ; `events/[id]/{settings,schedule}/**`, `lib/{events,schedule}/**` | `make test-backend SUITE=event,schedule` ; `make test-concurrency GROUP=slot-overlap` ; `make e2e SPEC=events,schedule` |
+| Propositions et inscriptions | domaines `Activity`, `Proposal`, `Registration` ; `lib/{activities,proposals,registrations}/**` | `make test-backend SUITE=activity,proposal,registration` ; `make test-concurrency GROUP=gauge,registration-unique` ; `make e2e SPEC=activities,proposals,registrations` |
+| Bénévolat | domaine `Volunteer` ; `lib/volunteers/**` | `make test-backend SUITE=volunteer` ; `make test-concurrency GROUP=shift-capacity` ; `make e2e SPEC=volunteers` |
+| Badges | domaine `Badge`, `src/Badge/**` ; `lib/badges/**` | `make test-backend SUITE=badge` ; `make e2e SPEC=badges` |
+| Démonstration | `src/Security/Demo/**`, `src/Command/Demo*`, `src/DataFixtures/**` | `make test-backend SUITE=demo` |
+| Socle frontend | `lib/{api,offline,i18n,session,ui,manage}/**`, `src/service-worker/**`, mises en page | `make test-frontend-unit` ; `make e2e SPEC=offline,shell,security-client` |
+| Site public | `routes/(site)/**`, `lib/site/**`, `docs/CUSTOMIZING.md` | `make e2e SPEC=public,public-forms,public-custom` |
+| Mon espace | `routes/(account)/**`, `lib/account/**` | `make e2e SPEC=account` |
+| Instance | `routes/(manage)/**/instance/**`, `lib/instance/**` | `make test-backend SUITE=instance` ; `make e2e SPEC=instance` |
+| Application Tauri | `frontend/src-tauri/**`, `frontend/e2e/mobile/**`, transport Tauri de `lib/api` | `make test-tauri` ; `make test-android` |
+| Accessibilité | toutes les routes | `make e2e SPEC=a11y-routes` : 0 violation axe |

@@ -1,5 +1,9 @@
 # Gestion des bénévoles
 
+> **Archive.** Ce document décrit une version de Conventionist dont le code a été supprimé du dépôt
+> (dernier état : commit `bef2e56`). Il ne décrit pas l'application actuelle : voir
+> `docs/FUNCTIONAL-SPECS.md`, `docs/ARCHITECTURE.md` et `docs/API-CONTRACT.md`.
+
 Ce document a trois parties :
 
 - **A.** l'inventaire des fonctionnalités de gestion de bénévoles relevées sur

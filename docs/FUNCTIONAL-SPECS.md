@@ -2,11 +2,11 @@
 
 Statut : **v3 — amendée après relectures métier, sécurité et QA (2026-12-25)**.
 
-Ce document est la **référence de la refonte**. Il remplace les versions v1 et v2 et prime sur
+Ce document est la **référence fonctionnelle**. Il remplace les versions v1 et v2 et prime sur
 `docs/SPEC.md`, `docs/COMMANDS.md`, `docs/VOLUNTEERS.md`, `docs/SVELTEADMIN.md`,
 `docs/INSTANCES.md`, `docs/ENDPOINTS.md` et `docs/TEST-MAPPING.md`, qui décrivent l'état précédent
 (parité avec l'application historique, backends locaux TS/Rust, cibles `tauri`/`demo` autonomes) et
-ne valent plus que comme archives. L'architecture technique est dans `docs/ARCHITECTURE.md`, le
+ne valent plus que comme archives (le code qu'ils décrivent a été supprimé le 2026-12-26). L'architecture technique est dans `docs/ARCHITECTURE.md`, le
 modèle de sécurité et les limites chiffrées dans `docs/SECURITY.md` (annexe A « Limites », annexe B
 « Classification des données personnelles »).
 

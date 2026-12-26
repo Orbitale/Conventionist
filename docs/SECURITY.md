@@ -132,7 +132,7 @@ Hors périmètre et limites assumées :
   IndexedDB contenant le jeton). Application : le jeton reste **côté natif**, jamais exposé au
   JavaScript, conservé dans le répertoire privé de l'application exclu des sauvegardes (mobile) ou
   dans le trousseau du système (bureau) ; un test vérifie son absence du stockage de la vue web ;
-  le mécanisme est validé par un prototype du chantier M1a avant d'être figé. Les droits sont relus
+  le mécanisme retenu est décrit dans `frontend/src-tauri/README.md`. Les droits sont relus
   à chaque requête : un retrait de rôle prend effet immédiatement. Les invitations en attente que la
   personne retirée avait envoyées sur l'objet sont révoquées dans la même transaction, et
   l'acceptation revérifie sous verrou que l'auteur a encore le droit d'inviter. Un animateur retiré
@@ -355,8 +355,8 @@ Hors périmètre et limites assumées :
 
 La matrice exécutable est la source de vérité du cloisonnement.
 
-**Forme.** Un fichier par ressource, `backend/tests/Security/matrix/<ressource>.yaml`, propriété du
-chantier de la ressource. La matrice est à **trois dimensions** : opération × acteur × **état de
+**Forme.** Un fichier par ressource, `backend/tests/Security/matrix/<ressource>.yaml`. La
+matrice est à **trois dimensions** : opération × acteur × **état de
 référence** (liste fermée d'états par ressource, définie en tête du fichier : évènement brouillon,
 publié, programme non publié, archivé ; séance masquée, annulée, commencée ; proposition envoyée,
 retenue, placée, refusée ; candidature à confirmer, en attente, acceptée, refusée ; ouvertures
@@ -413,10 +413,8 @@ test statique des schémas (SEC-05) ; chaque condition de `app:check-deployment`
 - Toute nouvelle opération d'API, tout nouveau champ exposé et tout nouvel écran d'écriture passent
   une relecture de sécurité contre ce document avant fusion.
 - La matrice de chaque ressource est rédigée à partir de FS §3.2 et de l'annexe B **avant**
-  l'implémentation du chantier correspondant, par un **auteur distinct** de celui du code ; toute
-  modification d'un fichier de matrice exige une relecture de sécurité. L'outillage de matrice est
-  livré par le chantier C1 ; le chantier C6 ne crée pas la matrice : il la complète et l'audite
-  (ARCHITECTURE §6).
+  l'implémentation correspondante, par un **auteur distinct** de celui du code ; toute
+  modification d'un fichier de matrice exige une relecture de sécurité.
 
 ## Annexe A — Limites
 

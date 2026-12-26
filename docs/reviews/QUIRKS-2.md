@@ -1,5 +1,9 @@
 # QUIRKS-2 : nouveau test en direct de QUIRKS-1 + nouvelles bizarreries introduites par les correctifs
 
+> **Archive.** Ce document décrit une version de Conventionist dont le code a été supprimé du dépôt
+> (dernier état : commit `bef2e56`). Il ne décrit pas l'application actuelle : voir
+> `docs/FUNCTIONAL-SPECS.md`, `docs/ARCHITECTURE.md` et `docs/API-CONTRACT.md`.
+
 Date : 2026-12-15. Périmètre : retester dans un navigateur chaque point de `QUIRKS-1.md` (Q-01..Q-36),
 puis traquer les nouveaux comportements étranges introduits par les correctifs. Comme QUIRKS-1, il
 s'agit d'une revue UX/comportement, pas d'une revue de conformité. Aucun code applicatif n'a été
